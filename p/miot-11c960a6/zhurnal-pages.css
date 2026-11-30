@@ -27,6 +27,21 @@
 .xin .wh{margin:16px 0 0;font-size:15px;color:var(--mut)}
 .xin .wh b{font-weight:600;color:var(--ink)}
 
+/* 30.11 кейсы выпускников списком */
+.k15 .kli{margin:0 0 18px;font-size:15px;color:var(--mut)}
+.vidotz .vow{grid-column:2/12;grid-row:2;margin-top:4vh;display:flex;flex-wrap:wrap;gap:24px}.vidotz .vo{width:calc((100% - 96px) / 5);min-width:170px}
+@media(max-width:900px){.vidotz .vow{grid-column:1/13;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.vidotz .vo{flex:none;width:62vw}}
+.k15 .kl{grid-column:2/12;grid-row:3;margin-top:4vh;border-bottom:1px solid var(--rule)}
+.k15 .kg{border-top:1px solid var(--rule)}
+.k15 summary{display:grid;grid-template-columns:56px minmax(0,1fr) 24px;align-items:baseline;gap:0 16px;padding:18px 0;cursor:pointer;list-style:none}
+.k15 summary::-webkit-details-marker{display:none}
+.k15 summary::after{content:"+";font:300 26px/1 Onest,system-ui,sans-serif;color:var(--mut)}.k15 .kg[open] summary::after{content:"−"}
+.k15 .kn{font:400 var(--f-h4)/1 "Literata",Georgia,serif;color:var(--gold)}
+.k15 .kw b{display:block;font:400 var(--f-h4)/1.25 "Literata",Georgia,serif}.k15 .kw small{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:var(--mut)}
+.k15 .kb{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:32px;padding:4px 0 28px 72px}
+.k15 .kp{aspect-ratio:4/5;align-items:flex-end}
+.k15 .kt p{margin:0 0 8px;font-size:16px;line-height:1.55}.k15 .kt b{font-weight:600}
+@media(max-width:900px){.k15 .kl{grid-column:1/13}.k15 .kb{grid-template-columns:1fr;padding-left:0;gap:16px}.k15 .kp{aspect-ratio:4/3}}
 /* МИОТ · v1.0 · остальные страницы в системе «Журнал» v0.9.3. Только новые механики; всё остальное из zhurnal.css и zhurnal-program.css */
 .tbd{color:#66625a}
 .lead2{font:400 var(--f-lead)/1.5 Onest;max-width:44em;margin:0}
