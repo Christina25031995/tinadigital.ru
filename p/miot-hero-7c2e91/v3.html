@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МИОТ · 03 МИОТ крупно 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><style>
+body{background:var(--bg2)}
+.hero{position:relative;min-height:calc(100vh - 76px);overflow:hidden;padding:0 var(--pad)}
+.big{position:absolute;left:var(--pad);top:3vh;margin:0;font-weight:700;font-size:clamp(110px,24vw,360px);line-height:.8;letter-spacing:-.06em;white-space:nowrap;user-select:none;color:var(--ink)}
+.big .o{background:linear-gradient(170deg,#9d98f4 0%,#c69ad6 48%,#ef9478 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.man{position:absolute;right:-3vw;bottom:0;height:min(88vh,860px);z-index:2}
+.man img{height:100%;width:auto;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%);mask-image:linear-gradient(90deg,transparent 0,#000 10%)}
+.fld{left:auto!important;width:60%;top:45%!important}
+.txt{position:absolute;left:var(--pad);top:calc(3vh + min(24vw,360px) * .8 + 40px);z-index:3;width:min(600px,44vw)}
+.txt .kick{display:none}
+.h1 .brandword{display:none}
+.h1s{display:block;font-size:clamp(24px,2.1vw,32px)}
+.lead{margin-top:16px;max-width:44ch}.txt .aud{max-width:56ch}.acts{margin-top:24px}.facts{margin-top:26px}
+@media (max-width:900px){
+ .hero{min-height:auto;padding:0 20px;display:flex;flex-direction:column}
+ .big{position:relative;left:auto;top:auto;font-size:26vw;margin-top:4vh}
+ .man{position:relative;right:auto;align-self:flex-end;height:auto;width:96vw;margin:-14vw -20px 0 0}
+ .man img{width:100%;height:auto;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+ .txt{position:relative;left:auto;top:auto;width:auto;margin-top:2vh;padding-bottom:8vh}
+ .fld{width:100%;top:30%!important}
+}</style></head><body class="03-miot-2">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="sg"/></defs></svg>
+<header class="hdr"><a class="brand" href="#"><svg viewBox="0 0 1256 1127" aria-hidden="true"><use href="#sg"/></svg>МИОТ</a>
+<nav class="nav"><a href="#">Программы</a><a href="#">Расписание</a><a href="#">Клуб</a><a href="#">Об институте</a><a href="#">База знаний</a><a href="#">Вопросы</a><a href="#">Контакты</a></nav>
+<a class="cta" href="#">Подобрать программу</a></header>
+<main class="hero" id="hero">
+<p class="big" aria-hidden="true">МИ<span class="o">О</span>Т</p>
+<div class="fld" id="fld"></div>
+<div class="man"><img src="img/oleg1606_cut.png" alt="Олег Агапэ на занятии"></div>
+<div class="txt ">
+ <p class="kick reveal">Международный институт остеопатических технологий</p>
+ <h1 class="h1 reveal d1"><span class="brandword">МИОТ</span><span class="h1s">обучение остеопатическим технологиям</span></h1>
+ <p class="lead reveal d2">Учим не только технике, а клиническому мышлению: 60–⁠70% практики, анатомия на настоящем теле, куратор проверяет каждую технику.</p>
+ <p class="aud reveal d2">Для специалистов, начинающих и тех, кто изучает практики для себя. <span class="nw">Очно в Москве и онлайн по всему миру.</span></p>
+ <div class="acts reveal d3"><a class="btn" href="#">Подобрать программу</a><a class="lnk" href="#"><span>Ближайшие старты</span></a></div>
+ <div class="facts reveal d3"><span><b>14+ лет</b>опыта</span><span><b>3000</b>выпускников</span><span><b>8</b>программ</span></div>
+</div>
+</main><script src="sign.js"></script><script src="field.js"></script><script>mountSign();
+DotField(document.getElementById('fld'),{gap:16,mgap:17,seed:11,density:(u,v)=>Math.max(0,.34*v-.04),nodes:[],links:[]});</script></body></html>

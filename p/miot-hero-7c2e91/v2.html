@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МИОТ · 02 Связи 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><style>
+.hero{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:0 var(--pad);min-height:calc(100vh - 76px);align-items:center}
+.txt{grid-column:1/6;position:relative;z-index:3;padding:2vh 0 4vh}
+.kick{margin-bottom:22px}.brandword{font-size:clamp(60px,6vw,96px)}
+.h1s{display:block;font-size:clamp(30px,2.9vw,46px);margin-top:10px;max-width:12ch}
+.lead{margin-top:28px}.facts{margin-top:30px}
+.vis{position:absolute;right:0;top:0;bottom:0;width:58%}
+.ph{position:absolute;inset:2vh 0 0 22%}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:40% 30%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%);mask-image:linear-gradient(90deg,transparent 0,#000 10%)}
+.vis svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:3;pointer-events:none}
+.vis .fld{z-index:2}
+.ld{fill:none;stroke:rgba(39,38,43,.42);stroke-width:1;stroke-dasharray:600;stroke-dashoffset:600;animation:dr .9s cubic-bezier(.4,.1,.2,1) forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.hl{opacity:.0;animation:fi .8s ease forwards}.nd{fill:#fff;stroke-width:1.6}
+@keyframes fi{to{opacity:1}}
+.lab{position:absolute;z-index:4;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;text-align:right;transform:translate(-100%,-50%);opacity:0;animation:fi .7s ease forwards}
+.lab small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.legend{display:none;gap:18px;font-size:13px;font-weight:600;padding:12px 0 0;align-self:stretch}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+@media (max-width:900px){
+ .hero{grid-template-columns:1fr;min-height:auto;padding:0 20px;display:flex;flex-direction:column}
+ .txt{padding:4vh 0 8vh}
+ .vis{position:relative;width:calc(100% + 40px);align-self:stretch;height:100vw;margin:0 -20px}
+ .ph{inset:0 0 0 12%}
+ .lab{display:none}
+ .legend{display:flex!important}
+ .brandword{font-size:16vw}.h1s{font-size:8.6vw;max-width:none}
+}</style></head><body class="02-svyazi-2">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="sg"/></defs></svg>
+<header class="hdr"><a class="brand" href="#"><svg viewBox="0 0 1256 1127" aria-hidden="true"><use href="#sg"/></svg>МИОТ</a>
+<nav class="nav"><a href="#">Программы</a><a href="#">Расписание</a><a href="#">Клуб</a><a href="#">Об институте</a><a href="#">База знаний</a><a href="#">Вопросы</a><a href="#">Контакты</a></nav>
+<a class="cta" href="#">Подобрать программу</a></header>
+<main class="hero">
+<div class="vis" id="vis"><div class="ph"><img id="ph" src="img/oleg1566.jpg" alt="Олег Агапэ на занятии"></div><div class="fld" id="fld"></div><svg id="sv" aria-hidden="true"></svg>
+ <span class="lab" id="l0">Ум<small>клиническое мышление</small></span><span class="lab" id="l1">Эмоции<small>контакт с человеком</small></span><span class="lab" id="l2">Тело<small>чуткость рук</small></span></div>
+<div class="legend"><span><i style="background:#4c34f3"></i>Ум</span><span><i style="background:#cfaeb0"></i>Эмоции</span><span><i style="background:#e25f33"></i>Тело</span></div>
+<div class="txt ">
+ <p class="kick reveal">Международный институт остеопатических технологий</p>
+ <h1 class="h1 reveal d1"><span class="brandword">МИОТ</span><span class="h1s">обучение остеопатическим технологиям</span></h1>
+ <p class="lead reveal d2">Учим не только технике, а клиническому мышлению: 60–⁠70% практики, анатомия на настоящем теле, куратор проверяет каждую технику.</p>
+ <p class="aud reveal d2">Для специалистов, начинающих и тех, кто изучает практики для себя. <span class="nw">Очно в Москве и онлайн по всему миру.</span></p>
+ <div class="acts reveal d3"><a class="btn" href="#">Подобрать программу</a><a class="lnk" href="#"><span>Ближайшие старты</span></a></div>
+ <div class="facts reveal d3"><span><b>14+ лет</b>опыта</span><span><b>3000</b>выпускников</span><span><b>8</b>программ</span></div>
+</div>
+</main><script src="sign.js"></script><script src="field.js"></script><script>mountSign();
+const ph=document.getElementById('ph'),vis=document.getElementById('vis'),sv=document.getElementById('sv');
+const PTS=[[.475,.205,'#4c34f3'],[.300,.545,'#cfaeb0'],[.215,.665,'#e25f33']];
+function draw(){if(!ph.naturalWidth)return;const W=vis.clientWidth,H=vis.clientHeight,mob=W<600;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const pr=ph.parentElement.getBoundingClientRect(),vr=vis.getBoundingClientRect();const lx=(pr.left-vr.left)-(mob?6:18);let out='';
+ const rows=mob?[.16,.46,.74]:[.24,.50,.74];
+ PTS.forEach(([u,v,c],i)=>{const p=coverMap(ph,vis,u,v),X=p.u*W,Y=p.v*H,ly=rows[i]*H,d=.25+i*.25;
+  out+=`<circle class="hl" style="animation-delay:${d+.6}s" cx="${X}" cy="${Y}" r="22" fill="${c}" fill-opacity=".16"/>`+
+
+   `<circle class="nd hl" style="animation-delay:${d+.5}s" cx="${X}" cy="${Y}" r="6" stroke="${c}"/><circle class="hl" style="animation-delay:${d+.5}s" cx="${X}" cy="${Y}" r="2.4" fill="${c}"/>`+
+   '';
+  const L=document.getElementById('l'+i);L.style.left=(lx-10)+'px';L.style.top=Y+'px';L.style.animationDelay=(d+.3)+'s'});
+ sv.innerHTML=out}
+ph.complete?draw():ph.addEventListener('load',draw);addEventListener('resize',draw);
+DotField(document.getElementById('fld'),{gap:14,mgap:15,seed:3,pointerHost:vis,
+ density:(u,v)=>{const pr=ph.parentElement.getBoundingClientRect(),b=vis.getBoundingClientRect();const L=(pr.left-b.left)/b.width;
+   const edge=Math.exp(-Math.pow((u-(L+.05))/.075,2));const cut=u>L+.12?0:1;return Math.max(0,(.07+edge*.95)*cut)},nodes:[],links:[]});</script></body></html>

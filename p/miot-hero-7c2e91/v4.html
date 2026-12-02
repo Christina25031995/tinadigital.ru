@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МИОТ · 08 Сеть (только бриф Олега)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><style>@import url('https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap');
+:root{--ink:#15171c;--mut:#666a73;--line:#e3e5ea;--acc:#2447ff}
+body{font-family:'Golos Text',system-ui,sans-serif;background:#fff}
+.brand svg{fill:var(--ink)}.btn{border-radius:4px;background:var(--ink)}.btn:hover{background:var(--acc)}.hdr .cta{border-radius:4px}
+.brandword{letter-spacing:-.04em}.h1{letter-spacing:-.03em}
+
+.hero{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:0 var(--pad);min-height:calc(100vh - 76px);align-items:center}
+.txt{grid-column:1/6;position:relative;z-index:3;padding:2vh 0 6vh}
+.kick{margin-bottom:22px}.brandword{font-size:clamp(70px,7.2vw,112px)}
+.h1s{display:block;font-size:clamp(28px,2.6vw,40px);margin-top:14px;max-width:13ch}
+.lead{margin-top:30px}.facts{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+.net{grid-column:6/13;position:relative;align-self:stretch;min-height:640px}
+.net svg.ln{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.ln path{fill:none;stroke:var(--ink);stroke-opacity:.22;stroke-width:1;stroke-dasharray:900;stroke-dashoffset:900;animation:dr 1.2s cubic-bezier(.4,.1,.2,1) .3s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.p{position:absolute;z-index:2;overflow:hidden;background:#eee;transform:translate(-50%,-50%);opacity:0;animation:fi .9s ease forwards}
+@keyframes fi{to{opacity:1}}
+.p img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.02) brightness(1.06);transition:filter .6s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.p:hover img{filter:none;transform:scale(1.04)}
+.p.c{overflow:visible;background:none}.p.c img{border-radius:50%;aspect-ratio:1}
+.p .nm{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:8px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap}
+.dot{position:absolute;z-index:2;width:9px;height:9px;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%);box-shadow:0 0 0 5px rgba(36,71,255,.12)}
+.ncap{position:absolute;right:0;bottom:2%;font-size:12px;color:var(--mut);z-index:2}
+@media (max-width:900px){
+ .hero{grid-template-columns:1fr;min-height:auto;padding:0 20px}
+ .txt{grid-column:1;padding:0 0 8vh}.net{grid-column:1;order:-1;min-height:0;height:112vw;margin:0 -20px}
+ .p .nm{display:none}.ncap{display:none}
+ .brandword{font-size:18vw}.h1s{font-size:7.6vw;max-width:none}
+}</style></head><body class="08-set">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="sg"/></defs></svg>
+<header class="hdr"><a class="brand" href="#"><svg viewBox="0 0 1256 1127" aria-hidden="true"><use href="#sg"/></svg>МИОТ</a>
+<nav class="nav"><a href="#">Программы</a><a href="#">Расписание</a><a href="#">Клуб</a><a href="#">Об институте</a><a href="#">База знаний</a><a href="#">Вопросы</a><a href="#">Контакты</a></nav>
+<a class="cta" href="#">Подобрать программу</a></header>
+<main class="hero">
+<div class="txt ">
+ <p class="kick reveal">Международный институт остеопатических технологий</p>
+ <h1 class="h1 reveal d1"><span class="brandword">МИОТ</span><span class="h1s">обучение остеопатическим технологиям</span></h1>
+ <p class="lead reveal d2">Учим не только технике, а клиническому мышлению: 60–⁠70% практики, анатомия на настоящем теле, куратор проверяет каждую технику.</p>
+ <p class="aud reveal d2">Для специалистов, начинающих и тех, кто изучает практики для себя. <span class="nw">Очно в Москве и онлайн по всему миру.</span></p>
+ <div class="acts reveal d3"><a class="btn" href="#">Подобрать программу</a><a class="lnk" href="#"><span>Ближайшие старты</span></a></div>
+ <div class="facts reveal d3"><span><b>14+ лет</b>опыта</span><span><b>3000</b>выпускников</span><span><b>8</b>программ</span></div>
+</div>
+<div class="net" id="net"><div class="fld" id="fld"></div><svg class="ln" id="ln" aria-hidden="true"></svg>
+ <a class="p" style="left:58%;top:42%;width:46%;aspect-ratio:3/2;animation-delay:.1s" href="#"><img src="img/oleg1566.jpg" alt="Олег Агапэ на занятии"></a>
+ <a class="p c" style="left:82%;top:12%;width:17%;aspect-ratio:1;animation-delay:.3s" href="#"><img src="img/p-oleg.jpg" alt="Олег Агапэ"><span class="nm">Олег Агапэ</span></a>
+ <a class="p c" style="left:16%;top:20%;width:15%;aspect-ratio:1;animation-delay:.45s" href="#"><img src="img/p-artem.jpg" alt="Артём Тен"><span class="nm">Артём Тен</span></a>
+ <a class="p c" style="left:10%;top:66%;width:14%;aspect-ratio:1;animation-delay:.6s" href="#"><img src="img/p-lyubov.jpg" alt="Любовь Зайцева"><span class="nm">Любовь Зайцева</span></a>
+ <a class="p" style="left:40%;top:84%;width:28%;aspect-ratio:4/3;animation-delay:.75s" href="#"><img src="img/p-dissect.jpg" alt="Занятие по анатомии"></a>
+ <a class="p" style="left:80%;top:78%;width:26%;aspect-ratio:4/3;animation-delay:.9s" href="#"><img src="img/seminar.jpg" alt="Группа МИОТ на семинаре"></a>
+ <a class="p c" style="left:30%;top:6%;width:9%;aspect-ratio:1;animation-delay:1s" href="#"><img src="img/p-renata.jpg" alt="Преподаватель МИОТ"></a>
+ <span class="ncap">Преподаватели, практика, анатомия, сообщество</span></div>
+</main><script src="sign.js"></script><script src="field.js"></script><script>mountSign();
+const net=document.getElementById('net'),ln=document.getElementById('ln');
+function draw(){const W=net.clientWidth,H=net.clientHeight;ln.setAttribute('viewBox',`0 0 ${W} ${H}`);const ps=[...net.querySelectorAll('.p')].map(e=>{const r=e.getBoundingClientRect(),b=net.getBoundingClientRect();return[r.left-b.left+r.width/2,r.top-b.top+r.height/2]});
+ const E=[[0,1],[0,2],[0,3],[0,4],[0,5],[1,6],[2,6],[3,4],[4,5],[1,5]];let o='';
+ E.forEach(([a,b],i)=>{const [x1,y1]=ps[a],[x2,y2]=ps[b],mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;o+=`<path style="animation-delay:${.3+i*.06}s" d="M${x1} ${y1} Q${mx-dy*.08} ${my+dx*.08} ${x2} ${y2}"/>`});
+ ln.innerHTML=o}
+addEventListener('load',draw);addEventListener('resize',draw);document.fonts&&document.fonts.ready.then(draw);
+DotField(document.getElementById('fld'),{gap:18,mgap:18,seed:57,density:(u,v)=>.2,nodes:[],links:[]});</script></body></html>
