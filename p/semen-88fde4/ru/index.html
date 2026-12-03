@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="ru" dir="ltr">
+<head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Психолог в Ришон-ле-Ционе: терапия травмы EMDR, онлайн | Семён Ляховицкий</title><meta name="description" content="Психолог в клинической специализации. Работаю со взрослыми после травмы и в кризисе: EMDR и динамическая терапия. Кабинет в Ришон-ле-Ционе и онлайн, на русском и иврите.">
+<link rel="canonical" href="https://klini.co.il/ru/"><link rel="alternate" hreflang="he" href="https://klini.co.il/"><link rel="alternate" hreflang="ru" href="https://klini.co.il/ru/"><link rel="alternate" hreflang="x-default" href="https://klini.co.il/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500&family=Rubik:wght@300;400;500&display=swap" rel="stylesheet">
+<style>:root{--green:#1c2218;--green2:#262e20;--white:#fff;--tint:#eff1ea;--earth:#7a5f35;--earth-l:#b8955f;
+ --s1:15px;--s2:18px;--s3:clamp(30px,1.4rem + 1.6vw,46px);--s4:clamp(26px,1.1rem + 1.7vw,44px);--mega:clamp(92px,13.5vw,232px);
+ --ease:cubic-bezier(.16,1,.3,1);--pad:clamp(20px,4vw,56px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Rubik,system-ui,sans-serif;font-size:var(--s2);line-height:1.55;color:var(--green);background:var(--white)}
+a{color:inherit}
+h1,h2,h3{margin:0;font-weight:500;letter-spacing:-.01em}
+h1,h2,.meadow-q,.brand{font-family:'Noto Serif',Georgia,serif;letter-spacing:0}
+[lang=he] h1,[lang=he] h2,[lang=he] .meadow-q,[lang=he] .brand{font-family:'Noto Serif Hebrew','Noto Serif',serif}
+h2{font-size:var(--s3);line-height:1.08}
+h3{font-size:var(--s2)}
+ul,ol{list-style:none;margin:0;padding:0}
+.nw{white-space:nowrap}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
+.g{display:grid;grid-template-columns:repeat(12,1fr);column-gap:32px}
+section{padding:150px 0;position:relative}
+.light{background:var(--white);color:var(--green)}
+.dark{background:var(--green);color:var(--white)}
+.tint{background:var(--tint);color:var(--green)}
+.btn{display:inline-block;background:var(--white);color:var(--green);text-decoration:none;border:0;font:inherit;font-size:var(--s2);font-weight:500;padding:16px 30px;cursor:pointer;transition:transform .25s var(--ease),background .25s}
+.btn:hover{background:#e6ece8}
+.btn:active{transform:scale(.97)}
+.link{text-decoration:none;font-weight:500;border-bottom:2px solid var(--earth);padding-bottom:3px;transition:border-color .2s}
+.dark .link{border-color:var(--earth-l)}
+.link:hover{border-color:currentColor}
+.next{text-decoration:none;opacity:.6;font-size:var(--s1);transition:opacity .2s}
+.next::after{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-inline-start:10px;translate:0 -3px}
+.next:hover{opacity:1}
+.after{display:flex;gap:36px;align-items:center;flex-wrap:wrap;margin:56px 0 0}
+
+/* верхняя строка: прозрачная над первым экраном, тёмная дальше; языки всегда справа */
+.bar{position:fixed;inset:0 0 auto 0;z-index:20;color:var(--white);transition:background .35s}
+.bar.solid{background:var(--green)}
+.bar-in{display:flex;align-items:center;gap:28px;height:68px;padding:0 var(--pad);direction:ltr;max-width:1440px;margin:0 auto}
+.brand{font-weight:500;text-decoration:none}
+.nav{display:flex;gap:26px;margin-left:auto;font-size:var(--s1)}
+.nav a{text-decoration:none;opacity:.8;transition:opacity .2s}.nav a:hover{opacity:1}
+.bar-book{font-size:var(--s1);text-decoration:none;background:var(--white);color:var(--green);padding:8px 16px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .3s}
+.bar.solid .bar-book{opacity:1;pointer-events:auto}
+.langs{display:flex;border:1px solid rgba(255,255,255,.45)}
+.langs a{text-decoration:none;font-size:var(--s1);padding:6px 12px}
+.langs a[aria-current]{background:var(--white);color:var(--green)}
+
+/* путь по странице: ствол растёт по мере чтения */
+.path{position:fixed;top:22vh;bottom:22vh;inset-inline-end:18px;width:3px;background:rgba(127,140,136,.25);z-index:15}
+.path i{position:absolute;inset:0;background:var(--earth-l);transform-origin:top;transform:scaleY(var(--p,0))}
+
+/* 1. первый экран: кинокадр */
+.hero{height:100svh;min-height:640px;padding:0;overflow:hidden;color:var(--white);background:var(--green)}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 60%;transform:scale(1.08);transition:transform 2.6s var(--ease)}
+.loaded .hero-img{transform:scale(1)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(12,20,18,.86) 0%,rgba(12,20,18,.35) 45%,rgba(12,20,18,0) 70%)}
+.hero-in{position:absolute;inset-inline-start:0;bottom:0;z-index:2;padding:0 var(--pad) 56px;max-width:900px}
+.hero h1{display:flex;flex-direction:column}
+.h1a{font-size:var(--mega);line-height:.9;letter-spacing:-.02em;font-weight:500}
+.h1b{font-size:var(--s3);font-weight:300;margin-top:14px}
+.sub{max-width:48ch;margin:26px 0 28px;opacity:.92}
+.act{margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:6px 0;margin-top:26px;font-size:var(--s1);opacity:.8}
+.facts li+li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--earth-l);margin:0 14px;translate:0 -3px}
+.js .hero h1>span,.js .hero .sub,.js .hero .act,.js .hero .facts{opacity:0;translate:0 26px;transition:opacity 1s var(--ease),translate 1s var(--ease)}
+.loaded .hero h1>span,.loaded .hero .sub,.loaded .hero .act,.loaded .hero .facts{opacity:1;translate:0 0}
+.loaded .hero .h1b{transition-delay:.15s}.loaded .hero .sub{transition-delay:.3s}.loaded .hero .act{transition-delay:.42s}.loaded .hero .facts{transition-delay:.54s}
+
+/* 2. состояния: заголовок закреплён, строки загораются по одной */
+.states{padding:110px 0}
+.st-head{grid-column:1/5;align-self:center}
+.st-head .lead{margin:16px 0 0;opacity:.8}
+.st-head .after{margin-top:40px;flex-direction:column;align-items:flex-start;gap:18px}
+.lines{grid-column:6/13}
+.lines li{padding-block:14px;font-size:clamp(22px,.8rem + 1.3vw,34px);line-height:1.15;border-bottom:1px solid rgba(255,255,255,.12);letter-spacing:-.015em;opacity:.18;transition:opacity .7s var(--ease),translate .7s var(--ease);translate:0 10px;position:relative;padding-inline-start:34px}
+.lines li b{font-weight:500;display:block}.lines li span{font-weight:300;display:block;opacity:.85}
+.lines li::before{content:"";position:absolute;inset-inline-start:0;top:50%;width:4px;height:0;background:var(--earth-l);transition:height .7s var(--ease);translate:0 -50%}
+.lines li.on{opacity:1;translate:0 0;transition-delay:calc(var(--i)*.12s)}.lines li.on::before{transition-delay:calc(var(--i)*.12s)}.lines li.on::before{height:70%}
+/* 3. луг: пауза-вдох */
+.meadow{height:100svh;min-height:600px;padding:0;overflow:hidden;color:var(--white)}
+.meadow-img{position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:cover;object-position:50% 70%;will-change:transform}
+.meadow::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(12,20,18,.6),rgba(12,20,18,0) 55%)}
+.meadow-q{position:absolute;z-index:2;bottom:64px;inset-inline-start:var(--pad);max-width:22ch;font-size:var(--s4);line-height:1.22;margin:0;font-weight:400}
+.js .meadow-q .w{opacity:0;transition:opacity .9s var(--ease);transition-delay:calc(var(--i) * 70ms)}
+.meadow.in .meadow-q .w{opacity:1}
+
+/* 4. как я работаю + EMDR: точка ходит по горизонту через весь экран */
+.work{padding-bottom:0}
+.wt{grid-column:1/7}.we{grid-column:8/13}
+.wt p,.we p{max-width:56ch;opacity:.9}
+.we h3{font-size:var(--s2);color:var(--earth-l);margin-bottom:12px}
+.emdr{margin:110px 0 0;padding-bottom:90px}
+.track{position:relative;height:160px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(180,140,99,.35)}
+.dot{position:absolute;top:50%;left:var(--pad);width:40px;height:40px;margin-top:-20px;border-radius:50%;background:var(--earth-l);animation:bil 1.5s ease-in-out infinite alternate;animation-play-state:paused}
+.emdr.play .dot{animation-play-state:running}
+@keyframes bil{to{left:calc(100% - var(--pad) - 40px)}}
+.emdr figcaption{font-size:var(--s1);opacity:.7;margin-top:8px}
+/* 5. как проходит работа: ствол с ветвями */
+.trunk{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:64px;padding-top:44px}
+.trunk::before{content:"";position:absolute;top:8px;inset-inline:0;height:6px;background:var(--earth);transform-origin:left;transform:scaleX(0);transition:transform 1.4s var(--ease)}
+[dir=rtl] .trunk::before{transform-origin:right}
+.trunk.in::before{transform:scaleX(1)}
+.trunk li{position:relative;opacity:0;translate:0 20px;transition:opacity .8s var(--ease),translate .8s var(--ease);transition-delay:calc(.35s + var(--i) * .18s)}
+.trunk.in li{opacity:1;translate:0 0}
+.node{position:absolute;top:-46px;inset-inline-start:0;width:22px;height:22px;border-radius:50%;background:var(--white);border:6px solid var(--earth)}
+.trunk h3{font-size:clamp(20px,1rem + .6vw,26px);margin-bottom:8px}
+.trunk p{margin:0;opacity:.8;font-size:var(--s2)}
+.steps .note{max-width:60ch;margin-top:56px;font-size:var(--s4);line-height:1.25;font-weight:300}
+
+/* 6. обо мне: портрет в кабинете */
+.portrait{grid-column:1/6;margin:0}
+.portrait img{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.cab{margin:32px 0 0;max-width:360px}.cab img{display:block;width:100%;height:auto;aspect-ratio:1}
+.js .portrait img{clip-path:inset(0 0 100% 0);transition:clip-path 1.4s var(--ease)}
+.js .portrait.in img{clip-path:inset(0)}
+.portrait{grid-column:1/7}.letter{grid-column:8/13;align-self:center}
+.letter h2{margin-bottom:24px}
+.letter p{opacity:.92;margin:0 0 1em}
+.sig{margin-top:28px!important;font-weight:500;padding-inline-start:16px;border-inline-start:3px solid var(--earth)}
+.sig span{display:block;font-weight:300;font-size:var(--s1)}
+
+/* 7. образование: годовые кольца */
+.ring-wrap{grid-column:1/7}.exp{grid-column:8/13;align-self:center}
+.rings{width:100%;max-width:560px;display:block;margin:24px auto 0;overflow:visible}
+.ring{fill:none;stroke:var(--earth);stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--ease);transition-delay:calc(var(--i) * .22s)}
+.ring-wrap.in .ring{stroke-dashoffset:0}
+.rl{font-family:Rubik,sans-serif;font-size:15px;letter-spacing:.01em;fill:var(--green);opacity:0;transition:opacity .8s;transition-delay:calc(.6s + var(--i) * .22s)}
+.ring-wrap.in .rl{opacity:1}
+.core{fill:var(--earth)}
+.dark .ring{stroke:var(--earth-l)}.dark .rl{fill:var(--white)}.dark .core{fill:var(--earth-l)}
+.cap{text-align:center;font-size:var(--s1);opacity:.65;margin-top:8px}
+.exp h3{margin:0 0 14px}.exp ul+h3{margin-top:40px}
+.exp li{padding:8px 0;font-size:var(--s2)}
+
+/* 8. безопасность */
+.sfs{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:64px}
+.sf{opacity:0;translate:0 24px;transition:opacity .9s var(--ease),translate .9s var(--ease);transition-delay:calc(var(--i) * .14s)}
+.safe.in .sf{opacity:1;translate:0 0}
+.sf h3{font-size:clamp(24px,1rem + 1vw,32px);font-weight:400;padding-top:22px;position:relative}
+.sf h3::before{content:"";position:absolute;top:0;inset-inline-start:0;width:44px;height:4px;background:var(--earth)}
+.sf p{opacity:.85;margin-top:12px}
+
+/* 9. первая встреча + цена */
+.first{grid-column:1/7}.fmt{grid-column:8/13}
+.first h2,.fmt h2{margin-bottom:24px}
+.first p{margin:0 0 1em;max-width:54ch}
+.kv li{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid #dfe6e2}
+.kv li b{font-weight:400;text-align:end}
+.slot{border:1.5px dashed var(--earth);color:var(--earth);padding:2px 10px;font-size:var(--s1)}
+
+/* 10. вопросы: переписка, открыт один ответ */
+.faq{padding:110px 0}
+.faq h2{margin-bottom:36px}
+.chat{display:flex;flex-direction:column;gap:10px;max-width:860px}
+.chat details{display:block}
+.chat summary{list-style:none;cursor:pointer;width:fit-content;max-width:min(600px,88%);padding:13px 46px 13px 20px;background:var(--tint);border-radius:20px 20px 20px 4px;font-weight:500;font-size:var(--s2);line-height:1.4;position:relative;transition:background .3s}
+.chat summary::-webkit-details-marker{display:none}
+.chat summary::after{content:"+";position:absolute;inset-inline-end:18px;top:50%;translate:0 -50%;font-weight:300;font-size:24px;color:var(--earth);transition:rotate .3s var(--ease)}
+.chat details[open] summary::after{rotate:45deg}
+.chat summary:hover{background:#e3e7dc}
+[dir=rtl] .chat summary{padding:13px 20px 13px 46px;border-radius:20px 20px 4px 20px}
+.msg.a{margin:10px 0 8px;margin-inline-start:auto;width:fit-content;max-width:min(560px,82%);padding:16px 20px;font-size:var(--s2);line-height:1.5;background:var(--green);color:var(--white);border-radius:20px 20px 4px 20px;animation:pop .45s var(--ease)}
+[dir=rtl] .msg.a{border-radius:20px 20px 20px 4px}
+@keyframes pop{from{opacity:0;translate:0 10px}}
+/* 11. запись: в конце пути светлый луг */
+.book{padding:140px 0;overflow:hidden;color:var(--white)}
+.book-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;transform:scaleX(-1)}
+[dir=rtl] .book-img{transform:none}
+.panel{position:relative;z-index:2;background:var(--green);padding:44px;max-width:540px}
+.panel h2{margin-bottom:12px}
+.panel .lead{opacity:.9;margin:0 0 26px}
+form{display:grid;gap:18px}
+label,legend{display:block;font-size:var(--s1);margin-bottom:6px;padding:0;opacity:.85}
+fieldset{border:0;margin:0;padding:0}
+input{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:0;border-radius:0;background:var(--white);color:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;cursor:pointer;opacity:1}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-block;padding:9px 16px;font-size:var(--s1);border:1px solid rgba(255,255,255,.5);transition:background .2s,color .2s}
+.chips label:hover span{border-color:var(--white)}
+.chips input:checked+span{background:var(--white);color:var(--green)}
+.chips input:focus-visible+span{outline:2px solid var(--white);outline-offset:2px}
+form .btn{justify-self:start}
+.pv{font-size:var(--s1);opacity:.75;margin:0}
+
+.foot{padding:40px 0 56px;font-size:var(--s1)}
+.foot p{margin:4px 0}.foot .cr{opacity:.55}
+.mbook{display:none}
+
+/* появление */
+.js .rise{opacity:0;translate:0 24px;transition:opacity .9s var(--ease),translate .9s var(--ease)}
+.js .rise.in{opacity:1;translate:0 0}
+
+@media (max-width:900px){
+ section{padding:96px 0}
+ .nav,.bar-book,.path{display:none}
+ .langs{margin-left:auto}
+ .bar{background:var(--green)}
+ .hero{height:auto;min-height:0;padding-top:68px}
+ .hero-img{position:relative;height:auto;aspect-ratio:3/2;transform:none}
+ .hero::after{display:none}
+ .hero-in{position:relative;padding:28px 20px 48px}
+ .h1a{font-size:22vw}
+ .hero{display:flex;flex-direction:column}
+ .hero-in{max-width:none}
+ .facts{flex-direction:column;gap:4px}.facts li+li::before{display:none}
+ .wt,.we,.portrait,.letter,.ring-wrap,.exp,.first,.fmt,.st-head,.lines{grid-column:1/-1}
+ .faq,.states{padding:72px 0}.faq h2{margin-bottom:24px}.chat summary{max-width:100%;padding-block:11px}.msg.a{max-width:92%;padding:13px 16px}
+ .st-head{position:relative;top:auto}.lines{margin-top:40px}.lines li{padding-block:12px;font-size:clamp(20px,5.6vw,26px)}
+ .we,.letter,.exp,.fmt{margin-top:40px}
+ .emdr{margin-top:56px;padding-bottom:64px}.track{height:110px}
+ .trunk{grid-template-columns:1fr;gap:36px;padding-top:0;padding-inline-start:44px}
+ .trunk::before{top:0;bottom:0;inset-inline-start:8px;inset-inline-end:auto;width:6px;height:auto;transform:scaleY(0);transform-origin:top}
+ .trunk.in::before{transform:scaleY(1)}
+ .node{top:2px;inset-inline-start:-44px}
+ .sfs{grid-template-columns:1fr;gap:36px}
+ .meadow{height:auto;min-height:0;background:var(--green)}
+ .meadow-img{position:relative;inset:auto;height:auto;aspect-ratio:3/2;transform:none!important}
+ .meadow::after{display:none}
+ .meadow-q{position:relative;inset:auto;padding:32px 20px 56px;max-width:none}
+ .book{padding:0;background:var(--green)}
+ .book-img{display:none}
+ .panel{padding:72px 20px 96px;max-width:none}
+ .mbook{display:block;position:fixed;z-index:30;left:12px;right:12px;bottom:12px;text-align:center;background:var(--white);color:var(--green);text-decoration:none;font-weight:500;padding:15px;box-shadow:0 6px 24px rgba(0,0,0,.25);translate:0 140%;transition:translate .4s var(--ease)}
+ .mbook.show{translate:0 0}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important}
+ .js .rise,.js .hero h1>span,.js .hero .sub,.js .hero .act,.js .hero .facts,.trunk li,.sf,.js .meadow-q .w{opacity:1!important;translate:0 0!important}
+ .lines li{opacity:1;translate:0 0}.lines li::before{height:70%}.msg.a{animation:none}
+ .trunk::before{transform:none!important}.ring{stroke-dashoffset:0}.rl{opacity:1}
+ .js .portrait img{clip-path:none}.hero-img{transform:none}
+ .dot{left:calc(50% - 20px)}
+}
+
+/* ===== v5: журнальные приёмы по референсам ===== */
+/* метки разделов в скобках + сетка колонн на тёмных блоках */
+.eb{margin:0 0 18px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;opacity:.75}
+.eb span{color:var(--earth);margin-inline-end:10px}.dark .eb span{color:var(--earth-l)}
+[lang=he] .eb{letter-spacing:.04em}
+.dark{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px calc(100% / 12))}
+
+/* обо мне: портрет нарезан полосами, в конце каждой буква ОПОРА */
+.strips{grid-column:1/8;margin:0;container-type:inline-size;display:flex;flex-direction:column;gap:9px}
+.sr{display:flex;align-items:center;gap:14px;height:calc(60cqw / var(--n) - 9px)}
+.sp{position:relative;overflow:hidden;height:100%;width:calc(80cqw * var(--w) / 100)}
+.sp img{position:absolute;inset-inline-start:0;top:calc(var(--i) * (-60cqw / var(--n)));width:80cqw;height:60cqw;max-width:none}
+.sr b{font-family:'Noto Serif',serif;font-weight:500;font-size:calc(60cqw / var(--n) * .95);line-height:1;color:var(--green)}
+[lang=he] .sr b{font-family:'Noto Serif Hebrew',serif}
+.js .sp{clip-path:inset(0 100% 0 0);transition:clip-path 1.1s var(--ease);transition-delay:calc(var(--i) * .12s)}
+.js [dir=rtl] .sp{clip-path:inset(0 0 0 100%)}
+.js .sr b{opacity:0;translate:-12px 0;transition:opacity .8s,translate .8s var(--ease);transition-delay:calc(.5s + var(--i) * .12s)}
+.strips.in .sp{clip-path:inset(0)}.strips.in .sr b{opacity:1;translate:0 0}
+.about .letter{grid-column:9/13}
+
+/* с чем приходят: состояния вокруг центра, как орбита */
+.orbit{position:relative;height:min(88vh,760px);min-height:640px}
+.orb i{position:absolute;left:50%;top:50%;border:1px solid rgba(184,149,95,.28);border-radius:50%;translate:-50% -50%}
+.orb i:nth-child(1){width:300px;height:300px}.orb i:nth-child(2){width:560px;height:560px;border-style:dashed;opacity:.6}.orb i:nth-child(3){width:880px;height:880px;opacity:.35}
+.orbit .st-head{position:absolute;left:50%;top:50%;translate:-50% -50%;width:340px;text-align:center;z-index:2}
+.orbit .st-head h2{font-size:clamp(30px,1rem + 1.6vw,44px)}
+.orbit .st-head .after{align-items:center}
+.orbit .lines{position:absolute;inset:0;grid-column:auto}
+.orbit .lines li{position:absolute;width:250px;padding:14px 18px 14px 22px;font-size:16px;line-height:1.35;background:var(--green2);border:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);letter-spacing:0;animation:float 7s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -1.3s)}
+.orbit .lines li b{font-size:17px}
+.orbit .lines li::before{width:3px;top:14px;translate:none}
+.orbit .lines li.on::before{height:calc(100% - 28px)}
+.orbit .lines li:nth-child(1){left:4%;top:6%}.orbit .lines li:nth-child(2){right:6%;top:2%}
+.orbit .lines li:nth-child(3){left:0;top:42%}.orbit .lines li:nth-child(4){right:0;top:38%}
+.orbit .lines li:nth-child(5){left:9%;bottom:4%}.orbit .lines li:nth-child(6){right:10%;bottom:8%}
+@keyframes float{to{transform:translateY(-12px)}}
+
+/* луг: слово «вместе» вырезано из фото луга */
+.meadow{height:auto;min-height:0;padding:120px 0 90px;overflow:hidden}
+.meadow::after{display:none}
+.meadow .meadow-q{position:static;color:var(--green);max-width:none;font-size:var(--s4)}
+.meadow .meadow-q .w{display:inline}
+.ko{margin:10px 0 0;text-align:center;font-family:'Noto Serif',serif;font-weight:500;font-size:clamp(110px,24vw,420px);line-height:.85;letter-spacing:-.03em;color:transparent;background:var(--bg) 50% var(--ky,60%)/cover;-webkit-background-clip:text;background-clip:text}
+[lang=he] .ko{font-family:'Noto Serif Hebrew',serif;font-size:clamp(150px,34vw,560px);letter-spacing:0}
+.js .ko{opacity:0;scale:.96;transition:opacity 1.4s var(--ease),scale 1.4s var(--ease)}
+.meadow.in .ko{opacity:1;scale:1}
+
+@media (max-width:900px){
+ .strips,.about .letter{grid-column:1/-1}.about .letter{margin-top:40px}
+ .orbit{height:auto;min-height:0}.orb{display:none}
+ .orbit .st-head{position:static;translate:none;width:auto;text-align:start}.orbit .st-head .after{align-items:flex-start}
+ .orbit .lines{position:static;margin-top:32px}
+ .orbit .lines li{position:static;width:auto;animation:none;margin-bottom:10px}
+ .dark{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px calc(100% / 4))}
+}
+@media (prefers-reduced-motion:reduce){
+ .js .sp{clip-path:none!important}.js .sr b,.js .ko{opacity:1!important;translate:0 0!important;scale:1!important}.orbit .lines li{animation:none}
+}
+.strips{position:sticky;top:110px;align-self:start}
+.about .g{align-items:start}
+.meadow .meadow-q{text-align:center;max-width:30ch;margin-inline:auto}
+@media (max-width:900px){.strips{position:static}}
+/* обо мне v2: без букв. Полосы съезжаются в целый кадр */
+.strips{gap:0}
+.sr{height:calc(75cqw / var(--n));gap:0}
+.sp{width:100cqw}
+.sp img{width:100cqw;height:75cqw;top:calc(var(--i) * (-75cqw / var(--n)))}
+.js .sp{clip-path:none;translate:calc((var(--i) % 2 * 2 - 1) * 14%) 0;opacity:0;transition:translate 1.3s var(--ease),opacity 1s var(--ease);transition-delay:calc(var(--i) * .08s)}
+.strips.in .sp{translate:0 0;opacity:1}
+.strips{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.js .sp{translate:0 0!important;opacity:1!important}}
+
+/* ===== v5b: блоки ниже луга ===== */
+/* метод: контурное EMDR, точка идёт и «высвечивает» буквы */
+@property --x{syntax:'<percentage>';inherits:true;initial-value:10%}
+.emdr{margin:90px 0 0;padding-bottom:80px;overflow:hidden}
+.lens{position:relative;height:clamp(150px,24vw,380px);animation:sweep 1.9s ease-in-out infinite alternate;animation-play-state:paused}
+.emdr.play .lens{animation-play-state:running}
+@keyframes sweep{from{--x:10%}to{--x:90%}}
+.lens .ow,.lens .fw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif',serif;font-weight:500;font-size:clamp(130px,25vw,400px);line-height:1;letter-spacing:.02em}
+.lens .ow{color:transparent;-webkit-text-stroke:1.5px rgba(184,149,95,.55)}
+.lens .fw{color:var(--earth-l);clip-path:circle(clamp(60px,9vw,150px) at var(--x) 50%)}
+.lens .dot{left:var(--x);top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:var(--white);animation:none;box-shadow:0 0 0 10px rgba(255,255,255,.08)}
+.track{display:none}
+.emdr figcaption{text-align:center}
+
+/* шаг за шагом: тропинка через луг, рисуется прокруткой */
+.trail{position:relative;margin-top:40px}
+.trail-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tp-bg,.tp{fill:none;vector-effect:non-scaling-stroke}
+.tp-bg{stroke:#dfe3d6;stroke-width:2;stroke-dasharray:2 8}
+.tp{stroke:var(--earth);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--tp,0))}
+.trail .trunk{display:block;margin:0;padding:0}
+.trail .trunk::before{display:none}
+.trail .trunk li{height:230px;width:34%;display:flex;flex-direction:column;justify-content:center;opacity:.2;translate:0 0;transition:opacity .8s var(--ease)}
+.trail .trunk li.on{opacity:1}
+.trail .trunk li:nth-child(odd){margin-left:60%}.trail .trunk li:nth-child(even){margin-left:6%}
+.trail .node{position:static;display:block;margin-bottom:14px;width:18px;height:18px;border-width:5px;transition:background .6s}
+.trail li.on .node{background:var(--earth)}
+.trail h3{font-family:'Noto Serif',serif;font-size:clamp(24px,1rem + 1vw,34px);font-weight:500}
+[lang=he] .trail h3{font-family:'Noto Serif Hebrew',serif}
+
+/* безопасность: граница прорисовывается вокруг правил */
+.fence{position:relative;margin-top:56px;padding:56px clamp(24px,4vw,56px) 72px}
+.fence-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fr{fill:none;stroke:var(--earth);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s var(--ease)}
+.safe.in .fr{stroke-dashoffset:0}
+.fence .sfs{margin-top:0}
+.fence .sf:nth-child(2){margin-top:56px}.fence .sf:nth-child(3){margin-top:112px}
+
+/* кабинет: адрес вертикально вдоль фото */
+.cab{position:relative}
+.vt{position:absolute;top:0;inset-inline-end:-30px;writing-mode:vertical-rl;rotate:180deg;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--earth);white-space:nowrap}
+[lang=he] .vt{rotate:0deg;letter-spacing:.04em}
+
+@media (max-width:900px){
+ .lens{height:42vw}.lens .ow,.lens .fw{font-size:30vw}
+ .trail-svg{display:none}
+ .trail .trunk{border-inline-start:3px solid var(--earth);padding-inline-start:24px}
+ .trail .trunk li,.trail .trunk li:nth-child(odd),.trail .trunk li:nth-child(even){width:auto;height:auto;margin:0 0 32px;opacity:1}
+ .fence .sf:nth-child(n){margin-top:0}.fence .sfs{gap:32px}
+ .vt{display:none}
+}
+@media (prefers-reduced-motion:reduce){.lens{animation:none}.fr{stroke-dashoffset:0}.trail .trunk li{opacity:1}}
+/* правки v5b */
+.trail .trunk li{height:200px}
+.fence::before,.fence::after{content:"";position:absolute;top:0;width:30px;height:0;border:2px solid var(--earth);transition:height 1.6s var(--ease)}
+.fence::before{left:0;border-right:0}.fence::after{right:0;border-left:0}
+.safe.in .fence::before,.safe.in .fence::after{height:100%}
+.vt{inset-inline-end:auto;right:-30px}[dir=rtl] .vt{right:auto;left:-30px}
+@media (prefers-reduced-motion:reduce){.fence::before,.fence::after{height:100%}}
+@media (max-width:900px){.fence{padding:40px 28px}}
+
+/* запись v2: без коробки. Форма прямо на луге, как первый экран */
+.book{min-height:100svh;display:flex;align-items:center;padding:120px 0}
+.book>.wrap{width:100%}
+.book::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,24,16,.88) 0%,rgba(18,24,16,.7) 38%,rgba(18,24,16,.1) 70%)}
+[dir=rtl] .book::after{background:linear-gradient(270deg,rgba(18,24,16,.88) 0%,rgba(18,24,16,.7) 38%,rgba(18,24,16,.1) 70%)}
+.panel{background:none;padding:0;max-width:520px}
+.panel h2{font-size:clamp(48px,2rem + 3vw,92px);line-height:1;margin-bottom:20px}
+.panel .lead{max-width:42ch;margin-bottom:40px}
+#bf{gap:30px}
+#bf input:not([type=radio]){background:transparent;color:var(--white);border-bottom:1px solid rgba(255,255,255,.55);padding:10px 0;font-size:var(--s2);transition:border-color .3s}
+#bf input:not([type=radio]):focus{outline:0;border-bottom-color:var(--earth-l)}
+#bf input::placeholder{color:rgba(255,255,255,.5)}
+#bf label,#bf legend{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;opacity:.7;margin-bottom:4px}
+[lang=he] #bf label,[lang=he] #bf legend{letter-spacing:.04em}
+#bf .chips{gap:6px 26px}
+#bf .chips label{font-size:var(--s2);letter-spacing:0;text-transform:none;opacity:1;font-weight:400}
+#bf .chips span{border:0;padding:6px 0;border-bottom:2px solid transparent;opacity:.6;transition:opacity .2s,border-color .3s}
+#bf .chips label:hover span{opacity:1}
+#bf .chips input:checked+span{background:none;color:var(--white);opacity:1;border-bottom-color:var(--earth-l)}
+#bf .btn{margin-top:8px}
+@media (max-width:900px){
+ .book{display:block;min-height:0;padding:0}.book::after{display:none}
+ .book-img{display:block;position:relative;height:auto;aspect-ratio:3/2}
+ .panel{padding:48px 20px 110px}
+}
+.eb span{margin-inline-end:0}
+/* без скобок: метка цветом, граница безопасности одной линией сверху */
+.eb{color:var(--earth);opacity:1}.dark .eb{color:var(--earth-l)}
+.fence{padding:64px 0 0}
+.fence::after{display:none}
+.fence::before{left:0;right:0;width:0;height:0!important;border:0;border-top:2px solid var(--earth);transition:width 1.8s var(--ease)}
+[dir=rtl] .fence::before{left:auto}
+.safe.in .fence::before{width:100%}
+@media (prefers-reduced-motion:reduce){.fence::before{width:100%}}
+@media (max-width:900px){.fence{padding:40px 0 0}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="#top" dir="ltr">Семён Ляховицкий</a>
+<nav class="nav" dir="ltr"><a href="#states">С чем приходят</a><a href="#work">Метод</a><a href="#about">Обо мне</a><a href="#format">Цена</a><a href="#faq">Вопросы</a></nav>
+<a class="bar-book" href="#book">Записаться</a>
+<div class="langs" aria-label="Language"><a href="../index.html" hreflang="he" lang="he">עב</a><a href="../ru/index.html" hreflang="ru" lang="ru" aria-current="page">Рус</a></div>
+</div></header>
+<div class="path" aria-hidden="true"><i></i></div>
+
+<main id="top">
+<section class="hero">
+<img class="hero-img" src="../assets/meadow-dawn.jpg" alt="" width="2600" height="1733" fetchpriority="high">
+<div class="hero-in">
+<h1><span class="h1a">Опора</span><span class="h1b">после травмы и кризиса</span></h1>
+<p class="sub">Я психолог в клинической специализации, работаю со взрослыми методом EMDR и в динамической терапии. Кабинет в <span class="nw">Ришон-ле-Ционе</span> и онлайн, на русском и иврите.</p>
+<p class="act"><a class="btn" href="#book">Записаться в WhatsApp</a></p>
+<ul class="facts"><li><span class="nw">Ришон-ле-Цион,</span> ул. Надав Баскинд 9</li><li>онлайн</li><li>рег. № <span class="nw">27-157908</span></li></ul>
+</div>
+</section>
+
+<section id="about" class="about light">
+<div class="wrap g">
+<figure class="strips" role="img" aria-label="Семён Ляховицкий"><div class="sr" style="--i:0;--n:6"><div class="sp"><img src="../assets/shimon.jpg" alt="" width="800" height="600" loading="lazy"></div></div><div class="sr" style="--i:1;--n:6"><div class="sp"><img src="../assets/shimon.jpg" alt="" width="800" height="600" loading="lazy"></div></div><div class="sr" style="--i:2;--n:6"><div class="sp"><img src="../assets/shimon.jpg" alt="" width="800" height="600" loading="lazy"></div></div><div class="sr" style="--i:3;--n:6"><div class="sp"><img src="../assets/shimon.jpg" alt="" width="800" height="600" loading="lazy"></div></div><div class="sr" style="--i:4;--n:6"><div class="sp"><img src="../assets/shimon.jpg" alt="" width="800" height="600" loading="lazy"></div></div><div class="sr" style="--i:5;--n:6"><div class="sp"><img src="../assets/shimon.jpg" alt="" width="800" height="600" loading="lazy"></div></div></figure>
+<div class="letter rise"><p class="eb">знакомство</p><h2>Обо мне</h2><p>Меня зовут Семён Ляховицкий. Я психолог в клинической специализации, регистрационный № <span class="nw">27-157908.</span></p><p>Я учился психологии (B.A.) и клинической психологии (M.A., направление: кризисные вмешательства). Прошёл обучение EMDR (ступени 1 и 2), курсы Минздрава Израиля по работе со сложной сексуальной травмой и с тяжёлыми психическими расстройствами, обучение EFT.</p><p>Работал в клинике психического здоровья для взрослых больничной кассы «Маккаби», в дневном стационаре больницы «Барзилай», в отделении детской и подростковой психиатрии «Хадасса <span class="nw">Эйн-Карем»,</span> в НАТАЛ. Помогал жителям Беларуси и беженцам из Украины, вёл группы.</p><p>Говорю на русском и иврите.</p><p class="sig">Семён Ляховицкий<span>психолог в клинической специализации, EMDR</span></p></div>
+</div>
+</section>
+
+<section id="states" class="states dark">
+<div class="wrap orbit">
+<div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="st-head"><p class="eb">запросы</p><h2>С чем ко мне приходят</h2><p class="lead">Ко мне обращаются взрослые, когда:</p>
+<p class="after"><a class="link" href="#book">Записаться в WhatsApp</a><a class="next" href="#work">Дальше: мой метод</a></p></div>
+<ul class="lines"><li style="--i:0"><b>Прошлое не отпускает:</b> <span>воспоминания, сны, напряжение в теле</span></li><li style="--i:1"><b>Тревога и страх</b> <span>мешают обычной жизни</span></li><li style="--i:2"><b>Долго нет сил и радости,</b> <span>всё даётся тяжело</span></li><li style="--i:3"><b>Пережито насилие,</b> <span>и об этом трудно говорить</span></li><li style="--i:4"><b>Случился кризис:</b> <span>потеря, переезд, болезнь, разрыв</span></li><li style="--i:5"><b>Не складываются отношения</b> <span>с близкими или на работе</span></li></ul>
+</div>
+</section>
+
+
+<section class="meadow light" aria-label="Летний луг, полоса солнечного света">
+<p class="meadow-q wrap"><span class="w" style="--i:0">Не</span> <span class="w" style="--i:1">обязательно</span> <span class="w" style="--i:2">точно</span> <span class="w" style="--i:3">знать,</span> <span class="w" style="--i:4">как</span> <span class="w" style="--i:5">назвать</span> <span class="w" style="--i:6">то,</span> <span class="w" style="--i:7">что</span> <span class="w" style="--i:8">с</span> <span class="w" style="--i:9">вами</span> <span class="w" style="--i:10">происходит.</span> <span class="w" style="--i:11">Разберёмся</span> <span class="w" style="--i:12">вместе.</span> </p>
+<p class="ko" style="--bg:url(../assets/meadow-light.jpg)" aria-hidden="true">вместе</p>
+</section>
+
+<section id="work" class="work dark">
+<div class="wrap g">
+<div class="wt rise"><p class="eb">метод</p><h2>Мой метод</h2><p>Я соединяю динамическую терапию и EMDR. В динамической терапии мы смотрим, как прошлый опыт влияет на то, что вы чувствуете и делаете сейчас.</p><p>EMDR я использую, когда нужно переработать конкретные тяжёлые воспоминания.</p></div>
+<div class="we rise"><h3>Что такое EMDR</h3><p>EMDR, <span class="nw">по-русски</span> ДПДГ, это структурированный метод работы с травмой. Вы вспоминаете тяжёлый эпизод, а я в это время направляю движения ваших глаз из стороны в сторону или использую другую двустороннюю стимуляцию. Так воспоминание постепенно перерабатывается и со временем может перестать ощущаться таким острым.</p></div>
+</div>
+<figure class="emdr"><div class="lens" aria-hidden="true"><span class="ow">EMDR</span><span class="fw">EMDR</span><span class="dot"></span></div><figcaption class="wrap">Так выглядит движение в EMDR: из стороны в сторону, спокойно. Это только иллюстрация.</figcaption></figure>
+</section>
+
+<section id="steps" class="steps light">
+<div class="wrap">
+<p class="eb">путь</p><h2 class="rise">Шаг за шагом</h2>
+<div class="trail"><svg class="trail-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="tp-bg" d="M500 0 C 380 40, 300 70, 300 125 S 700 300, 700 375 S 300 550, 300 625 S 700 800, 700 875 S 540 975, 500 1000"/><path class="tp" pathLength="1" d="M500 0 C 380 40, 300 70, 300 125 S 700 300, 700 375 S 300 550, 300 625 S 700 800, 700 875 S 540 975, 500 1000"/></svg><ol class="trunk"><li style="--i:0"><span class="node" aria-hidden="true"></span><h3>Знакомимся</h3><p>что вас беспокоит и что вам уже помогает</p></li><li style="--i:1"><span class="node" aria-hidden="true"></span><h3>Готовимся</h3><p>учимся способам успокоиться и вернуться в «здесь и сейчас»</p></li><li style="--i:2"><span class="node" aria-hidden="true"></span><h3>Работаем с воспоминаниями</h3><p>в вашем темпе</p></li><li style="--i:3"><span class="node" aria-hidden="true"></span><h3>Смотрим, что изменилось</h3><p>и решаем, что дальше</p></li></ol></div>
+<p class="note rise">Рассказывать все подробности не обязательно. Мы не начинаем работу с травмой, пока вы не почувствуете, что готовы.</p>
+<p class="after rise"><a class="link" href="#book">Записаться в WhatsApp</a><a class="next" href="#edu">Дальше: образование и опыт</a></p>
+</div>
+</section>
+
+
+<section id="edu" class="edu dark">
+<div class="wrap g">
+<div class="ring-wrap rise"><p class="eb">образование</p><h2>Образование и опыт</h2><svg class="rings" viewBox="0 0 600 600" role="img" aria-label="B.A. психология, M.A. клиническая психология, EMDR, ступени 1 и 2, Курсы Минздрава Израиля, EFT"><circle class="ring" style="--i:0" cx="300" cy="300" r="46" pathLength="1"/><circle class="ring" style="--i:1" cx="300" cy="300" r="96" pathLength="1"/><path id="rpru0" d="M 224.0 300 A 76.0 76.0 0 0 1 376.0 300" fill="none"/><text class="rl" style="--i:1"><textPath href="#rpru0" startOffset="50%" text-anchor="middle">B.A. психология</textPath></text><circle class="ring" style="--i:2" cx="300" cy="300" r="146" pathLength="1"/><path id="rpru1" d="M 174.0 300 A 126.0 126.0 0 0 1 426.0 300" fill="none"/><text class="rl" style="--i:2"><textPath href="#rpru1" startOffset="50%" text-anchor="middle">M.A. клиническая психология</textPath></text><circle class="ring" style="--i:3" cx="300" cy="300" r="196" pathLength="1"/><path id="rpru2" d="M 124.0 300 A 176.0 176.0 0 0 1 476.0 300" fill="none"/><text class="rl" style="--i:3"><textPath href="#rpru2" startOffset="50%" text-anchor="middle">EMDR, ступени 1 и 2</textPath></text><circle class="ring" style="--i:4" cx="300" cy="300" r="246" pathLength="1"/><path id="rpru3" d="M 74.0 300 A 226.0 226.0 0 0 1 526.0 300" fill="none"/><text class="rl" style="--i:4"><textPath href="#rpru3" startOffset="50%" text-anchor="middle">Курсы Минздрава Израиля</textPath></text><circle class="ring" style="--i:5" cx="300" cy="300" r="296" pathLength="1"/><path id="rpru4" d="M 24.0 300 A 276.0 276.0 0 0 1 576.0 300" fill="none"/><text class="rl" style="--i:5"><textPath href="#rpru4" startOffset="50%" text-anchor="middle">EFT</textPath></text><circle class="core" cx="300" cy="300" r="10"/></svg><p class="cap">От основы к дополнительным подготовкам</p></div>
+<div class="exp rise"><h3>Где работал</h3><ul><li>«Маккаби», клиника психического здоровья для взрослых</li><li>«Барзилай», дневной стационар</li><li>«Хадасса <span class="nw">Эйн-Карем»,</span> детская и подростковая психиатрия</li><li>НАТАЛ</li><li>Помощь жителям Беларуси и беженцам из Украины</li><li>Группы для подростков и взрослых</li></ul><h3>Профессиональные объединения</h3><ul><li>Психологическая ассоциация Израиля</li><li>Израильская ассоциация клинических психологов</li><li>Ассоциация EMDR Израиль</li></ul></div>
+</div>
+</section>
+
+<section id="safe" class="safe light">
+<div class="wrap">
+<p class="eb">правила</p><h2 class="rise">Безопасность и границы</h2>
+<div class="fence"><div class="sfs"><div class="sf" style="--i:0"><h3>Конфиденциальность</h3><p>Всё, что вы говорите, остаётся между нами, кроме случаев, которые прямо предусмотрены законом.</p></div><div class="sf" style="--i:1"><h3>Супервизия</h3><p>Мою работу регулярно обсуждает со мной опытный клинический <span class="nw">психолог-супервизор.</span></p></div><div class="sf" style="--i:2"><h3>Только взрослые</h3><p>Я работаю со взрослыми от 18 лет, индивидуально. Если вам грозит опасность прямо сейчас: 101 или 1201.</p></div></div></div>
+<p class="after rise"><a class="next" href="#format">Дальше: первая встреча и цена</a></p>
+</div>
+</section>
+
+<section id="format" class="format light">
+<div class="wrap g">
+<div class="first rise"><p class="eb">кабинет</p><h2>Первая встреча</h2><p>Вы пишете мне в WhatsApp, мы договариваемся о времени. Если хотите, можно сначала коротко созвониться и понять, подходит ли вам такой формат.</p><p>На первой встрече вы рассказываете то, что готовы рассказать. Я задаю вопросы, объясняю, как можно работать с вашим запросом, и отвечаю на ваши вопросы. В конце вы решаете, хотите ли продолжать.</p><figure class="cab"><figcaption class="vt"><span class="nw">Ришон-ле-Цион,</span> ул. Надав Баскинд 9</figcaption><img src="../assets/cabinet.jpg" alt="Кабинет Семёна в Ришон-ле-Ционе" width="640" height="640" loading="lazy"></figure></div>
+<div class="fmt rise"><h2>Формат и цена</h2><ul class="kv"><li><span>Очно</span><b><span class="nw">Ришон-ле-Цион,</span> ул. Надав Баскинд 9, доступная среда</b></li><li><span>Онлайн</span><b>по видеосвязи, из любой точки</b></li><li><span>Для кого</span><b>взрослые от 18 лет, индивидуально</b></li><li><span>Языки</span><b>русский, иврит</b></li><li><span>Длительность</span><b class="slot">ждём от Семёна</b></li><li><span>Стоимость</span><b class="slot">ждём от Семёна</b></li></ul></div>
+</div>
+</section>
+
+<section id="faq" class="faq light">
+<div class="wrap">
+<p class="eb">вопросы</p><h2 class="rise">Что обычно спрашивают</h2>
+<div class="chat"><details name="faq" open><summary>Что значит «в клинической специализации»?</summary><p class="msg a">У меня есть лицензия психолога, и сейчас я прохожу специализацию по клинической психологии. Мою работу регулярно обсуждает со мной опытный клинический <span class="nw">психолог-супервизор.</span> Так устроено обучение клинических психологов в Израиле.</p></details><details name="faq"><summary>Придётся ли рассказывать всё, что случилось?</summary><p class="msg a">Нет. Вы сами решаете, что и когда рассказывать. В EMDR можно работать с воспоминанием, не описывая его подробно.</p></details><details name="faq"><summary>Сколько встреч понадобится?</summary><p class="msg a">Заранее точно сказать нельзя: это зависит от запроса и от того, как идёт работа. После нескольких встреч я смогу сказать больше, и мы будем вместе смотреть, что меняется.</p></details><details name="faq"><summary>Онлайн работает так же, как очно?</summary><p class="msg a">Я работаю и онлайн, в том числе с EMDR. Нужны тихое место, где вас никто не слышит, и стабильная связь. Если в <span class="nw">какой-то</span> момент станет ясно, что вам лучше очно, скажу об этом.</p></details><details name="faq"><summary>Можно ли говорить <span class="nw">по-русски,</span> если я живу в Израиле давно?</summary><p class="msg a">Да. Можно на русском, на иврите или переходить с одного на другой, как вам удобнее.</p></details><details name="faq"><summary>Мне очень плохо прямо сейчас. Что делать?</summary><p class="msg a">Я не служба экстренной помощи и не всегда могу ответить сразу. Если вам грозит опасность, звоните 101 (Маген Давид Адом) или в ЕРАН по номеру 1201, они работают круглосуточно.</p></details></div>
+</div>
+</section>
+
+<section id="book" class="book">
+<img class="book-img" src="../assets/meadow-light.jpg" alt="" width="2600" height="1733" loading="lazy">
+<div class="wrap">
+<div class="panel rise">
+<p class="eb">запись</p><h2>Записаться</h2>
+<p class="lead">Напишите мне в WhatsApp, отвечу, как только освобожусь от встреч. Подробности о том, что случилось, писать не нужно: обсудим лично.</p>
+<form id="bf" data-head="Здравствуйте, Семён! Хочу записаться на встречу." data-labels="[&quot;Имя&quot;, &quot;Как удобнее&quot;, &quot;Язык&quot;, &quot;Удобное время&quot;]" data-wa="972523028281">
+<div><label for="n">Имя</label><input id="n" name="name" required autocomplete="given-name"></div>
+<fieldset><legend>Как удобнее</legend><div class="chips"><label><input type="radio" name="fmt" value="Очно" checked><span>Очно</span></label><label><input type="radio" name="fmt" value="Онлайн"><span>Онлайн</span></label></div></fieldset>
+<fieldset><legend>Язык</legend><div class="chips"><label><input type="radio" name="lang" value="Русский" checked><span>Русский</span></label><label><input type="radio" name="lang" value="Иврит"><span>Иврит</span></label></div></fieldset>
+<div><label for="tm">Удобные дни и время</label><input id="tm" name="time" placeholder="например, вторник вечером"></div>
+<button class="btn" type="submit">Отправить в WhatsApp</button>
+<p class="pv">Форма ничего не хранит: она просто открывает WhatsApp с готовым текстом. Или позвоните: <a href="tel:+972523028281" dir="ltr">052-302-8281</a></p>
+</form>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap"><p>Семён Ляховицкий, психолог в клинической специализации, рег. № <span class="nw">27-157908.</span></p><p>В экстренной ситуации: 101 (Маген Давид Адом), 1201 (ЕРАН).</p><p class="cr">Фото луга: Unsplash.</p></div></footer>
+<a class="mbook" href="#book">Записаться в WhatsApp</a>
+<script>(function(){
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,d=document;
+requestAnimationFrame(function(){d.documentElement.classList.add('loaded')});
+var once=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');once.unobserve(e.target)}})},{rootMargin:'0px 0px -12% 0px'});
+d.querySelectorAll('.rise,.trunk,.ring-wrap,.safe,.meadow,.portrait,.strips').forEach(function(el){once.observe(el)});
+/* состояния: строки загораются по очереди, когда блок на экране */
+var ul=d.querySelector('.lines');
+new IntersectionObserver(function(es){if(es[0].isIntersecting)ul.querySelectorAll('li').forEach(function(l){l.classList.add('on')})},{threshold:.35}).observe(ul);
+/* точка EMDR идёт только когда видна */
+var em=d.querySelector('.emdr');
+new IntersectionObserver(function(es){em.classList.toggle('play',es[0].isIntersecting&&!rm)}).observe(em);
+/* шапка, кнопка записи, путь, параллакс луга */
+var bar=d.querySelector('.bar'),hero=d.querySelector('.hero'),mb=d.querySelector('.mbook'),book=d.getElementById('book'),path=d.querySelector('.path'),mi=d.querySelector('.meadow-img'),mw=d.querySelector('.meadow'),tick=0;
+function frame(){tick=0;var y=scrollY,h=innerHeight,H=d.documentElement.scrollHeight-h;
+ var past=y>hero.offsetHeight-80;bar.classList.toggle('solid',past||innerWidth<=900);
+ var bt=book.getBoundingClientRect().top;mb.classList.toggle('show',y>hero.offsetHeight*.6&&bt>h*.6);
+ path.style.setProperty('--p',Math.min(1,y/H).toFixed(3));
+ var tr=d.querySelector('.trail');if(tr){var rr=tr.getBoundingClientRect(),tp=rm?1:Math.max(0,Math.min(1,(h*.65-rr.top)/rr.height));tr.style.setProperty('--tp',tp.toFixed(3));tr.querySelectorAll('li').forEach(function(l,i){l.classList.toggle('on',tp>(i+.25)/4)})}
+ var ko=d.querySelector('.ko');if(!rm&&ko){var r=mw.getBoundingClientRect();var q=(r.top+r.height/2)/h;ko.style.setProperty('--ky',(30+Math.max(0,Math.min(1,q))*60).toFixed(1)+'%')}}
+addEventListener('scroll',function(){if(!tick){tick=1;requestAnimationFrame(frame)}},{passive:true});addEventListener('resize',frame);frame();
+/* запись: форма открывает WhatsApp с готовым текстом */
+var f=d.getElementById('bf');
+f.addEventListener('submit',function(e){e.preventDefault();
+ var L=JSON.parse(f.dataset.labels),v=function(n){var el=f.querySelector('[name='+n+']:checked')||f.elements[n];return(el&&el.value||'').trim()};
+ var rows=[f.dataset.head,'',L[0]+': '+v('name'),L[1]+': '+v('fmt'),L[2]+': '+v('lang')];if(v('time'))rows.push(L[3]+': '+v('time'));
+ window.open('https://wa.me/'+f.dataset.wa+'?text='+encodeURIComponent(rows.join('\n')),'_blank')});
+})();
+</script>
+</body></html>
