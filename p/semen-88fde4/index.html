@@ -410,6 +410,16 @@ form .btn{justify-self:start}
 /* hero: descender of «р» must not touch the subline */
 .h1b{margin-top:calc(var(--mega)*.2)}
 @media(max-width:700px){.h1b{margin-top:5vw}}
+/* edu: place names lead, descriptions and memberships step back */
+.exp h3{font-family:Rubik,sans-serif;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--earth-l,#b8955f);margin:0 0 22px}
+.exp .pl{list-style:none;padding:0;margin:0 0 56px}
+.exp .pl li{margin:0 0 20px;padding:0}
+.exp .pl b{display:block;font-family:"Noto Serif",serif;font-weight:500;font-size:clamp(22px,1.9vw,27px);line-height:1.2;color:#fff}
+.exp .pl .d{display:block;font-size:16px;line-height:1.45;color:rgba(255,255,255,.6);margin-top:4px}
+.exp .mm{list-style:none;padding:0;margin:0}
+.exp .mm li{font-size:16px;line-height:1.45;color:rgba(255,255,255,.6);margin:0 0 8px}
+[lang=he] .exp .pl b{font-family:"Noto Serif Hebrew",serif}[lang=he] .exp h3{letter-spacing:0;font-size:15px}
+.exp .pl li,.exp .mm li{padding:0}.exp .mm li{font-size:16px;margin:0 0 10px}.exp .pl b .nw{display:inline}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -476,7 +486,7 @@ form .btn{justify-self:start}
 <section id="edu" class="edu dark">
 <div class="wrap g">
 <div class="ring-wrap rise"><p class="eb">השכלה</p><h2>השכלה וניסיון</h2><svg class="rings" viewBox="0 0 600 600" role="img" aria-label="B.A. פסיכולוגיה, M.A. פסיכולוגיה קלינית, EMDR שלבים א׳+ב׳, הכשרות משרד הבריאות, EFT"><circle class="ring" style="--i:0" cx="300" cy="300" r="46" pathLength="1"/><circle class="ring" style="--i:1" cx="300" cy="300" r="96" pathLength="1"/><path id="rphe0" d="M 224.0 300 A 76.0 76.0 0 0 1 376.0 300" fill="none"/><text class="rl" style="--i:1"><textPath href="#rphe0" startOffset="50%" text-anchor="middle">B.A. פסיכולוגיה</textPath></text><circle class="ring" style="--i:2" cx="300" cy="300" r="146" pathLength="1"/><path id="rphe1" d="M 174.0 300 A 126.0 126.0 0 0 1 426.0 300" fill="none"/><text class="rl" style="--i:2"><textPath href="#rphe1" startOffset="50%" text-anchor="middle">M.A. פסיכולוגיה קלינית</textPath></text><circle class="ring" style="--i:3" cx="300" cy="300" r="196" pathLength="1"/><path id="rphe2" d="M 124.0 300 A 176.0 176.0 0 0 1 476.0 300" fill="none"/><text class="rl" style="--i:3"><textPath href="#rphe2" startOffset="50%" text-anchor="middle">EMDR שלבים א׳+ב׳</textPath></text><circle class="ring" style="--i:4" cx="300" cy="300" r="246" pathLength="1"/><path id="rphe3" d="M 74.0 300 A 226.0 226.0 0 0 1 526.0 300" fill="none"/><text class="rl" style="--i:4"><textPath href="#rphe3" startOffset="50%" text-anchor="middle">הכשרות משרד הבריאות</textPath></text><circle class="ring" style="--i:5" cx="300" cy="300" r="296" pathLength="1"/><path id="rphe4" d="M 24.0 300 A 276.0 276.0 0 0 1 576.0 300" fill="none"/><text class="rl" style="--i:5"><textPath href="#rphe4" startOffset="50%" text-anchor="middle">EFT</textPath></text><circle class="core" cx="300" cy="300" r="10"/></svg><p class="cap">מהבסיס להכשרות הנוספות</p></div>
-<div class="exp rise"><h3>איפה עבדתי</h3><ul><li>מכבי, מרפאה לבריאות הנפש למבוגרים</li><li>ברזילי, אשפוז יום</li><li>הדסה עין כרם, פסיכיאטריה לילד ולנוער</li><li>נט״ל</li><li>סיוע לתושבי בלארוס ולפליטים מאוקראינה</li><li>הנחיית קבוצות לבני נוער ומבוגרים</li></ul><h3>איגודים מקצועיים</h3><ul><li>הסתדרות הפסיכולוגים בישראל</li><li>האיגוד הישראלי לפסיכולוגים קליניים</li><li>עמותת EMDR ישראל</li></ul></div>
+<div class="exp rise"><h3>איפה עבדתי</h3><ul class="pl"><li><b>מכבי</b><span class="d">מרפאה לבריאות הנפש למבוגרים</span></li><li><b>ברזילי</b><span class="d">אשפוז יום</span></li><li><b>הדסה עין כרם</b><span class="d">פסיכיאטריה לילד ולנוער</span></li><li><b>נט״ל</b><span class="d">מרכז לנפגעי טראומה על רקע לאומי</span></li><li><b>תושבי בלארוס ופליטים מאוקראינה</b><span class="d">סיוע פסיכולוגי</span></li><li><b>קבוצות</b><span class="d">הנחיה לבני נוער ומבוגרים</span></li></ul><h3>איגודים מקצועיים</h3><ul class="mm"><li>הסתדרות הפסיכולוגים בישראל</li><li>האיגוד הישראלי לפסיכולוגים קליניים</li><li>עמותת EMDR ישראל</li></ul></div>
 </div>
 </section>
 
