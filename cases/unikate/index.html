@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сайт маркетингового агентства: кейс UniKate | TINA DIGITAL</title>
+<link rel="canonical" href="https://tinadigital.ru/cases/unikate/">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<meta name="description" content="Кейс: сайт международного маркетингового агентства UniKate. Первый экран с заявками глазами клиента, кейсы клиентов с реальными скриншотами, типографика по гайду агентства, мобильная версия, запуск на российском хостинге по 152-ФЗ. TINA DIGITAL.">
+<meta property="og:title" content="UniKate | кейс TINA DIGITAL">
+<meta property="og:description" content="Сайт маркетингового агентства, который продаёт цифрами: заявки глазами клиента, кейсы с реальными скриншотами, запуск по 152-ФЗ.">
+<meta property="og:image" content="https://tinadigital.ru/assets/unikate/d-hero.jpg">
+<meta property="og:url" content="https://tinadigital.ru/cases/unikate/">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="../../assets/unikate/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/legal/legal.css">
+<link rel="stylesheet" href="../../assets/nav/mobile-nav.css">
+<style>
+  /* палитра и шрифты с unikate-marketing.ru: вино, крем, золото; Wix Madefor Display + Forum */
+  :root{
+    --wine:#420A17; --wine-2:#2E0710; --cream:#F3EBD8; --paper:#FBF6EC; --brown:#3A2418;
+    --gold:#B08968; --gold-2:#CFA98C; --t-dim:#6B5A45; --l-dim:rgba(243,235,216,.72); --l-faint:rgba(243,235,216,.42);
+    --sans:'Wix Madefor Display', system-ui, -apple-system, sans-serif;
+    --num:'Forum', Georgia, serif;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --pad:clamp(20px,5vw,88px);
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; background:var(--wine); }
+  body{ margin:0; background:var(--wine); color:var(--cream); font-family:var(--sans); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  img,video{ display:block; max-width:100%; }
+  a{ color:inherit; }
+
+  .top{ position:fixed; inset:0 0 auto 0; z-index:50; display:flex; justify-content:space-between; align-items:center; padding:20px var(--pad); font-size:13px; font-weight:700; letter-spacing:.12em; mix-blend-mode:difference; color:#fff; }
+  .top a{ text-decoration:none; }
+  .top .back{ font-weight:600; letter-spacing:.02em; }
+
+  .sec{ position:relative; padding:clamp(90px,12vw,180px) var(--pad); }
+  .sec.wine{ background:var(--wine); color:var(--cream); }
+  .sec.deep{ background:var(--wine-2); color:var(--cream); }
+  .sec.paper{ background:var(--paper); color:var(--brown); }
+  .sec.cream{ background:var(--cream); color:var(--brown); }
+  .wrap{ max-width:1500px; margin:0 auto; }
+  .label{ font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--gold-2); margin:0 0 26px; }
+  .paper .label, .cream .label{ color:var(--gold); }
+  .h-l{ font-weight:700; letter-spacing:-.02em; line-height:1.04; margin:0; font-size:clamp(34px,4.8vw,74px); text-wrap:balance; }
+  .h-l em{ font-style:normal; color:var(--gold-2); }
+  .paper .h-l em, .cream .h-l em{ color:var(--gold); }
+  .lede{ font-size:clamp(18px,1.55vw,23px); line-height:1.5; margin:0; text-wrap:pretty; }
+  .body{ font-size:17px; line-height:1.65; margin:0 0 14px; text-wrap:pretty; }
+  .wine .lede, .wine .body, .deep .lede, .deep .body{ color:var(--l-dim); }
+  .paper .body, .cream .body, .paper .lede, .cream .lede{ color:var(--t-dim); }
+  .grid{ display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(20px,3vw,48px); align-items:start; }
+  .c5{ grid-column:span 5; } .c6{ grid-column:span 6; } .c7{ grid-column:span 7; } .o7{ grid-column:7 / span 6; } .o8{ grid-column:8 / span 5; }
+  .mid{ align-items:center; }
+  @media (max-width:900px){ .grid > *{ grid-column:1 / -1 !important; } }
+  .mt{ margin-top:clamp(50px,7vw,110px); }
+
+  .browser{ border-radius:14px; overflow:hidden; background:#1a0a0e; box-shadow:0 60px 120px -30px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); }
+  .paper .browser, .cream .browser{ box-shadow:0 60px 120px -40px rgba(58,36,24,.45), 0 0 0 1px rgba(0,0,0,.06); }
+  .browser .bar{ height:38px; display:flex; align-items:center; gap:8px; padding:0 16px; background:#24121a; }
+  .browser .bar i{ width:11px; height:11px; border-radius:50%; background:#4a2a33; flex:none; }
+  .browser .bar span{ margin:0 auto; font-size:12px; color:#c9b3a8; background:#33191f; padding:4px 22px; border-radius:7px; transform:translateX(-24px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:70%; }
+  .browser img, .browser video{ width:100%; height:auto; }
+  .browser.tall .scroller{ max-height:min(900px,90vh); overflow:hidden; }
+  .cap{ margin:14px 0 0; font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; opacity:.5; }
+
+  .phone{ width:clamp(200px,19vw,300px); aspect-ratio:390/844; border-radius:calc(clamp(200px,19vw,300px) * .15); background:#0a0a0b; padding:clamp(7px,.7vw,10px); box-shadow:0 50px 100px -30px rgba(0,0,0,.6), inset 0 0 0 1.5px #2a2a2e; position:relative; flex:none; }
+  .phone .scr{ width:100%; height:100%; border-radius:calc(clamp(200px,19vw,300px) * .125); overflow:hidden; background:#000; }
+  .phone .scr img, .phone .scr video{ width:100%; height:100%; object-fit:cover; object-position:top; }
+  .phone::before{ content:''; position:absolute; top:clamp(14px,1.4vw,20px); left:50%; transform:translateX(-50%); width:30%; height:clamp(18px,1.9vw,26px); background:#000; border-radius:20px; z-index:2; }
+  .ph-c{ display:flex; justify-content:center; }
+
+  /* обложка */
+  .cover{ min-height:100vh; display:flex; flex-direction:column; justify-content:flex-end; padding:140px var(--pad) 60px; background:var(--wine); }
+  .cover .kicker{ font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--l-dim); display:flex; justify-content:space-between; gap:20px; margin-bottom:3vw; }
+  .cover h1{ font-family:var(--num); font-weight:400; margin:0; line-height:.9; letter-spacing:-.01em; font-size:clamp(64px,13vw,250px); }
+  .cover .h1sub{ display:block; font-family:var(--sans); font-size:clamp(14px,1.25vw,19px); font-weight:500; line-height:1.35; letter-spacing:.01em; margin-top:.9em; color:var(--l-dim); }
+  .cover .tag{ font-weight:600; color:var(--gold-2); font-size:clamp(22px,2.6vw,42px); line-height:1.15; margin:1.4vw 0 0; max-width:22em; }
+  .meta{ display:grid; grid-template-columns:repeat(4,1fr); gap:24px; margin-top:clamp(40px,6vw,90px); padding-top:22px; border-top:1px solid rgba(243,235,216,.18); }
+  .meta div{ font-size:15px; line-height:1.45; }
+  .meta small{ display:block; font-size:11px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--l-faint); margin-bottom:8px; }
+  .meta a{ text-decoration:none; border-bottom:1px solid var(--gold-2); }
+  @media (max-width:760px){ .meta{ grid-template-columns:1fr 1fr; } }
+  .hero-shot{ background:var(--wine); padding:0 var(--pad) clamp(90px,12vw,180px); }
+  .hero-shot .browser{ max-width:1500px; margin:0 auto; }
+
+  /* задача */
+  .asks{ list-style:none; margin:40px 0 0; padding:0; }
+  .asks li{ padding:18px 0; border-top:1px solid rgba(58,36,24,.16); font-size:clamp(19px,1.6vw,24px); font-weight:600; line-height:1.3; }
+  .asks li span{ display:block; font-size:15px; font-weight:400; color:var(--t-dim); margin-top:6px; line-height:1.5; }
+
+  /* цифры и аннотации */
+  .ann{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:34px; }
+  .ann div{ border-top:1px solid rgba(243,235,216,.22); padding-top:16px; font-size:16px; line-height:1.55; color:var(--l-dim); }
+  .paper .ann div, .cream .ann div{ border-top-color:rgba(58,36,24,.16); color:var(--t-dim); }
+  .ann b{ display:block; font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-2); margin-bottom:8px; }
+  .paper .ann b, .cream .ann b{ color:var(--gold); }
+  @media (max-width:760px){ .ann{ grid-template-columns:1fr; } }
+
+  /* типографика */
+  .type-spec div{ border-top:1px solid rgba(58,36,24,.16); padding:18px 0; display:flex; justify-content:space-between; align-items:baseline; gap:20px; }
+  .type-spec small{ font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--t-dim); text-align:right; }
+  .swatches{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:26px; }
+  .swatches div{ height:clamp(96px,8vw,130px); border-radius:6px; padding:12px; display:flex; align-items:flex-end; font-size:12px; letter-spacing:.04em; box-shadow:inset 0 0 0 1px rgba(0,0,0,.06); }
+
+  /* мобайл */
+  .phones{ display:flex; justify-content:center; align-items:flex-start; gap:clamp(14px,2vw,34px); margin-top:clamp(50px,7vw,110px); padding-bottom:40px; }
+  .phones .phone{ width:clamp(170px,15.5vw,260px); border-radius:calc(clamp(170px,15.5vw,260px) * .15); }
+  .phones .phone .scr{ border-radius:calc(clamp(170px,15.5vw,260px) * .125); }
+  .phones .phone:nth-child(2){ margin-top:clamp(40px,6vw,110px); }
+  .phones .phone:nth-child(4){ margin-top:clamp(60px,8vw,150px); }
+  .phones .phone:nth-child(5){ margin-top:clamp(20px,3vw,50px); }
+  @media (max-width:900px){ .phones{ overflow-x:auto; justify-content:flex-start; padding:0 4px 30px; scroll-snap-type:x mandatory; } .phones .phone{ scroll-snap-align:center; margin-top:0 !important; } }
+
+  /* запуск */
+  .rows{ border-top:1px solid rgba(243,235,216,.18); margin-top:34px; }
+  .rows div{ display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:20px; padding:18px 0; border-bottom:1px solid rgba(243,235,216,.18); }
+  .rows b{ font-size:clamp(18px,1.5vw,22px); font-weight:600; }
+  .rows span{ font-size:16px; line-height:1.55; color:var(--l-dim); }
+  @media (max-width:760px){ .rows div{ grid-template-columns:1fr; gap:6px; } }
+
+  /* отзыв */
+  .quote{ font-family:var(--num); font-size:clamp(30px,3.8vw,60px); line-height:1.15; margin:0; max-width:1150px; text-wrap:balance; }
+  .quote-by{ margin-top:20px; font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--l-faint); }
+
+  .next{ display:block; position:relative; min-height:62vh; overflow:hidden; text-decoration:none; color:#fff; background:#0c0c0d; }
+  .next video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55; transition:opacity .6s, transform 1.4s var(--ease); }
+  .next:hover video{ opacity:.75; transform:scale(1.03); }
+  .next .in{ position:relative; min-height:62vh; display:flex; flex-direction:column; justify-content:flex-end; padding:60px var(--pad); }
+  .next small{ font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; opacity:.7; }
+  .next b{ font-family:var(--num); font-weight:400; font-size:clamp(46px,9vw,150px); line-height:.95; }
+  .foot{ background:var(--wine-2); padding:30px var(--pad) 40px; }
+
+  .hs{ opacity:0; transform:translateY(14px); animation:hsIn 1.3s var(--ease) forwards; }
+  .hs1{ animation-delay:.15s; } .hs2{ animation-delay:.45s; } .hs3{ animation-delay:1.05s; } .hs4{ animation-delay:1.45s; }
+  @keyframes hsIn{ to{ opacity:1; transform:none; } }
+  .rv{ opacity:0; transform:translateY(16px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+  .browser.rv, .phone.rv{ transform:none; transition:opacity .45s ease; }
+  .rv.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){ .hs{ animation:none; opacity:1; transform:none; } .rv{ opacity:1; transform:none; transition:none; } }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","@id":"https://tinadigital.ru/cases/unikate/#case","name":"UniKate: сайт международного маркетингового агентства","headline":"UniKate: сайт международного маркетингового агентства","description":"Кейс: сайт маркетингового агентства UniKate. Первый экран с заявками глазами клиента, кейсы клиентов с реальными скриншотами, типографика по гайду агентства, мобильная версия, запуск на российском хостинге по 152-ФЗ.","url":"https://tinadigital.ru/cases/unikate/","image":"https://tinadigital.ru/assets/unikate/d-hero.jpg","inLanguage":"ru","genre":"Кейс","author":{"@id":"https://tinadigital.ru/#studio"},"creator":{"@id":"https://tinadigital.ru/#studio"},"about":{"@type":"WebSite","name":"UniKate, маркетинговое агентство","url":"https://unikate-marketing.ru"},"isPartOf":{"@type":"CollectionPage","name":"Кейсы TINA DIGITAL","url":"https://tinadigital.ru/projects/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TINA DIGITAL","item":"https://tinadigital.ru/"},{"@type":"ListItem","position":2,"name":"Кейсы","item":"https://tinadigital.ru/projects/"},{"@type":"ListItem","position":3,"name":"UniKate: сайт маркетингового агентства","item":"https://tinadigital.ru/cases/unikate/"}]}</script>
+</head>
+<body>
+
+<header class="top">
+  <a href="../../">TINA DIGITAL</a>
+  <a class="back" href="../../projects/">← Все кейсы</a>
+</header>
+
+<main>
+
+<!-- обложка -->
+<section class="cover">
+  <div class="kicker hs hs1"><span>Кейс · маркетинговое агентство · 2026</span><span>Онлайн и&nbsp;Израиль</span></div>
+  <h1 class="hs hs2">UniKate<span class="h1sub">Сайт международного маркетингового агентства</span></h1>
+  <p class="tag hs hs3">Маркетинг, который можно посчитать и&nbsp;предсказать</p>
+  <div class="meta hs hs4">
+    <div><small>Клиент</small>Катерина Гуревич, основатель агентства UniKate. Онлайн и&nbsp;очно в&nbsp;Израиле</div>
+    <div><small>Роль</small>Структура, дизайн, разработка, юридический блок, запуск, форма заявок</div>
+    <div><small>Год</small>2026</div>
+    <div><small>Сайт</small><a href="https://unikate-marketing.ru" target="_blank" rel="noopener">unikate-marketing.ru ↗</a></div>
+  </div>
+</section>
+
+<section class="hero-shot">
+  <div class="browser rv"><div class="bar"><i></i><i></i><i></i><span>unikate-marketing.ru</span></div>
+    <video src="../../assets/unikate/v-hero-d.mp4" poster="../../assets/unikate/v-hero-d.jpg" muted loop playsinline preload="none" data-auto></video>
+  </div>
+</section>
+
+<!-- задача -->
+<section class="sec paper">
+  <div class="wrap grid">
+    <div class="c5">
+      <p class="label">Задача</p>
+      <h2 class="h-l rv">Агентство, которое продаёт <em>цифрами</em>, а&nbsp;не&nbsp;обещаниями</h2>
+    </div>
+    <div class="o7">
+      <p class="lede rv">Катя пришла с&nbsp;черновиком сайта и&nbsp;своими материалами: кейсы клиентов, скриншоты результатов, отзывы, команда, памятка по&nbsp;шрифтам. За&nbsp;три круга правок черновик стал сайтом, который можно запускать.</p>
+      <ul class="asks rv">
+        <li>Показать результат в&nbsp;деньгах с&nbsp;первого экрана<span>Не «мы эксперты», а&nbsp;заявки и&nbsp;оплаты, которые клиент видит у&nbsp;себя.</span></li>
+        <li>Кейсы с&nbsp;реальными скриншотами<span>Ни одного выдуманного отзыва: только переписки и&nbsp;отчёты клиентов, личные данные размыты.</span></li>
+        <li>Типографика строго по&nbsp;памятке агентства<span>Шрифты, размеры и&nbsp;кнопки как в&nbsp;гайде Кати.</span></li>
+        <li>Мобильная версия, где блок помещается в&nbsp;экран<span>На телефоне длинные списки стали лентами, кейсы открываются окном.</span></li>
+        <li>Запуск по&nbsp;152-ФЗ<span>Российский хостинг, ни одного запроса за&nbsp;рубеж, политика и&nbsp;согласия.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- первый экран -->
+<section class="sec wine">
+  <div class="wrap grid mid">
+    <div class="c6">
+      <p class="label">Первый экран</p>
+      <h2 class="h-l rv">Заявки <em>глазами клиента</em></h2>
+      <p class="lede rv" style="margin-top:24px">Вместо слогана на&nbsp;первом экране телефон владельца бизнеса: приходят уведомления о&nbsp;новых заявках и&nbsp;оплатах. Человек сразу видит, ради чего нанимать агентство. Суммы в&nbsp;уведомлениях иллюстративные.</p>
+      <div class="ann rv">
+        <div><b>Оффер</b>«В 3 раза больше клиентов через 3&nbsp;месяца» крупно, по&nbsp;центру.</div>
+        <div><b>Формулы</b>CPL, CR, ROMI, LTV: маркетинг как расчёт, а&nbsp;не&nbsp;магия.</div>
+        <div><b>Цифры</b>Опыт, число ниш и&nbsp;рост прибыли агентства под&nbsp;оффером.</div>
+      </div>
+    </div>
+    <div class="o8 ph-c">
+      <div class="phone rv"><div class="scr"><video src="../../assets/unikate/v-hero-m.mp4" poster="../../assets/unikate/v-hero-m.jpg" muted loop playsinline preload="none" data-auto></video></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- кейсы -->
+<section class="sec cream">
+  <div class="wrap">
+    <div class="grid">
+      <div class="c6">
+        <p class="label">Кейсы клиентов</p>
+        <h2 class="h-l rv">Ниши, в&nbsp;которых агентству <em>нет равных</em></h2>
+      </div>
+      <div class="o8">
+        <p class="body rv">Каждый кейс открывается целиком: что было, что сделали, итог в&nbsp;цифрах и&nbsp;коллаж скриншотов. Косметология, стоматология, школа массажа, музей, фотограф, Reels с&nbsp;миллионом просмотров. В&nbsp;таблицах заявок и&nbsp;переписках имена и&nbsp;телефоны размыты.</p>
+      </div>
+    </div>
+    <div class="browser tall rv mt"><div class="bar"><i></i><i></i><i></i><span>unikate-marketing.ru · кейсы</span></div>
+      <div class="scroller"><img src="../../assets/unikate/d-cases.jpg" alt="Блок кейсов на сайте UniKate: ниши, карточка кейса с цифрами до и после и коллаж скриншотов" loading="lazy" width="2400" height="3038"></div>
+    </div>
+  </div>
+</section>
+
+<!-- отзывы -->
+<section class="sec paper">
+  <div class="wrap grid mid">
+    <div class="c5">
+      <p class="label">Отзывы</p>
+      <h2 class="h-l rv">Без выдуманных <em>отзывов</em></h2>
+      <p class="lede rv" style="margin-top:24px">Пустые плашки «для красоты» убраны. В&nbsp;карусели только настоящие отзывы целиком, как клиенты их написали, и&nbsp;рекомендатели с&nbsp;фото и&nbsp;именами.</p>
+    </div>
+    <div class="o7">
+      <div class="browser rv"><div class="bar"><i></i><i></i><i></i><span>unikate-marketing.ru · отзывы</span></div>
+        <img src="../../assets/unikate/d-testimonials.jpg" alt="Блок отзывов на сайте UniKate: скриншоты переписок с клиентами" loading="lazy" width="2400" height="1389">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- типографика -->
+<section class="sec cream">
+  <div class="wrap grid">
+    <div class="c6">
+      <p class="label">Стиль</p>
+      <h2 class="h-l rv">Строго по&nbsp;<em>памятке</em> агентства</h2>
+      <p class="lede rv" style="margin-top:24px">У&nbsp;Кати был свой гайд по&nbsp;шрифтам. Первую версию я&nbsp;собрала по&nbsp;краткой выжимке, и&nbsp;длинные рукописные строки выглядели плохо. Переделала строго по&nbsp;таблице стилей: каждый шрифт отвечает за&nbsp;своё.</p>
+      <div class="swatches rv">
+        <div style="background:#420A17;color:#F3EBD8">#420A17</div>
+        <div style="background:#F3EBD8;color:#3A2418">#F3EBD8</div>
+        <div style="background:#B08968;color:#FBF6EC">#B08968</div>
+      </div>
+    </div>
+    <div class="o8">
+      <div class="type-spec rv">
+        <div><span style="font-family:var(--sans);font-weight:700;font-size:clamp(26px,2.6vw,40px)">Заголовки</span><small>Wix Madefor Display</small></div>
+        <div><span style="font-family:var(--num);font-size:clamp(34px,3.6vw,56px)">+64% за 3 месяца</span><small>Forum, цифры</small></div>
+        <div><span style="font-size:16px;padding:10px 20px;border-radius:99px;background:#420A17;color:#F3EBD8">записаться на консультацию</span><small>Commissioner, кнопки</small></div>
+        <div><span style="font-size:17px;color:var(--t-dim)">Без висячих предлогов и&nbsp;тире: каждая строка проверена на&nbsp;экранах 1728, 1440 и&nbsp;390</span><small>Типографика</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- мобильная версия -->
+<section class="sec wine">
+  <div class="wrap">
+    <div class="grid">
+      <div class="c6">
+        <p class="label">Телефон</p>
+        <h2 class="h-l rv">Каждый блок в&nbsp;<em>один экран</em></h2>
+      </div>
+      <div class="o8">
+        <p class="body rv">Карточки услуг и&nbsp;форматов листаются лентой вбок, «Об&nbsp;основателе» свёрнуто в&nbsp;«Читать полностью», вопросы показаны по&nbsp;четыре, команда маленькими кругами в&nbsp;три ряда. Кейс открывается окном на&nbsp;весь экран с&nbsp;крестиком.</p>
+      </div>
+    </div>
+    <div class="phones">
+      <div class="phone rv"><div class="scr"><img src="../../assets/unikate/m-hero.jpg" alt="Первый экран на телефоне" loading="lazy" width="780" height="1688"></div></div>
+      <div class="phone rv"><div class="scr"><img src="../../assets/unikate/m-approach.jpg" alt="Что делает агентство, телефон" loading="lazy" width="780" height="1688"></div></div>
+      <div class="phone rv"><div class="scr"><img src="../../assets/unikate/m-cases.jpg" alt="Кейсы клиентов, телефон" loading="lazy" width="780" height="1688"></div></div>
+      <div class="phone rv"><div class="scr"><img src="../../assets/unikate/m-team.jpg" alt="Команда агентства, телефон" loading="lazy" width="780" height="1688"></div></div>
+      <div class="phone rv"><div class="scr"><img src="../../assets/unikate/m-testimonials.jpg" alt="Отзывы клиентов, телефон" loading="lazy" width="780" height="1688"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- запуск -->
+<section class="sec deep">
+  <div class="wrap grid">
+    <div class="c5">
+      <p class="label">Запуск</p>
+      <h2 class="h-l rv">Сайт, который <em>не&nbsp;стыдно</em> проверять</h2>
+    </div>
+    <div class="o7">
+      <div class="rows rv">
+        <div><b>Хостинг и&nbsp;домен</b><span>unikate-marketing.ru на&nbsp;российском хостинге, сертификат и&nbsp;переадресация на&nbsp;https.</span></div>
+        <div><b>Ничего за&nbsp;рубеж</b><span>Шрифты и&nbsp;скрипты лежат на&nbsp;своём сервере, а&nbsp;не&nbsp;у&nbsp;Google: адреса посетителей не&nbsp;уходят за&nbsp;границу.</span></div>
+        <div><b>Юридический блок</b><span>Политика обработки данных, согласие для&nbsp;формы, политика cookie.</span></div>
+        <div><b>Заявки</b><span>Форма отправляет заявку на&nbsp;российскую почту агентства и&nbsp;сохраняет резервную копию. Защита от&nbsp;ботов и&nbsp;от&nbsp;повторной отправки.</span></div>
+        <div><b>Видно поисковикам</b><span>Сайт собран на&nbsp;скриптах, поэтому весь текст продублирован обычным HTML: робот читает его без&nbsp;JavaScript.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- сайт целиком -->
+<section class="sec wine">
+  <div class="wrap">
+    <p class="label">Сайт целиком</p>
+    <div class="browser tall rv"><div class="bar"><i></i><i></i><i></i><span>unikate-marketing.ru</span></div>
+      <div class="scroller"><video src="../../assets/unikate/v-scroll-d.mp4" poster="../../assets/unikate/v-scroll-d.jpg" muted loop playsinline preload="none" data-auto></video></div>
+    </div>
+    <p class="cap">Прокрутка живого сайта, декабрь 2026</p>
+  </div>
+</section>
+
+<!-- отзыв -->
+<section class="sec deep">
+  <div class="wrap">
+    <p class="label">Отзыв</p>
+    <p class="quote rv">«Это очень классный сайт, с&nbsp;душой. Красиво, и&nbsp;понятно, и&nbsp;стилево, и&nbsp;индивидуально».</p>
+    <p class="quote-by">Катерина Гуревич, основатель UniKate</p>
+  </div>
+</section>
+
+<a class="next" href="../pomazkov/">
+  <video src="../../assets/pomazkov/ai-hero.mp4" poster="../../assets/pomazkov/ai-hero.jpg" muted loop playsinline preload="none" data-auto></video>
+  <div class="in"><small>Следующий кейс</small><b>Pomazkov →</b></div>
+</a>
+
+</main>
+
+<footer class="foot">
+  <div class="tl-legal">
+    <span>© 2026 TINA DIGITAL</span>
+    <a href="../../privacy/">Политика конфиденциальности</a>
+    <a href="../../cookies/">Политика cookie</a>
+    <a href="#" data-cookie-settings>Настройки cookie</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold:0, rootMargin:'0px 0px 25% 0px' });
+    rv.forEach(function(el){ io.observe(el); });
+  } else rv.forEach(function(el){ el.classList.add('in'); });
+  var vids = document.querySelectorAll('video[data-auto]');
+  if ('IntersectionObserver' in window){
+    var pre = new IntersectionObserver(function(es){ es.forEach(function(e){
+      if (e.isIntersecting){ var v = e.target; if (v.preload !== 'auto'){ v.preload = 'auto'; v.load(); } pre.unobserve(v); }
+    }); }, { rootMargin:'100% 0px 100% 0px' });
+    var vo = new IntersectionObserver(function(es){ es.forEach(function(e){
+      var v = e.target; v._vis = e.isIntersecting;
+      if (e.isIntersecting) v.play().catch(function(){}); else v.pause();
+    }); }, { threshold:.05 });
+    vids.forEach(function(v){
+      v.addEventListener('canplay', function(){ if (v._vis && v.paused) v.play().catch(function(){}); });
+      pre.observe(v); vo.observe(v);
+    });
+  }
+})();
+</script>
+<script src="../../assets/nav/mobile-nav.js"></script>
+<script src="../../assets/legal/legal.js"></script>
+</body>
+</html>
