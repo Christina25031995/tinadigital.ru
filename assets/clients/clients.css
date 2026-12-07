@@ -1,3 +1,7 @@
+@font-face{font-family:'cl-forum';font-display:swap;src:url(../unikate/fonts/Forum-400-latin.woff2) format('woff2'),url(../unikate/fonts/Forum-400-cyrillic.woff2) format('woff2')}
+@font-face{font-family:'cl-forum-cy';font-display:swap;src:url(../unikate/fonts/Forum-400-cyrillic.woff2) format('woff2')}
+@font-face{font-family:'cl-playfair';font-weight:400 700;font-display:swap;src:url(../arapov/fonts/PlayfairDisplay-normal-cyrillic-4.woff2) format('woff2')}
+@font-face{font-family:'cl-noto';font-weight:500;font-display:swap;src:url(../semen/fonts/NotoSerif-500-cyrillic.woff2) format('woff2')}
 /* Лента клиентов: логотипы одним тоном, без ссылок */
 .clients{background:#090909;color:#EEEAE2;padding:clamp(36px,6vh,64px) 0;border-top:1px solid rgba(238,234,226,.12);font-family:Manrope,system-ui,sans-serif}
 .clients .lbl{padding:0 clamp(16px,5vw,88px);margin:0 0 22px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(238,234,226,.45)}
@@ -10,7 +14,16 @@
 .clients img{display:block;width:auto;max-height:46px}
 .clients .pom{max-height:26px}.clients .mak{max-height:44px}.clients .anl{max-height:34px}.clients .kor{max-height:24px}.clients .vs{max-height:46px}.clients .mas{max-height:62px}.clients .end{max-height:58px}
 .clients .w{white-space:nowrap;line-height:1}
-.clients .lg{font-weight:800;font-size:20px;letter-spacing:.28em}
-.clients .lad{font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase}
-.clients .uk{font-weight:600;font-size:22px;letter-spacing:.02em}
+.clients .lg{font-weight:700;font-size:21px;letter-spacing:.1em}
+.clients .lad{display:flex;align-items:center;gap:12px;font-weight:500;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.clients .lad i{width:24px;height:24px;border-radius:6px;background:currentColor;flex:none}
+.clients .uk{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.clients .uk b{font-family:'cl-forum',serif;font-weight:400;font-size:29px;letter-spacing:.03em;text-transform:uppercase}
+.clients .uk small{font-family:'cl-forum-cy',serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.clients .ar{font-family:'cl-playfair',serif;font-weight:500;font-size:23px}
+.clients .sm{font-family:'cl-noto',serif;font-weight:500;font-size:21px}
+
+
+
+
 @media (prefers-reduced-motion:reduce){.clients .track{animation:none}}
