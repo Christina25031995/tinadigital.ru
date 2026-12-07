@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сайт психолога на иврите и русском: кейс Семёна Ляховицкого | TINA DIGITAL</title>
+<link rel="canonical" href="https://tinadigital.ru/cases/semen/">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<meta name="description" content="Кейс: сайт клинического психолога в Ришон-ле-Ционе на иврите и русском. Анализ конкурентов, позиционирование «Опора после травмы и кризиса», правила рекламы психологов в Израиле, сцены вместо шаблонных блоков, запись через WhatsApp. TINA DIGITAL.">
+<meta property="og:title" content="Семён Ляховицкий | кейс TINA DIGITAL">
+<meta property="og:description" content="Сайт психолога на иврите и русском: спокойный, как дерево на лугу. Позиционирование «Опора после травмы и кризиса».">
+<meta property="og:image" content="https://tinadigital.ru/assets/semen/v-hero-d.jpg">
+<meta property="og:url" content="https://tinadigital.ru/cases/semen/">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="../../assets/semen/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/legal/legal.css">
+<link rel="stylesheet" href="../../assets/nav/mobile-nav.css">
+<style>
+  /* палитра и шрифты с klini.co.il: лес, земля, воздух; Noto Serif + Rubik */
+  :root{
+    --forest:#1c2218; --forest-2:#142220; --earth:#7a5f35; --earth-2:#b8955f; --air:#ffffff; --mist:#f4f3ef;
+    --ink:#1c2218; --t-dim:#5d6157; --l-dim:rgba(255,255,255,.72); --l-faint:rgba(255,255,255,.42);
+    --serif:'Noto Serif', Georgia, serif;
+    --sans:'Rubik', system-ui, -apple-system, sans-serif;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --pad:clamp(20px,5vw,88px);
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; background:var(--forest); }
+  body{ margin:0; background:var(--forest); color:var(--air); font-family:var(--sans); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  img,video{ display:block; max-width:100%; height:auto; }
+  a{ color:inherit; }
+
+  .top{ position:fixed; inset:0 0 auto 0; z-index:50; display:flex; justify-content:space-between; align-items:center; padding:20px var(--pad); font-size:13px; font-weight:500; letter-spacing:.12em; mix-blend-mode:difference; color:#fff; }
+  .top a{ text-decoration:none; }
+  .top .back{ letter-spacing:.02em; }
+
+  .sec{ position:relative; padding:clamp(90px,12vw,180px) var(--pad); }
+  .sec.forest{ background:var(--forest); color:var(--air); }
+  .sec.deep{ background:var(--forest-2); color:var(--air); }
+  .sec.air{ background:var(--air); color:var(--ink); }
+  .sec.mist{ background:var(--mist); color:var(--ink); }
+  .wrap{ max-width:1500px; margin:0 auto; }
+  .label{ font-size:12px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; color:var(--earth-2); margin:0 0 26px; }
+  .air .label, .mist .label{ color:var(--earth); }
+  .h-l{ font-family:var(--serif); font-weight:400; letter-spacing:-.015em; line-height:1.08; margin:0; font-size:clamp(34px,4.6vw,72px); text-wrap:balance; }
+  .h-l em{ font-style:normal; color:var(--earth-2); }
+  .air .h-l em, .mist .h-l em{ color:var(--earth); }
+  .lede{ font-size:clamp(18px,1.5vw,22px); line-height:1.55; margin:0; text-wrap:pretty; font-weight:400; }
+  .body{ font-size:17px; line-height:1.65; margin:0 0 14px; text-wrap:pretty; }
+  .forest .lede, .forest .body, .deep .lede, .deep .body{ color:var(--l-dim); }
+  .air .lede, .air .body, .mist .lede, .mist .body{ color:var(--t-dim); }
+  .grid{ display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(20px,3vw,48px); align-items:start; }
+  .c5{ grid-column:span 5; } .c6{ grid-column:span 6; } .c7{ grid-column:span 7; } .o7{ grid-column:7 / span 6; } .o8{ grid-column:8 / span 5; } .o6{ grid-column:6 / span 7; }
+  .mid{ align-items:center; }
+  @media (max-width:900px){ .grid > *{ grid-column:1 / -1 !important; } }
+  .mt{ margin-top:clamp(50px,7vw,110px); }
+
+  .browser{ border-radius:14px; overflow:hidden; background:#10140e; box-shadow:0 60px 120px -30px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); }
+  .air .browser, .mist .browser{ box-shadow:0 60px 120px -40px rgba(28,34,24,.4), 0 0 0 1px rgba(0,0,0,.06); }
+  .browser .bar{ height:38px; display:flex; align-items:center; gap:8px; padding:0 16px; background:#20271c; }
+  .browser .bar i{ width:11px; height:11px; border-radius:50%; background:#3b4434; flex:none; }
+  .browser .bar span{ margin:0 auto; font-size:12px; color:#b9bfb2; background:#2b3426; padding:4px 22px; border-radius:7px; transform:translateX(-24px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:70%; }
+  .browser img, .browser video{ width:100%; height:auto; }
+  .browser.tall .scroller{ max-height:min(900px,90vh); overflow:hidden; }
+  .cap{ margin:14px 0 0; font-size:12px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; opacity:.5; }
+
+  .phone{ width:clamp(200px,19vw,300px); aspect-ratio:390/844; border-radius:calc(clamp(200px,19vw,300px) * .15); background:#0a0a0b; padding:clamp(7px,.7vw,10px); box-shadow:0 50px 100px -30px rgba(0,0,0,.6), inset 0 0 0 1.5px #2a2a2e; position:relative; flex:none; }
+  .phone .scr{ width:100%; height:100%; border-radius:calc(clamp(200px,19vw,300px) * .125); overflow:hidden; background:#000; }
+  .phone .scr img, .phone .scr video{ width:100%; height:100%; object-fit:cover; object-position:top; }
+  .phone::before{ content:''; position:absolute; top:clamp(14px,1.4vw,20px); left:50%; transform:translateX(-50%); width:30%; height:clamp(18px,1.9vw,26px); background:#000; border-radius:20px; z-index:2; }
+
+  .cover{ min-height:100vh; display:flex; flex-direction:column; justify-content:flex-end; padding:140px var(--pad) 60px; background:var(--forest); }
+  .cover .kicker{ font-size:12px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; color:var(--l-dim); display:flex; justify-content:space-between; gap:20px; margin-bottom:3vw; }
+  .cover h1{ font-family:var(--serif); font-weight:400; margin:0; line-height:.95; letter-spacing:-.025em; font-size:clamp(54px,9.6vw,184px); }
+  .cover .h1sub{ display:block; font-family:var(--sans); font-size:clamp(14px,1.25vw,19px); font-weight:400; line-height:1.35; letter-spacing:.01em; margin-top:.9em; color:var(--l-dim); }
+  .cover .tag{ font-family:var(--serif); color:var(--earth-2); font-size:clamp(22px,2.6vw,42px); line-height:1.15; margin:1.4vw 0 0; }
+  .meta{ display:grid; grid-template-columns:repeat(4,1fr); gap:24px; margin-top:clamp(40px,6vw,90px); padding-top:22px; border-top:1px solid rgba(255,255,255,.16); }
+  .meta div{ font-size:15px; line-height:1.45; }
+  .meta small{ display:block; font-size:11px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; color:var(--l-faint); margin-bottom:8px; }
+  .meta a{ text-decoration:none; border-bottom:1px solid var(--earth-2); }
+  @media (max-width:760px){ .meta{ grid-template-columns:1fr 1fr; } }
+  .hero-shot{ background:var(--forest); padding:0 var(--pad) clamp(90px,12vw,180px); }
+  .hero-shot .browser{ max-width:1500px; margin:0 auto; }
+
+  .ann{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:34px; }
+  .ann div{ border-top:1px solid rgba(255,255,255,.2); padding-top:16px; font-size:16px; line-height:1.55; color:var(--l-dim); }
+  .air .ann div, .mist .ann div{ border-top-color:rgba(28,34,24,.16); color:var(--t-dim); }
+  .ann b{ display:block; font-size:12px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--earth-2); margin-bottom:8px; }
+  .air .ann b, .mist .ann b{ color:var(--earth); }
+  @media (max-width:760px){ .ann{ grid-template-columns:1fr; } }
+
+  .scenes{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px,4vw,64px) clamp(20px,3vw,44px); margin-top:clamp(40px,6vw,80px); }
+  .scenes figure{ margin:0; }
+  .scenes figcaption{ margin-top:16px; }
+  .scenes figcaption b{ display:block; font-family:var(--serif); font-weight:400; font-size:clamp(21px,1.8vw,28px); margin-bottom:6px; }
+  .scenes figcaption span{ font-size:15px; line-height:1.55; color:var(--l-dim); }
+  .air .scenes figcaption span, .mist .scenes figcaption span{ color:var(--t-dim); }
+  @media (max-width:900px){ .scenes{ grid-template-columns:1fr; } }
+
+  .type-spec div{ border-top:1px solid rgba(28,34,24,.16); padding:18px 0; display:flex; justify-content:space-between; align-items:baseline; gap:20px; }
+  .type-spec small{ font-size:11px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--t-dim); text-align:right; }
+  .swatches{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:26px; }
+  .swatches div{ height:clamp(96px,8vw,130px); border-radius:6px; padding:12px; display:flex; align-items:flex-end; font-size:12px; letter-spacing:.04em; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+
+  .phones{ display:flex; justify-content:center; align-items:flex-start; gap:clamp(14px,2vw,34px); margin-top:clamp(50px,7vw,110px); padding-bottom:40px; }
+  .phones .phone{ width:clamp(170px,15.5vw,260px); border-radius:calc(clamp(170px,15.5vw,260px) * .15); }
+  .phones .phone .scr{ border-radius:calc(clamp(170px,15.5vw,260px) * .125); }
+  .phones .phone:nth-child(2){ margin-top:clamp(40px,6vw,110px); }
+  .phones .phone:nth-child(4){ margin-top:clamp(60px,8vw,150px); }
+  .phones .phone:nth-child(5){ margin-top:clamp(20px,3vw,50px); }
+  @media (max-width:900px){ .phones{ overflow-x:auto; justify-content:flex-start; padding:0 4px 30px; scroll-snap-type:x mandatory; } .phones .phone{ scroll-snap-align:center; margin-top:0 !important; } }
+
+  .rows{ border-top:1px solid rgba(255,255,255,.18); margin-top:34px; }
+  .rows div{ display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:20px; padding:18px 0; border-bottom:1px solid rgba(255,255,255,.18); }
+  .vs{ margin-top:clamp(40px,5vw,70px); border-top:1px solid rgba(28,34,24,.2); }
+  .vs > div{ display:grid; grid-template-columns:1fr 1fr; gap:24px; padding:18px 0; border-bottom:1px solid rgba(28,34,24,.14); align-items:baseline; }
+  .vs > div span{ font-size:16px; line-height:1.5; color:var(--t-dim); }
+  .vs > div b{ font-family:var(--serif); font-weight:400; font-size:clamp(18px,1.5vw,22px); line-height:1.35; }
+  .vs .vs-h span{ font-size:12px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--earth); }
+  .funnel{ list-style:none; margin:clamp(40px,5vw,70px) 0 0; padding:0; display:grid; grid-template-columns:repeat(5,1fr); gap:18px; counter-reset:f; }
+  .funnel li{ counter-increment:f; border-top:2px solid var(--earth-2); padding-top:16px; }
+  .funnel li::before{ content:counter(f); display:block; font-family:var(--serif); font-size:clamp(28px,2.6vw,40px); color:var(--earth); line-height:1; margin-bottom:12px; }
+  .funnel b{ display:block; font-family:var(--serif); font-weight:400; font-size:clamp(19px,1.6vw,24px); margin-bottom:8px; }
+  .funnel span{ font-size:15px; line-height:1.55; color:var(--t-dim); }
+  @media (max-width:900px){ .vs > div{ grid-template-columns:1fr; gap:6px; } .funnel{ grid-template-columns:1fr; } }
+  .rows.light{ border-top-color:rgba(28,34,24,.16); margin-top:0; }
+  .rows.light div{ border-bottom-color:rgba(28,34,24,.16); }
+  .rows.light span{ color:var(--t-dim); }
+  .rows b{ font-family:var(--serif); font-size:clamp(18px,1.5vw,22px); font-weight:400; }
+  .rows span{ font-size:16px; line-height:1.55; color:var(--l-dim); }
+  @media (max-width:760px){ .rows div{ grid-template-columns:1fr; gap:6px; } }
+
+  .next{ display:block; position:relative; min-height:62vh; overflow:hidden; text-decoration:none; color:#fff; background:#0c0c0d; }
+  .next video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55; transition:opacity .6s, transform 1.4s var(--ease); }
+  .next:hover video{ opacity:.75; transform:scale(1.03); }
+  .next .in{ position:relative; min-height:62vh; display:flex; flex-direction:column; justify-content:flex-end; padding:60px var(--pad); }
+  .next small{ font-size:12px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; opacity:.7; }
+  .next b{ font-family:var(--serif); font-weight:400; font-size:clamp(46px,9vw,150px); line-height:.95; }
+  .foot{ background:var(--forest-2); padding:30px var(--pad) 40px; }
+
+  .hs{ opacity:0; transform:translateY(14px); animation:hsIn 1.3s var(--ease) forwards; }
+  .hs1{ animation-delay:.15s; } .hs2{ animation-delay:.45s; } .hs3{ animation-delay:1.05s; } .hs4{ animation-delay:1.45s; }
+  @keyframes hsIn{ to{ opacity:1; transform:none; } }
+  .rv{ opacity:0; transform:translateY(16px); transition:opacity .6s var(--ease), transform .6s var(--ease); }
+  .browser.rv, .phone.rv{ transform:none; transition:opacity .45s ease; }
+  .rv.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){ .hs{ animation:none; opacity:1; transform:none; } .rv{ opacity:1; transform:none; transition:none; } }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","@id":"https://tinadigital.ru/cases/semen/#case","name":"Семён Ляховицкий: сайт психолога на иврите и русском","headline":"Семён Ляховицкий: сайт психолога на иврите и русском","description":"Кейс: сайт клинического психолога в Ришон-ле-Ционе на иврите и русском. Анализ конкурентов, позиционирование «Опора после травмы и кризиса», правила рекламы психологов в Израиле, сцены вместо шаблонных блоков, запись через WhatsApp.","url":"https://tinadigital.ru/cases/semen/","image":"https://tinadigital.ru/assets/semen/v-hero-d.jpg","inLanguage":"ru","genre":"Кейс","author":{"@id":"https://tinadigital.ru/#studio"},"creator":{"@id":"https://tinadigital.ru/#studio"},"about":{"@type":"WebSite","name":"Семён Ляховицкий, психолог","url":"https://klini.co.il"},"isPartOf":{"@type":"CollectionPage","name":"Кейсы TINA DIGITAL","url":"https://tinadigital.ru/projects/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TINA DIGITAL","item":"https://tinadigital.ru/"},{"@type":"ListItem","position":2,"name":"Кейсы","item":"https://tinadigital.ru/projects/"},{"@type":"ListItem","position":3,"name":"Семён Ляховицкий: сайт психолога","item":"https://tinadigital.ru/cases/semen/"}]}</script>
+</head>
+<body>
+
+<header class="top">
+  <a href="../../">TINA DIGITAL</a>
+  <a class="back" href="../../projects/">← Все кейсы</a>
+</header>
+
+<main>
+
+<!-- обложка -->
+<section class="cover">
+  <div class="kicker hs hs1"><span>Кейс · психолог · 2026</span><span>Иврит и&nbsp;русский</span></div>
+  <h1 class="hs hs2">Семён Ляховицкий<span class="h1sub">Сайт психолога в&nbsp;Ришон-ле-Ционе на&nbsp;иврите и&nbsp;русском</span></h1>
+  <p class="tag hs hs3">Опора после травмы и&nbsp;кризиса</p>
+  <div class="meta hs hs4">
+    <div><small>Клиент</small>Семён Ляховицкий, психолог в&nbsp;клинической специализации, метод EMDR. Ришон-ле-Цион и&nbsp;онлайн</div>
+    <div><small>Роль</small>Анализ конкурентов, позиционирование, тексты, дизайн, разработка, запуск</div>
+    <div><small>Год</small>2026</div>
+    <div><small>Сайт</small><a href="https://klini.co.il/ru/" target="_blank" rel="noopener">klini.co.il ↗</a></div>
+  </div>
+</section>
+
+<section class="hero-shot">
+  <div class="browser rv"><div class="bar"><i></i><i></i><i></i><span>klini.co.il/ru</span></div>
+    <video src="../../assets/semen/v-hero-d.mp4" poster="../../assets/semen/v-hero-d.jpg" muted loop playsinline preload="none" data-auto></video>
+  </div>
+</section>
+
+<!-- что я сделала -->
+<section class="sec air">
+  <div class="wrap grid">
+    <div class="c5">
+      <p class="label">Что я сделала</p>
+      <h2 class="h-l rv">Сайт под ключ <em>на&nbsp;двух языках</em></h2>
+    </div>
+    <div class="o7">
+      <div class="rows light rv">
+        <div><b>Анализ конкурентов</b><span>Открыла и&nbsp;разобрала сайты 10 психологов и&nbsp;центров, каталоги и&nbsp;поисковую выдачу.</span></div>
+        <div><b>Выделение</b><span>Нашла свободную нишу и&nbsp;сформулировала позицию «Опора после травмы и&nbsp;кризиса».</span></div>
+        <div><b>Упаковка</b><span>Оффер, статус, факты и&nbsp;структура страницы по&nbsp;вопросам клиента. Тексты всех разделов.</span></div>
+        <div><b>Воронка</b><span>Путь от&nbsp;каталога до&nbsp;первой встречи и&nbsp;что мерить на&nbsp;каждом шаге.</span></div>
+        <div><b>Правила рекламы</b><span>Проверила израильские ограничения для&nbsp;психологов и&nbsp;собрала сайт так, чтобы их&nbsp;не&nbsp;нарушать.</span></div>
+        <div><b>Арт-дирекшн</b><span>Образ, палитра, пара шрифтов и&nbsp;сцены для&nbsp;каждого раздела.</span></div>
+        <div><b>Разработка и&nbsp;запуск</b><span>Иврит справа налево и&nbsp;русская версия, телефон, запись через WhatsApp, выкладка на&nbsp;хостинг клиента.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- конкуренты -->
+<section class="sec mist">
+  <div class="wrap">
+    <div class="grid">
+      <div class="c6">
+        <p class="label">Выделение на&nbsp;фоне конкурентов</p>
+        <h2 class="h-l rv">Нашла нишу, которую <em>никто не&nbsp;занял</em></h2>
+      </div>
+      <div class="o8">
+        <p class="body rv">Я&nbsp;открыла и&nbsp;прочитала сайты 10 психологов и&nbsp;центров в&nbsp;Ришон-ле-Ционе, Холоне, Бат-Яме и&nbsp;онлайн, а&nbsp;ещё каталоги, которые стоят первыми в&nbsp;поиске. Психолога, который говорит по-русски, работает с&nbsp;травмой методом EMDR и&nbsp;имеет свой сайт, в&nbsp;этих городах не&nbsp;нашлось. Это и&nbsp;стало позицией: «Опора после травмы и&nbsp;кризиса», на&nbsp;иврите «<bdi lang="he" dir="rtl">מקום יציב אחרי טראומה ומשבר</bdi>».</p>
+      </div>
+    </div>
+    <div class="vs rv">
+      <div class="vs-h"><span>У&nbsp;конкурентов</span><span>Что я&nbsp;сделала</span></div>
+      <div><span>Первый экран про&nbsp;диагнозы или&nbsp;красивая цитата</span><b>Первый экран про&nbsp;человека и&nbsp;его запрос</b></div>
+      <div><span>Статус и&nbsp;лицензия не&nbsp;указаны или&nbsp;противоречат друг другу</span><b>Статус и&nbsp;регистрационный номер сразу под&nbsp;кнопкой</b></div>
+      <div><span>Список из&nbsp;шести подходов, от&nbsp;КПТ до&nbsp;коучинга</span><b>Один фокус: травма, кризис и&nbsp;метод EMDR</b></div>
+      <div><span>Запись через почту или&nbsp;только по&nbsp;телефону</span><b>Форма в&nbsp;два касания открывает WhatsApp с&nbsp;готовым текстом</b></div>
+      <div><span>Отзывы на&nbsp;сайте, хотя этический кодекс это&nbsp;ограничивает</span><b>Без отзывов: доверие через образование и&nbsp;опыт</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- воронка -->
+<section class="sec air">
+  <div class="wrap">
+    <div class="grid">
+      <div class="c6">
+        <p class="label">Воронка</p>
+        <h2 class="h-l rv">От&nbsp;каталога <em>до&nbsp;первой встречи</em></h2>
+      </div>
+      <div class="o8">
+        <p class="body rv">Люди находят психолога в&nbsp;каталогах, а&nbsp;сайт открывают, чтобы убедиться. Поэтому я&nbsp;строила сайт как второй шаг и&nbsp;расписала, что происходит и&nbsp;что мерить на&nbsp;каждом этапе.</p>
+      </div>
+    </div>
+    <ol class="funnel rv">
+      <li><b>Источник</b><span>Каталоги, поиск на&nbsp;иврите и&nbsp;русском, карточка на&nbsp;картах, профессиональные заметки в&nbsp;местных сообществах.</span></li>
+      <li><b>Первый экран</b><span>«Это про&nbsp;меня? Ему можно доверять?» Позиция, статус, кнопка записи, город и&nbsp;языки.</span></li>
+      <li><b>Доверие</b><span>С&nbsp;чем приходят, как я&nbsp;работаю, образование и&nbsp;опыт, первая встреча, формат, вопросы.</span></li>
+      <li><b>Запись</b><span>Короткая форма: имя, время, очно или&nbsp;онлайн, язык. Открывается WhatsApp. Кнопка повторяется после крупных блоков.</span></li>
+      <li><b>Первая встреча</b><span>Простой учёт: откуда пришёл человек и&nbsp;состоялась&nbsp;ли встреча, без имён и&nbsp;диагнозов.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- идея -->
+<section class="sec air">
+  <div class="wrap grid">
+    <div class="c6">
+      <p class="label">Арт-дирекшн</p>
+      <h2 class="h-l rv">Характер человека <em>в&nbsp;образе дерева</em></h2>
+      <p class="lede rv" style="margin-top:24px">Семён спокойный, на&nbsp;него можно опереться. Я&nbsp;перевела это в&nbsp;визуальный язык: дерево на&nbsp;лугу на&nbsp;первом экране, тёмно-зелёный лес как основа, земляной цвет ствола только акцентом, много воздуха.</p>
+      <div class="swatches rv">
+        <div style="background:#1c2218;color:#fff">#1C2218 лес</div>
+        <div style="background:#b8955f;color:#1c2218">#B8955F земля</div>
+        <div style="background:#ffffff;color:#1c2218">#FFFFFF воздух</div>
+      </div>
+    </div>
+    <div class="o8">
+      <div class="type-spec rv">
+        <div><span style="font-family:var(--serif);font-size:clamp(30px,3vw,48px)">Опора</span><small>Noto Serif, заголовки</small></div>
+        <div><span style="font-family:var(--serif);font-size:clamp(30px,3vw,48px)" lang="he" dir="rtl">מקום יציב</span><small>Noto Serif Hebrew</small></div>
+        <div><span style="font-size:17px;color:var(--t-dim)">Весь остальной текст одним спокойным шрифтом</span><small>Rubik</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- сцены -->
+<section class="sec forest">
+  <div class="wrap">
+    <div class="grid">
+      <div class="c6">
+        <p class="label">Сцены</p>
+        <h2 class="h-l rv">Придумала сцены <em>вместо шаблонов</em></h2>
+      </div>
+      <div class="o8">
+        <p class="body rv">Обычный сайт психолога это&nbsp;фото, список услуг и&nbsp;кнопка. Я&nbsp;дала каждому разделу свой образ, который объясняет смысл без&nbsp;текста.</p>
+      </div>
+    </div>
+    <div class="scenes">
+      <figure class="rv">
+        <div class="browser"><div class="bar"><i></i><i></i><i></i><span>обо мне</span></div><video src="../../assets/semen/v-about-d.mp4" poster="../../assets/semen/v-about-d.jpg" muted loop playsinline preload="none" data-auto></video></div>
+        <figcaption><b>Обо мне</b><span>Портрет складывается из&nbsp;шести полос, которые съезжаются навстречу друг другу. Фото остаётся целым.</span></figcaption>
+      </figure>
+      <figure class="rv">
+        <div class="browser"><div class="bar"><i></i><i></i><i></i><span>с чем приходят</span></div><video src="../../assets/semen/v-states-d.mp4" poster="../../assets/semen/v-states-d.jpg" muted loop playsinline preload="none" data-auto></video></div>
+        <figcaption><b>С&nbsp;чем приходят</b><span>Состояния плавают на&nbsp;кольцах вокруг заголовка и&nbsp;загораются по&nbsp;очереди. Человек узнаёт себя.</span></figcaption>
+      </figure>
+      <figure class="rv">
+        <div class="browser"><div class="bar"><i></i><i></i><i></i><span>мой метод</span></div><video src="../../assets/semen/v-work-d.mp4" poster="../../assets/semen/v-work-d.jpg" muted loop playsinline preload="none" data-auto></video></div>
+        <figcaption><b>Мой метод</b><span>По&nbsp;огромному контуру EMDR ходит точка и&nbsp;высвечивает буквы. Так выглядит сам метод: внимание движется из&nbsp;стороны в&nbsp;сторону.</span></figcaption>
+      </figure>
+      <figure class="rv">
+        <div class="browser"><div class="bar"><i></i><i></i><i></i><span>шаг за шагом</span></div><video src="../../assets/semen/v-steps-d.mp4" poster="../../assets/semen/v-steps-d.jpg" muted loop playsinline preload="none" data-auto></video></div>
+        <figcaption><b>Шаг за&nbsp;шагом</b><span>Тропинка прорисовывается при&nbsp;прокрутке, этапы терапии загораются по&nbsp;обе стороны.</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- вместе -->
+<section class="sec air">
+  <div class="wrap grid mid">
+    <div class="c5">
+      <p class="label">Типографика</p>
+      <h2 class="h-l rv">Одно слово <em>из&nbsp;луга</em></h2>
+      <p class="lede rv" style="margin-top:24px">Между тяжёлыми разделами я&nbsp;поставила паузу: фраза «Не обязательно точно знать, как назвать то, что с&nbsp;вами происходит. Разберёмся вместе», а&nbsp;под ней слово «вместе», вырезанное из&nbsp;фотографии луга.</p>
+    </div>
+    <div class="o6">
+      <img class="rv" src="../../assets/semen/d-meadow.jpg" alt="Слово «вместе», вырезанное из фотографии летнего луга" loading="lazy" width="2330" height="1176">
+    </div>
+  </div>
+</section>
+
+<!-- образование и запись -->
+<section class="sec mist">
+  <div class="wrap">
+    <div class="grid">
+      <div class="c6">
+        <p class="label">Доверие и&nbsp;запись</p>
+        <h2 class="h-l rv">Годовые кольца <em>и&nbsp;луг</em></h2>
+      </div>
+      <div class="o8">
+        <p class="body rv">Образование и&nbsp;опыт я&nbsp;показала годовыми кольцами дерева: в&nbsp;центре первое образование, дальше каждая ступень. Вопросы оформлены как&nbsp;переписка. Записаться можно прямо на&nbsp;фото луга: форма ничего не&nbsp;хранит, она просто открывает WhatsApp Семёна с&nbsp;готовым текстом.</p>
+      </div>
+    </div>
+    <div class="scenes">
+      <figure class="rv"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>образование и опыт</span></div><img src="../../assets/semen/ru-d-edu.jpg" alt="Раздел «Образование и опыт»: годовые кольца" loading="lazy" width="2400" height="1718"></div></figure>
+      <figure class="rv"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>что обычно спрашивают</span></div><img src="../../assets/semen/ru-d-faq.jpg" alt="Вопросы в виде переписки" loading="lazy" width="2400" height="1518"></div></figure>
+      <figure class="rv"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>безопасность и границы</span></div><img src="../../assets/semen/ru-d-safe.jpg" alt="Раздел «Безопасность и границы»" loading="lazy" width="2400" height="1470"></div></figure>
+      <figure class="rv"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>записаться</span></div><img src="../../assets/semen/ru-d-book.jpg" alt="Форма записи на фото луга, отправка в WhatsApp" loading="lazy" width="2400" height="1722"></div></figure>
+    </div>
+  </div>
+</section>
+
+<!-- два языка -->
+<section class="sec forest">
+  <div class="wrap grid mid">
+    <div class="c5">
+      <p class="label">Два языка</p>
+      <h2 class="h-l rv">Сверстала иврит <em>справа налево</em></h2>
+      <p class="lede rv" style="margin-top:24px">Главная версия на&nbsp;иврите, русская рядом, переключатель в&nbsp;шапке. Для&nbsp;иврита я&nbsp;зеркалила всю вёрстку, а&nbsp;не&nbsp;только текст, и&nbsp;связала версии так, чтобы поисковики видели их&nbsp;как&nbsp;пару.</p>
+    </div>
+    <div class="o7">
+      <div class="browser rv"><div class="bar"><i></i><i></i><i></i><span>klini.co.il</span></div>
+        <video src="../../assets/semen/v-he-hero-d.mp4" poster="../../assets/semen/v-he-hero-d.jpg" muted loop playsinline preload="none" data-auto></video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- телефон -->
+<section class="sec deep">
+  <div class="wrap">
+    <div class="grid">
+      <div class="c6">
+        <p class="label">Телефон</p>
+        <h2 class="h-l rv">Кнопка записи <em>всегда под&nbsp;рукой</em></h2>
+      </div>
+      <div class="o8">
+        <p class="body rv">На&nbsp;телефоне сцены становятся спокойными списками, а&nbsp;кнопка «Записаться в&nbsp;WhatsApp» закреплена внизу экрана.</p>
+      </div>
+    </div>
+    <div class="phones">
+      <div class="phone rv"><div class="scr"><img src="../../assets/semen/ru-m-hero.jpg" alt="Первый экран на телефоне" loading="lazy" width="780" height="1688"></div></div>
+      <div class="phone rv"><div class="scr"><img src="../../assets/semen/ru-m-about.jpg" alt="Обо мне, телефон" loading="lazy" width="780" height="1688"></div></div>
+      <div class="phone rv"><div class="scr"><img src="../../assets/semen/ru-m-states.jpg" alt="С чем приходят, телефон" loading="lazy" width="780" height="1688"></div></div>
+      <div class="phone rv"><div class="scr"><img src="../../assets/semen/he-m-hero.jpg" alt="Первый экран на иврите, телефон" loading="lazy" width="780" height="1688"></div></div>
+      <div class="phone rv"><div class="scr"><img src="../../assets/semen/ru-m-book.jpg" alt="Запись, телефон" loading="lazy" width="780" height="1688"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- запуск -->
+<section class="sec forest">
+  <div class="wrap grid">
+    <div class="c5">
+      <p class="label">Запуск</p>
+      <h2 class="h-l rv">Запустила <em>без&nbsp;потерь</em></h2>
+    </div>
+    <div class="o7">
+      <div class="rows rv">
+        <div><b>Домен и&nbsp;хостинг клиента</b><span>Сайт выложен на&nbsp;хостинг Семёна, ничего не&nbsp;пришлось переносить и&nbsp;переоформлять.</span></div>
+        <div><b>Старое сохранено</b><span>Прежний сайт на&nbsp;WordPress целиком убран в&nbsp;архив, а&nbsp;не&nbsp;удалён.</span></div>
+        <div><b>Быстрый и&nbsp;лёгкий</b><span>Две страницы и&nbsp;четыре фото, без конструктора и&nbsp;плагинов.</span></div>
+        <div><b>Мелочи</b><span>Переадресация на&nbsp;https, карта сайта для&nbsp;двух языков, иконка сайта в&nbsp;виде годовых колец.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- сайт целиком -->
+<section class="sec deep">
+  <div class="wrap">
+    <p class="label">Сайт целиком</p>
+    <div class="browser tall rv"><div class="bar"><i></i><i></i><i></i><span>klini.co.il/ru</span></div>
+      <div class="scroller"><video src="../../assets/semen/v-scroll-d.mp4" poster="../../assets/semen/v-scroll-d.jpg" muted loop playsinline preload="none" data-auto></video></div>
+    </div>
+    <p class="cap">Прокрутка живого сайта, декабрь 2026</p>
+  </div>
+</section>
+
+<a class="next" href="../pomazkov/">
+  <video src="../../assets/pomazkov/ai-hero.mp4" poster="../../assets/pomazkov/ai-hero.jpg" muted loop playsinline preload="none" data-auto></video>
+  <div class="in"><small>Следующий кейс</small><b>Pomazkov →</b></div>
+</a>
+
+</main>
+
+<footer class="foot">
+  <div class="tl-legal">
+    <span>© 2026 TINA DIGITAL</span>
+    <a href="../../privacy/">Политика конфиденциальности</a>
+    <a href="../../cookies/">Политика cookie</a>
+    <a href="#" data-cookie-settings>Настройки cookie</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold:0, rootMargin:'0px 0px 25% 0px' });
+    rv.forEach(function(el){ io.observe(el); });
+  } else rv.forEach(function(el){ el.classList.add('in'); });
+  var vids = document.querySelectorAll('video[data-auto]');
+  if ('IntersectionObserver' in window){
+    var pre = new IntersectionObserver(function(es){ es.forEach(function(e){
+      if (e.isIntersecting){ var v = e.target; if (v.preload !== 'auto'){ v.preload = 'auto'; v.load(); } pre.unobserve(v); }
+    }); }, { rootMargin:'100% 0px 100% 0px' });
+    var vo = new IntersectionObserver(function(es){ es.forEach(function(e){
+      var v = e.target; v._vis = e.isIntersecting;
+      if (e.isIntersecting) v.play().catch(function(){}); else v.pause();
+    }); }, { threshold:.05 });
+    vids.forEach(function(v){
+      v.addEventListener('canplay', function(){ if (v._vis && v.paused) v.play().catch(function(){}); });
+      pre.observe(v); vo.observe(v);
+    });
+  }
+})();
+</script>
+<script src="../../assets/nav/mobile-nav.js"></script>
+<script src="../../assets/legal/legal.js"></script>
+</body>
+</html>
