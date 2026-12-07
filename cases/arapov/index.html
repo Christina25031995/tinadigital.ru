@@ -40,7 +40,8 @@ p{margin:0}
 .paper .lead{color:#3b3935}
 .sec{min-height:100svh;padding:var(--pad) 0;display:flex;align-items:center}
 .shot{box-shadow:0 30px 80px -30px rgba(0,0,0,.35);border-radius:6px}
-.dark .shot{box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.dark .shot{box-shadow:0 30px 80px -30px rgba(0,0,0,.8);outline:1px solid rgba(255,255,255,.14)}
+.paper .shot{outline:1px solid rgba(0,0,0,.1)}
 .fit{width:min(100%, calc((100svh - var(--h, 260px)) * var(--ar)))}
 
 /* 00 cover */
@@ -165,6 +166,16 @@ p{margin:0}
 .next a{grid-column:1 / -1;text-decoration:none;display:flex;justify-content:space-between;align-items:end;border-top:1px solid var(--hair-d);padding-top:24px}
 .next a b{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5vw,80px);line-height:1}
 
+/* new blocks */
+.gal .txt{grid-column:1 / span 4;align-self:center}
+.gal .pic{grid-column:6 / -1;max-height:84svh;width:auto;justify-self:end}
+.proof .txt{grid-column:1 / span 4;align-self:center}
+.proof .pics{grid-column:6 / -1;display:grid;gap:var(--gap);align-self:center}
+.cases .grid,.film .grid{row-gap:clamp(24px,4vh,40px)}
+.cases .txt,.film .txt{grid-column:1 / span 5}
+.cases .side,.film .side{grid-column:7 / -1;align-self:end}
+.cases .pic,.film .pic{grid-column:1 / -1}
+@media (max-width:820px){.gal .pic{max-height:none;width:100%;margin-top:28px}.proof .pics{margin-top:28px}.cases .side,.film .side{margin-top:20px}}
 @media (max-width:820px){
   .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .grid>*{grid-column:1 / -1 !important;grid-row:auto !important}
@@ -208,7 +219,6 @@ p{margin:0}
 <section class="sec paper task">
   <div class="grid">
     <div class="txt">
-      <p class="label">01</p>
       <h2>Задача</h2>
       <p class="lead">Сделать сайт свадебного ведущего, который за&nbsp;несколько секунд объясняет, чем Тимофей отличается от&nbsp;других ведущих, и&nbsp;доводит пару до&nbsp;заявки.</p>
     </div>
@@ -222,7 +232,6 @@ p{margin:0}
 <section class="sec dark meet">
   <div class="grid">
     <div class="txt">
-      <p class="label">02</p>
       <h2>Интервью с&nbsp;клиентом</h2>
     </div>
     <p class="side lead">Провела созвон, на&nbsp;котором Тимофей прошёл по&nbsp;каждому блоку будущего сайта. Записала его правки, ценности и&nbsp;реальные истории с&nbsp;мероприятий.</p>
@@ -233,7 +242,6 @@ p{margin:0}
 <section class="sec paper ins">
   <div class="grid">
     <div class="txt">
-      <p class="label">03</p>
       <h2>Прототип по&nbsp;воронке</h2>
       <p class="lead">Разрозненные правки со&nbsp;встречи я&nbsp;разложила в&nbsp;прототип: порядок блоков, задача каждого блока и&nbsp;черновые тексты. Дизайн начался только после структуры.</p>
     </div>
@@ -247,7 +255,6 @@ p{margin:0}
 <section class="sec dark fun">
   <div class="grid">
     <div class="txt">
-      <p class="label">04</p>
       <h2>Воронка</h2>
     </div>
     <p class="side lead">Обычный сайт ведущего идёт так: фото, программа, конкурсы, цена. Я&nbsp;построила страницу на&nbsp;вопросах, которые пара задаёт себе сама: от&nbsp;первого взгляда до&nbsp;заявки.</p>
@@ -259,7 +266,6 @@ p{margin:0}
   <div class="photo"><img src="../../assets/arapov/p-table.jpg" width="1800" height="1200" alt="Тимофей разговаривает с гостями за столом" loading="lazy"></div>
   <div class="grid">
     <div class="txt">
-      <p class="label">05</p>
       <h2>Позиционирование</h2>
       <p class="slogan">«Ведущий, с&nbsp;которым можно быть собой»</p>
       <p class="lead">Конкуренты обещают «весело» и&nbsp;«сто программ». Я&nbsp;отстроила Тимофея от&nbsp;них через живой разговор вместо конкурсов, юмор без&nbsp;пошлости и&nbsp;ведущего, который не&nbsp;в&nbsp;центре внимания.</p>
@@ -274,18 +280,25 @@ p{margin:0}
 <section class="sec paper reel">
   <div class="grid">
     <div class="txt">
-      <p class="label">06</p>
       <h2>Видео в&nbsp;начале страницы</h2>
     </div>
     <p class="side lead">Ведущего нужно увидеть в&nbsp;работе раньше, чем прочитать о&nbsp;нём. Поэтому шоурил стоит вторым блоком, сразу после первого экрана.</p>
-    <img class="pic shot fit" style="--ar:1.78;--h:330px" src="../../assets/arapov/w-showreel.jpg" width="2000" height="1124" alt="Блок с шоурилом на сайте" loading="lazy">
+    <img class="pic shot fit" style="--ar:1.04;--h:200px" src="../../assets/arapov/w-showreel.jpg" width="2000" height="1920" alt="Блок с шоурилом на сайте" loading="lazy">
   </div>
 </section>
 
+<section class="sec dark gal">
+  <div class="grid">
+    <div class="txt">
+      <h2>Кадры с&nbsp;людьми вместо портретов</h2>
+      <p class="lead">Позиционирование «ведущий не&nbsp;в&nbsp;центре» должно быть видно и&nbsp;на&nbsp;фото. Я&nbsp;отобрала из&nbsp;архива Тимофея кадры, где он&nbsp;смеётся вместе с&nbsp;гостями, говорит с&nbsp;бабушкой, стоит рядом с&nbsp;парой. Одиночные портреты убрала из&nbsp;галереи.</p>
+    </div>
+    <img class="pic shot" src="../../assets/arapov/w-gallery.jpg" width="2000" height="1875" alt="Галерея «Моменты» на свадебной странице" loading="lazy">
+  </div>
+</section>
 <section class="sec paper fears">
   <div class="grid">
     <div class="txt">
-      <p class="label">07</p>
       <h2>Блок доверия</h2>
       <p class="lead" style="margin-top:18px">Истории из&nbsp;практики Тимофея я&nbsp;превратила в&nbsp;ответ на&nbsp;вопрос «а&nbsp;если что-то пойдёт не&nbsp;по&nbsp;плану?».</p>
       <div class="facts">
@@ -301,7 +314,6 @@ p{margin:0}
 <section class="sec dark two">
   <div class="grid">
     <div class="head">
-      <p class="label">08</p>
       <h2>Вторая страница: корпоративы</h2>
     </div>
     <p class="map">После свадебного сайта Тимофей вернулся со&nbsp;вторым заказом. Паре и&nbsp;компании нужны разные доводы, поэтому я&nbsp;сделала для&nbsp;компаний отдельную страницу, а&nbsp;не&nbsp;блок на&nbsp;главной.</p>
@@ -313,13 +325,12 @@ p{margin:0}
 <section class="sec paper audit">
   <div class="grid">
     <div class="txt">
-      <p class="label">09</p>
       <h2>Анализ конкурентов</h2>
       <p class="lead">Разобрала 11 сайтов ведущих и&nbsp;агентств из&nbsp;выдачи: первый экран, доказательства, цена, кнопки. Верх выдачи занимают каталоги, где ведущих сравнивают по&nbsp;цене. Личной странице нужно за&nbsp;секунды объяснить, чем&nbsp;она лучше карточки в&nbsp;каталоге, и&nbsp;ответить на&nbsp;вопросы компании, о&nbsp;которых молчат конкуренты.</p>
       <div class="nums">
         <div><b>2 из&nbsp;10</b><span>упоминают договор</span></div>
         <div><b>1 из&nbsp;10</b><span>пишет про&nbsp;безнал и&nbsp;документы</span></div>
-        <div><b>0</b><span>говорят о&nbsp;форс-мажорах</span></div>
+        <div><b>0</b><span>говорят о&nbsp;форс‑мажорах</span></div>
       </div>
     </div>
     <figure class="pages">
@@ -330,10 +341,39 @@ p{margin:0}
   </div>
 </section>
 
+<section class="sec dark proof">
+  <div class="grid">
+    <div class="txt">
+      <h2>Доказательства на&nbsp;первом экране</h2>
+      <p class="lead">Компании выбирают по&nbsp;опыту и&nbsp;по&nbsp;тому, кто уже доверился. Поэтому сразу под&nbsp;первым экраном стоят три цифры Тимофея, а&nbsp;ниже логотипы компаний. Закрытые заказчики стоят в&nbsp;ряду одной подписью «Госведомства. Больше ничего не&nbsp;скажу»: это и&nbsp;доказательство, и&nbsp;характер ведущего.</p>
+    </div>
+    <div class="pics">
+      <img class="shot" src="../../assets/arapov/c-facts.jpg" width="2000" height="472" alt="Цифры опыта под первым экраном" loading="lazy">
+      <img class="shot" src="../../assets/arapov/c-clients.jpg" width="2000" height="669" alt="Логотипы компаний-клиентов" loading="lazy">
+    </div>
+  </div>
+</section>
+<section class="sec paper cases">
+  <div class="grid">
+    <div class="txt">
+      <h2>Кейсы вместо обещаний</h2>
+    </div>
+    <p class="side lead">HR&nbsp;ищет ведущего под&nbsp;свою задачу. Я&nbsp;собрала из&nbsp;практики Тимофея три запроса компаний: холдинг на&nbsp;150 гостей, IT-команда на&nbsp;кораблике, производство, где офис и&nbsp;цех празднуют вместе. Запрос виден сразу, решение раскрывается по&nbsp;клику, чтобы блок не&nbsp;превращался в&nbsp;простыню текста.</p>
+    <img class="pic shot fit" style="--ar:3.21;--h:300px" src="../../assets/arapov/c-stories.jpg" width="2000" height="623" alt="Блок «Задача и как я её решил»" loading="lazy">
+  </div>
+</section>
+<section class="sec paper film">
+  <div class="grid">
+    <div class="txt">
+      <h2>Фотоплёнка с&nbsp;корпоративов</h2>
+    </div>
+    <p class="side lead">Фото с&nbsp;корпоративов снимают разные фотографы, в&nbsp;разном свете. Я&nbsp;свела их&nbsp;в&nbsp;одну ленту: чёрно-белая плёнка, единый формат 3:2, цвет появляется при&nbsp;наведении. Разнородный архив стал выглядеть как одна история.</p>
+    <img class="pic shot fit" style="--ar:2.05;--h:300px" src="../../assets/arapov/c-moments.jpg" width="2000" height="976" alt="Лента фото «Моменты с корпоративов»" loading="lazy">
+  </div>
+</section>
 <section class="sec dark out">
   <div class="grid">
     <div class="txt">
-      <p class="label">10</p>
       <h2>Отстройка от&nbsp;конкурентов</h2>
       <p class="slogan" style="color:#f2efe9">«Вечер, за&nbsp;который HR не&nbsp;будет неловко»</p>
       <ul>
@@ -342,32 +382,30 @@ p{margin:0}
         <li><b>Договор, безнал, чек</b><span>Ответ офис-менеджеру и&nbsp;бухгалтерии</span></li>
       </ul>
     </div>
-    <img class="pic shot fit" style="--ar:1.79;--h:220px" src="../../assets/arapov/c-risks.jpg" width="2000" height="1118" alt="Блок про форс-мажоры на странице корпоративов" loading="lazy">
+    <img class="pic shot fit" style="--ar:1.91;--h:220px" src="../../assets/arapov/c-risks.jpg" width="2000" height="1048" alt="Блок про форс-мажоры на странице корпоративов" loading="lazy">
   </div>
 </section>
 
 <section class="sec paper price">
   <div class="grid">
     <div class="txt">
-      <p class="label">11</p>
       <h2>Цена и&nbsp;документы</h2>
     </div>
     <p class="side lead">Без&nbsp;«недорого» и&nbsp;цен за&nbsp;человека, как&nbsp;у&nbsp;конкурентов. Вилка цены, от&nbsp;чего она зависит, договор, предоплата и&nbsp;чек: всё, что&nbsp;компании нужно для&nbsp;согласования.</p>
-    <img class="pic shot fit" style="--ar:1.61;--h:330px" src="../../assets/arapov/c-price.jpg" width="2000" height="1240" alt="Блок стоимости на странице корпоративов" loading="lazy">
+    <img class="pic shot fit" style="--ar:2.25;--h:330px" src="../../assets/arapov/c-price.jpg" width="2000" height="888" alt="Блок стоимости на странице корпоративов" loading="lazy">
   </div>
 </section>
 
 <section class="sec dark mob">
   <div class="grid">
     <div class="txt">
-      <p class="label">12</p>
       <h2>Мобильная версия</h2>
-      <p class="lead">Обе страницы собраны отдельно под&nbsp;телефон: крупный текст и&nbsp;нижнее меню, кнопка связи всегда под&nbsp;рукой.</p>
+      <p class="lead">Обе страницы собраны отдельно под&nbsp;телефон: крупный текст, нижнее меню с&nbsp;разделами и&nbsp;кнопка Telegram всегда под&nbsp;рукой. Названия разделов отмечены золотой точкой, чтобы страница читалась при&nbsp;быстрой прокрутке.</p>
     </div>
     <div class="phones">
       <img src="../../assets/arapov/w-m-hero.jpg" width="780" height="1688" alt="Свадебная страница на телефоне" loading="lazy">
-      <img src="../../assets/arapov/w-m-videos.jpg" width="780" height="1688" alt="Блок видео на телефоне" loading="lazy">
       <img src="../../assets/arapov/c-m-hero.jpg" width="780" height="1688" alt="Страница корпоративов на телефоне" loading="lazy">
+      <img src="../../assets/arapov/c-m-stories.jpg" width="780" height="1562" alt="Кейсы компаний на телефоне" loading="lazy">
       <img src="../../assets/arapov/c-m-price.jpg" width="780" height="1688" alt="Стоимость корпоратива на телефоне" loading="lazy">
     </div>
   </div>
