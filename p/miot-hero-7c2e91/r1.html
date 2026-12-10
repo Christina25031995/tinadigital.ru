@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МИОТ · 24 Поле точек 3.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css"><style>
+.hero{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:0 var(--pad);min-height:calc(100vh - 76px);align-items:center}
+.txt{grid-column:1/6;position:relative;z-index:3;padding:2vh 0 6vh}
+.kick{margin-bottom:22px}.brandword{font-size:clamp(72px,7.6vw,118px)}
+.h1s{display:block;font-size:clamp(28px,2.6vw,40px);margin-top:14px;max-width:13ch}
+.lead{margin-top:30px}.facts{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+.field{grid-column:6/13;position:relative;height:min(84vh,800px);overflow:hidden}
+.field canvas{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px #fff,0 0 0 7px rgba(76,52,243,.22),0 18px 40px -18px rgba(39,38,43,.35);transform:translate(-50%,-50%);opacity:0;animation:nd 1s ease forwards}
+.node img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.node:hover img{transform:scale(1.05)}
+#n0{animation-delay:.2s}#n1{animation-delay:.45s}#n2{animation-delay:.6s}
+@keyframes nd{to{opacity:1}}
+.lab{position:absolute;z-index:4;display:flex;align-items:flex-start;gap:10px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;pointer-events:none;opacity:0;animation:rv .8s ease forwards;animation-delay:.9s}
+.lab i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px}
+.lab small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.lab>span{background:rgba(255,255,255,.94);padding:4px 8px 5px;border-radius:6px}
+@media (max-width:900px){
+ .hero{grid-template-columns:1fr;min-height:auto;padding:0 20px}
+ .txt{grid-column:1;padding:0 0 8vh}
+ .field{grid-column:1;order:-1;height:100vw;margin:0 -20px}
+ .brandword{font-size:19vw}.h1s{font-size:7.6vw;max-width:none}
+ .lab small{display:none}
+}
+.bw2{display:block;font-size:15px;font-weight:700;letter-spacing:.12em;margin-bottom:16px;color:var(--ink)}
+.bw2::after{content:"Международный институт остеопатических технологий";font-size:13px;font-weight:400;letter-spacing:0;color:var(--mut);margin-left:14px}
+.txt .kick{display:none!important}
+.offer{display:block;font-weight:600;letter-spacing:-.035em;line-height:1.02;font-size:clamp(44px,4.6vw,72px);max-width:11ch;text-wrap:balance}
+.offer em{font-style:normal;color:var(--violet)}
+.lead .ac{font-weight:600;color:inherit}
+.kick{margin-bottom:18px}
+.lab2{position:absolute;z-index:5;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;background:rgba(255,255,255,.94);padding:6px 10px 6px 8px;border-radius:20px;box-shadow:0 6px 18px -10px rgba(39,38,43,.35);opacity:0;animation:rv .8s ease forwards}
+.lab2 i{width:8px;height:8px;border-radius:50%}
+.lab2 small{font-weight:400;color:var(--mut);margin-left:2px}
+@media (max-width:900px){.bw2{font-size:13px;margin:22px 0 10px}.bw2::after{display:block;margin:4px 0 0;font-size:12px}.lab2 small{display:none}.lab2{font-size:12px;padding:4px 9px 4px 7px}}
+
+.offer{font-size:clamp(40px,3.9vw,60px)}
+
+@media (max-width:900px){
+ html,body{overflow-x:hidden}
+ body .hero{display:flex!important;flex-direction:column;align-items:stretch}
+ body .txt{display:contents!important}
+ body .kick{order:3;margin:22px 0 10px!important;display:block}
+ body .h1{order:4}
+ body .acts{order:5;margin-top:22px!important;gap:10px 12px;flex-wrap:nowrap}
+ body .lead{order:6;margin-top:34px!important}
+ body .aud{order:7}
+ body .facts{order:8;margin-bottom:8vh}
+ body .btn{padding:0 12px;white-space:nowrap;gap:6px;font-size:14px}
+ body .lnk{white-space:nowrap;font-size:14px}
+ body[class="01-pole-2"] .field,body[class="24-pole-tochek-3"] .field,body[class="26-pole-21"] .field{order:1;height:74vw!important}
+ body[class="02-svyazi-2"] .vis,body[class="25-svyazi-3"] .vis{order:1;height:68vw!important}
+ body[class="02-svyazi-2"] .legend,body[class="25-svyazi-3"] .legend{order:2}
+ body[class="28-set-glavnyi"] .tri{order:4;margin-top:16px}
+ body[class="08-set"] .net,body[class="28-set-glavnyi"] .net{order:1;height:76vw!important;margin-bottom:6px!important}
+ body[class="03-miot-2"] .big{order:1}
+ body[class="03-miot-2"] .man{order:2;height:84vw;width:auto!important;align-self:flex-end;margin:-10vw -20px 0 0!important;overflow:hidden}
+ body[class="03-miot-2"] .man img{height:100%!important;width:auto!important}
+ body[class="03-miot-2"] .kick{display:none}
+ body[class="03-miot-2"] .h1{margin-top:10px}
+}
+@media (max-width:900px){
+ body .offer{font-size:9.4vw!important;max-width:none}
+ body[class="11-o-znak-v-kadre"] .vis,body[class="17-o-znak-v-kadre-2"] .vis{order:1;height:82vw!important}
+ body[class="12-o-znak-fonom"] .stage,body[class="15-o-znak-zalivka"] .stage,body[class="16-o-znak-kontur"] .stage,body[class="18-o-znak-fonom-2"] .stage{order:1;height:96vw!important}
+ body[class="13-g-offer-znak"] .field,body[class="20-g-offer-znak-2"] .field{order:1;height:74vw!important;margin-bottom:6px}
+ body[class="19-o-znak-okno"] .stage{order:1;height:86vw!important}
+ body[class="21-g-offer-krupno-2"] .manw,body[class="27-miot-krupno-21"] .manw{order:0;height:64vw}
+ body[class="21-g-offer-krupno-2"] .manw .man,body[class="27-miot-krupno-21"] .manw .man{position:absolute;right:-20px;bottom:0;height:100%!important;margin:0!important}
+ body[class="21-g-offer-krupno-2"] .h1,body[class="27-miot-krupno-21"] .h1{order:-2}
+ body[class="21-g-offer-krupno-2"] .tri,body[class="27-miot-krupno-21"] .tri{order:-1}
+ body[class="14-g-offer-krupno"] .h1{order:2}
+ body[class="14-g-offer-krupno"] .tri{order:3}
+ body[class="14-g-offer-krupno"] .acts{order:4}
+ body[class="14-g-offer-krupno"] .man{order:0;align-self:flex-end;height:62vw!important;margin:8px -20px -6px 0}
+ body[class="14-g-offer-krupno"] .man img{height:100%;width:auto}
+ body[class="14-g-offer-krupno"] .lead{order:6}
+ body[class="14-g-offer-krupno"] .aud{order:7}
+ body[class="14-g-offer-krupno"] .facts{order:8}
+}</style></head><body class="24-pole-tochek-3">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="sg"/></defs></svg>
+<header class="hdr"><a class="brand" href="#"><svg viewBox="0 0 1256 1127" aria-hidden="true"><use href="#sg"/></svg>МИОТ</a>
+<nav class="nav"><a href="#">Программы</a><a href="#">Расписание</a><a href="#">Клуб</a><a href="#">Об институте</a><a href="#">База знаний</a><a href="#">Вопросы</a><a href="#">Контакты</a></nav>
+<a class="cta" href="#">Подобрать программу</a></header>
+<main class="hero">
+<div class="txt ">
+ <p class="kick reveal">Международный институт остеопатических технологий</p>
+ <h1 class="h1 reveal d1"><span class="bw2">МИОТ</span><span class="offer">обучение <em>остеопатическим</em> технологиям</span></h1>
+ <p class="lead reveal d2">Учим не только технике, а <b class="ac">клиническому мышлению</b>: 60–⁠70% практики, анатомия на настоящем теле, куратор проверяет каждую технику.</p>
+ <p class="aud reveal d2">Для специалистов, начинающих и тех, кто изучает практики для себя. <span class="nw">Очно в Москве и онлайн по всему миру.</span></p>
+ <div class="acts reveal d3"><a class="btn" href="#">Подобрать программу</a><a class="lnk" href="#"><span>Ближайшие старты</span></a></div>
+ <div class="facts reveal d3"><span><b>14+ лет</b>опыта</span><span><b>3000</b>выпускников</span><span><b>8</b>программ</span></div>
+</div>
+<div class="field" id="field"><canvas id="cv"></canvas>
+ <a class="node" id="n0" href="#"><img src="img/oleg1590-node.jpg" alt="Олег Агапэ на занятии"></a>
+ <a class="node" id="n1" href="#"><img src="img/teaching.jpg" alt="Занятие по анатомии"></a>
+ <a class="node" id="n2" href="#"><img src="img/seminar.jpg" alt="Группа МИОТ на семинаре"></a>
+ <span class="lab" id="t0"><i style="background:#4c34f3"></i><span>Тело<small>чуткость рук</small></span></span>
+ <span class="lab" id="t1"><i style="background:#4c34f3"></i><span>Ум<small>клиническое мышление</small></span></span>
+ <span class="lab" id="t2"><i style="background:#4c34f3"></i><span>Состояние<small>спокойствие и уверенность</small></span></span>
+</div>
+</main><script src="sign.js"></script><script src="field.js"></script><script>mountSign();
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),field=document.getElementById('field');
+const P=new Path2D(SIGN.d);let dots=[],W,H,S,ox,oy,mx=-1e4,my=-1e4,dpr=Math.min(2,devicePixelRatio||1);const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NODES=[[628,215],[205,935],[1051,935]],RAD=[.30,.19,.19];
+function layout(){W=field.clientWidth;H=field.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+ S=Math.min(W*.80/SIGN.w,H*.78/SIGN.h);ox=(W-SIGN.w*S)/2;oy=(H-SIGN.h*S)/2+H*.02;
+ const m=document.createElement('canvas').getContext('2d');m.setTransform(.1,0,0,-.1,0,SIGN.h);const gap=W<600?10:12;dots=[];let s=7;const r=()=>(s=Math.sin(s*9301+49297)*233280,s-Math.floor(s));
+ for(let y=gap/2;y<H;y+=gap)for(let x=gap/2;x<W;x+=gap){const sx=(x-ox)/S,sy=(y-oy)/S;const inside=sx>=0&&sy>=0&&sx<=SIGN.w&&sy<=SIGN.h&&m.isPointInPath(P,sx,sy);
+  const dx=(x-W/2)/W,dy=(y-H/2)/H,fall=Math.max(0,1-Math.hypot(dx*1.2,dy*1.3)*1.8);if(inside||r()<.42+fall*.5)dots.push({x,y,in:inside,ph:r()*6.28,t:(y-oy)/(SIGN.h*S)})}
+ NODES.forEach(([nx,ny],i)=>{const el=document.getElementById('n'+i),d=SIGN.w*S*RAD[i];el.style.width=el.style.height=d+'px';el.style.left=(ox+nx*S)+'px';el.style.top=(oy+ny*S)+'px';
+  const t=document.getElementById('t'+i),X=ox+nx*S,Y=oy+ny*S;
+  const g=W<600?.66:.56;if(i==0){t.style.left=(X+d*g)+'px';t.style.top=(Y-d*.32)+'px'}else{t.style.left=(X-d*.48)+'px';t.style.top=(Y+d*(g+.04))+'px'}
+  requestAnimationFrame(()=>{const L=parseFloat(t.style.left);if(L+t.offsetWidth>W-8)t.style.left=(W-8-t.offsetWidth)+'px';if(L<8)t.style.left='8px'})})}
+function col(t,a){const c=[[76,52,243],[161,158,253],[226,95,51]];const k=Math.max(0,Math.min(1,t))*2,i=Math.min(1,Math.floor(k)),f=k-i,A=c[i],B=c[i+1];return `rgba(${A.map((v,j)=>Math.round(v+(B[j]-v)*f)).join(',')},${a})`}
+function draw(ts){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ for(const d of dots){const dist=Math.hypot(d.x-mx,d.y-my),near=Math.max(0,1-dist/140),br=RM?.5:.5+.5*Math.sin(ts/1700+d.ph);
+  if(d.in){ctx.fillStyle=col(d.t,.62+.3*br);ctx.beginPath();ctx.arc(d.x,d.y,2+near*1.4,0,6.283);ctx.fill()}
+  else{ctx.fillStyle=`rgba(39,38,43,${.13+.07*br+near*.32})`;ctx.beginPath();ctx.arc(d.x,d.y,1.25+near,0,6.283);ctx.fill()}}
+ if(!RM)requestAnimationFrame(draw)}
+field.addEventListener('pointermove',e=>{const r=field.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});field.addEventListener('pointerleave',()=>{mx=my=-1e4});
+addEventListener('resize',layout);layout();document.fonts&&document.fonts.ready.then(layout);addEventListener('load',layout);requestAnimationFrame(draw);</script></body></html>
