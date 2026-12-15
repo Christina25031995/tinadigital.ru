@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-инструкция по сборке товара: интерактивная, по QR-коду | TINA DIGITAL</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/">
+<meta name="description" content="Интерактивные 3D-инструкции по сборке для производителей и продавцов: теплицы, грили, мебель, тренажёры. Шаги и маркировка как в бумажной инструкции, модель крутится пальцем, открывается по QR-коду в браузере телефона без приложения. Санкт-Петербург и вся Россия.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="TINA DIGITAL">
+<meta property="og:title" content="3D-инструкция по сборке | TINA DIGITAL">
+<meta property="og:description" content="Покупатель собирает товар по шагам на телефоне: модель крутится пальцем, нужная деталь подсвечена. Без приложения, по QR-коду.">
+<meta property="og:image" content="https://tinadigital.ru/assets/3d/teplica-d.jpg">
+<meta property="og:url" content="https://tinadigital.ru/3d-instrukcii/">
+<link rel="stylesheet" href="../assets/fonts/manrope.css">
+<link rel="stylesheet" href="../assets/legal/legal.css">
+<link rel="stylesheet" href="../assets/nav/mobile-nav.css">
+<style>
+  :root{
+    --ink:#111; --paper:#fff; --soft:#f4f2ee; --dim:#555; --faint:#8a8a8a; --hair:#dcdcdc; --red:#e0301e;
+    --pad:clamp(20px,4.45vw,88px);
+    --ease:cubic-bezier(.22,.8,.28,1);
+  }
+  *{ box-sizing:border-box; }
+  html{ background:var(--paper); -webkit-text-size-adjust:100%; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:Manrope,system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  img{ display:block; max-width:100%; }
+  a{ color:inherit; text-decoration:none; }
+  h1,h2,h3,p,figure,ol,ul{ margin:0; padding:0; }
+  ol,ul{ list-style:none; }
+  .nw{ white-space:nowrap; }
+  .dot{ color:var(--red); }
+
+  .top{ position:fixed; inset:0 0 auto 0; z-index:50; display:flex; justify-content:space-between; align-items:center; gap:20px; padding:20px var(--pad); font-size:13px; font-weight:700; letter-spacing:.12em; mix-blend-mode:difference; color:#fff; }
+  .top nav{ display:flex; gap:clamp(16px,2.2vw,32px); }
+  .top nav a{ color:#fff; font-weight:500; letter-spacing:.02em; font-size:13px; opacity:.72; transition:opacity .3s; }
+  .top nav a:hover{ opacity:1; }
+  @media (max-width:760px){ .top nav > :not(.m){ display:none; } .top nav .m{ opacity:1; } }
+
+  .sec{ position:relative; background:var(--paper); padding:clamp(72px,10vh,120px) var(--pad); }
+  .sec + .sec{ padding-top:0; }
+  .sec.soft{ background:var(--soft); }
+  .sec.soft, .sec.dark, .sec.soft + .sec, .sec.dark + .sec{ padding-top:clamp(72px,10vh,120px); }
+  .wrap{ max-width:1440px; margin:0 auto; }
+  .rule{ display:flex; justify-content:space-between; gap:20px; border-top:1.5px solid var(--ink); padding-top:10px; font-size:13px; font-weight:500; letter-spacing:.01em; }
+  .rule span:last-child{ color:var(--faint); }
+  .h2{ font-weight:500; font-size:clamp(38px,5.2vw,80px); line-height:.96; letter-spacing:-.04em; text-wrap:balance; margin:22px 0 clamp(20px,3.4vh,36px); }
+  .lede{ font-size:clamp(17px,1.45vw,21px); line-height:1.42; letter-spacing:-.005em; text-wrap:pretty; }
+  .cap{ font-size:13px; line-height:1.4; color:var(--faint); margin-top:12px; text-wrap:pretty; }
+  .btn{ display:inline-flex; align-items:center; gap:28px; padding:20px 26px; background:var(--ink); color:#fff; font-size:15px; font-weight:600; letter-spacing:.01em; border:0; cursor:pointer; transition:background .25s; white-space:nowrap; }
+  .btn:hover{ background:#000; }
+  .btn i{ font-style:normal; color:var(--red); }
+  .link{ border-bottom:1.5px solid var(--red); padding-bottom:2px; font-weight:600; }
+
+  .browser{ border-radius:12px; overflow:hidden; background:#111113; box-shadow:0 40px 90px -40px rgba(20,16,10,.45), 0 0 0 1px rgba(0,0,0,.07); }
+  .browser .bar{ height:34px; display:flex; align-items:center; gap:7px; padding:0 14px; background:#1c1c1f; }
+  .browser .bar i{ width:10px; height:10px; border-radius:50%; background:#3a3a3e; flex:none; }
+  .browser .bar span{ margin:0 auto; font-size:11.5px; color:#8d8d93; background:#29292d; padding:3px 18px; border-radius:6px; transform:translateX(-20px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:70%; }
+  .browser img{ width:100%; height:auto; }
+
+  .cover{ padding-top:clamp(84px,11vh,112px); padding-bottom:clamp(32px,5vh,56px); }
+  .cover .wrap{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(24px,3.4vw,56px); height:min(calc(100svh - clamp(116px,16vh,168px)), 780px); min-height:560px; }
+  .cover .l{ display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+  .cover h1{ font-weight:500; font-size:clamp(48px,5.5vw,88px); line-height:.9; letter-spacing:-.05em; margin:auto 0 0 -.03em; }
+  .cover .lede{ margin-top:clamp(20px,3vh,32px); max-width:28em; }
+  .cover .meta{ font-size:13px; color:var(--faint); margin-top:14px; }
+  .cover .btn{ margin-top:clamp(24px,4vh,40px); align-self:flex-start; }
+  .cover figure{ align-self:end; min-width:0; }
+
+  .demos{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(24px,3.4vw,56px); }
+  .demos h3{ font-weight:600; font-size:clamp(20px,1.7vw,26px); letter-spacing:-.02em; margin-top:22px; }
+  .demos p{ font-size:16px; line-height:1.45; color:var(--dim); margin:8px 0 16px; max-width:34em; text-wrap:pretty; }
+
+  .how{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(24px,3vw,48px); border-top:1px solid var(--hair); padding-top:clamp(20px,3vh,32px); }
+  .how h3{ font-weight:600; font-size:clamp(19px,1.5vw,23px); letter-spacing:-.02em; margin-bottom:10px; }
+  .how p{ font-size:16px; line-height:1.5; color:var(--dim); text-wrap:pretty; }
+  .two{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(24px,3.4vw,56px); align-items:start; }
+  .two .lede + .lede{ margin-top:18px; }
+  .phones{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; max-width:520px; justify-self:center; }
+  .two .h2{ font-size:clamp(34px,4vw,64px); }
+  .phones img{ width:100%; height:auto; border-radius:22px; box-shadow:0 30px 70px -36px rgba(20,16,10,.5), 0 0 0 1px rgba(0,0,0,.08); }
+
+  .dark{ background:var(--ink) !important; color:#fff; }
+  .dark .rule{ border-top-color:#fff; }
+  .dark .rule span:last-child{ color:rgba(255,255,255,.5); }
+  .end{ padding-bottom:clamp(64px,10vh,110px); }
+  .end .h2{ font-size:clamp(46px,7.4vw,120px); line-height:.9; margin:clamp(28px,5vh,56px) 0 clamp(20px,3vh,28px); }
+  .end .lede{ color:rgba(255,255,255,.72); max-width:30em; }
+  .end .btn{ background:#fff; color:var(--ink); margin-top:clamp(28px,5vh,48px); }
+  .end .btn:hover{ background:#eee; }
+  .contacts{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 24px; margin-top:clamp(40px,7vh,80px); border-top:1px solid rgba(255,255,255,.2); padding-top:14px; font-size:15px; }
+  .contacts span{ display:block; font-size:12.5px; color:rgba(255,255,255,.5); margin-bottom:4px; }
+  .foot{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px 30px; padding:26px var(--pad) 36px; font-size:13px; color:rgba(255,255,255,.5); background:var(--ink); border-top:1px solid rgba(255,255,255,.12); }
+  .foot .links{ display:flex; flex-wrap:wrap; gap:10px 28px; }
+  .foot a:hover{ color:#fff; }
+
+  .rv{ opacity:0; transform:translateY(16px); transition:opacity .8s var(--ease), transform .8s var(--ease); }
+  .rv.shown{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){ .rv{ opacity:1; transform:none; transition:none; } }
+
+  @media (max-width:1100px){
+    .cover .wrap{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .how{ grid-template-columns:1fr; }
+    .two{ grid-template-columns:1fr; }
+  }
+  @media (max-width:760px){
+    .sec, .sec.soft, .sec.dark, .sec.soft + .sec, .sec.dark + .sec{ padding-top:56px; padding-bottom:56px; }
+    .sec + .sec{ padding-top:0; }
+    .rule{ font-size:12px; }
+    .h2{ font-size:clamp(34px,10vw,44px); margin:18px 0 18px; }
+    .lede{ font-size:16.5px; }
+    .btn{ width:100%; justify-content:space-between; padding:18px 22px; }
+    .cover{ padding-top:64px; padding-bottom:40px; }
+    .cover .wrap{ display:flex; flex-direction:column; height:auto; min-height:0; gap:0; }
+    .cover .l .rule{ display:none; }
+    .cover h1{ font-size:clamp(40px,11.4vw,50px); margin-top:22px; }
+    .cover .lede{ margin-top:16px; }
+    .cover .btn{ margin-top:20px; }
+    .cover figure{ margin-top:28px; }
+    .demos{ grid-template-columns:1fr; gap:44px; }
+    .end .h2{ font-size:clamp(44px,13vw,56px); margin-top:24px; }
+    .contacts{ grid-template-columns:1fr; gap:12px; margin-top:36px; }
+    .foot{ padding-bottom:100px; }
+  }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","@id":"https://tinadigital.ru/3d-instrukcii/#service","name":"Интерактивная 3D-инструкция по сборке","serviceType":"3D-инструкция по сборке товара","url":"https://tinadigital.ru/3d-instrukcii/","description":"Интерактивные 3D-инструкции по сборке для производителей и продавцов товаров, которые покупатель собирает сам: шаги и маркировка как в бумажной инструкции, модель крутится пальцем, открывается по QR-коду в браузере телефона без приложения.","provider":{"@id":"https://tinadigital.ru/#studio"},"areaServed":[{"@type":"Country","name":"Россия"},{"@type":"City","name":"Санкт-Петербург"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TINA DIGITAL","item":"https://tinadigital.ru/"},{"@type":"ListItem","position":2,"name":"3D-инструкции по сборке","item":"https://tinadigital.ru/3d-instrukcii/"}]}</script>
+</head>
+<body>
+
+<header class="top">
+  <a href="../">TINA DIGITAL</a>
+  <nav><a href="../projects/">Кейсы</a><a href="../turnkey/">Сайты под ключ</a><a href="../seo-geo/">SEO + GEO</a><a href="../direct/">Яндекс Директ</a><a href="../zakon/">Сайт по закону</a><a class="m" href="#cta">Обсудить</a></nav>
+</header>
+
+<main>
+
+<section class="sec cover">
+  <div class="wrap">
+    <div class="l">
+      <div class="rule"><span>3D‑инструкции</span><span>Санкт‑Петербург и&nbsp;вся Россия</span></div>
+      <div>
+        <h1>3D‑инструкция по&nbsp;сборке<span class="dot">.</span></h1>
+        <p class="lede">Покупатель сканирует QR‑код на&nbsp;коробке и&nbsp;собирает товар по&nbsp;шагам на&nbsp;телефоне. Модель крутится пальцем, нужная деталь подсвечена, номера деталей и&nbsp;крепёж как&nbsp;в&nbsp;бумажной инструкции.</p>
+        <p class="meta">Работает в&nbsp;браузере, приложение не&nbsp;нужно</p>
+        <a class="btn" href="https://t.me/tina_digital" data-tg target="_blank" rel="noopener">Обсудить в&nbsp;Telegram <i aria-hidden="true">→</i></a>
+      </div>
+    </div>
+    <figure>
+      <a class="browser" href="teplica/" style="display:block"><div class="bar"><i></i><i></i><i></i><span>tinadigital.ru/3d-instrukcii/teplica</span></div>
+        <img src="../assets/3d/teplica-d.jpg" width="1440" height="860" alt="3D-инструкция по сборке каркаса теплицы: последний шаг, проверка диагоналей" fetchpriority="high">
+      </a>
+      <figcaption class="cap">Демо: каркас теплицы‑арки 3&nbsp;×&nbsp;4&nbsp;м, шаг 7 из&nbsp;7</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="rule"><span>Демо</span><span>Откройте и&nbsp;покрутите сами</span></div>
+    <h2 class="h2">Два примера<span class="dot">.</span></h2>
+    <div class="demos">
+      <div class="rv">
+        <a class="browser" href="teplica/" style="display:block"><div class="bar"><i></i><i></i><i></i><span>tinadigital.ru/3d-instrukcii/teplica</span></div>
+          <img src="../assets/3d/teplica-step.jpg" width="1440" height="860" alt="Шаг сборки теплицы: средние дуги с подкосами подсвечены зелёным" loading="lazy">
+        </a>
+        <h3>Теплица‑арка 3&nbsp;×&nbsp;4&nbsp;м</h3>
+        <p>Семь шагов: от&nbsp;стоек с&nbsp;опорами до&nbsp;проверки диагоналей. Маркировка деталей и&nbsp;их&nbsp;количество взяты из&nbsp;инструкции производителя.</p>
+        <a class="link" href="teplica/">Открыть демо →</a>
+      </div>
+      <div class="rv">
+        <a class="browser" href="gril/" style="display:block"><div class="bar"><i></i><i></i><i></i><span>tinadigital.ru/3d-instrukcii/gril</span></div>
+          <img src="../assets/3d/gril-d.jpg" width="1440" height="860" alt="Шаг сборки угольного гриля: рама и решётка для гриля" loading="lazy">
+        </a>
+        <h3>Угольный гриль на&nbsp;колёсах</h3>
+        <p>Восемь шагов: шасси, колёса, жаровня, зольник, полка и&nbsp;решётки. Жаровня собирается отдельно и&nbsp;встаёт на&nbsp;шасси.</p>
+        <a class="link" href="gril/">Открыть демо →</a>
+      </div>
+    </div>
+    <p class="cap">Демо сделаны по&nbsp;открытым инструкциям производителей, схема упрощена.</p>
+  </div>
+</section>
+
+<section class="sec soft">
+  <div class="wrap">
+    <div class="rule"><span>Как устроено</span><span>Что видит покупатель</span></div>
+    <h2 class="h2">Понятно с&nbsp;первого шага<span class="dot">.</span></h2>
+    <div class="how">
+      <div class="rv"><h3>Шаги как в&nbsp;бумаге</h3><p>Тот&nbsp;же порядок, те&nbsp;же номера деталей и&nbsp;крепежа. Новые детали подлетают на&nbsp;место и&nbsp;подсвечены, собранное остаётся серым.</p></div>
+      <div class="rv"><h3>Деталь со&nbsp;всех сторон</h3><p>Модель можно повернуть и&nbsp;приблизить пальцем, чтобы увидеть, куда идёт болт, а&nbsp;не&nbsp;гадать по&nbsp;плоской картинке.</p></div>
+      <div class="rv"><h3>QR‑код на&nbsp;коробке</h3><p>Инструкция открывается в&nbsp;браузере телефона по&nbsp;ссылке или QR‑коду. Её&nbsp;можно поставить на&nbsp;сайт и&nbsp;в&nbsp;карточку товара.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec soft">
+  <div class="wrap two">
+    <div>
+      <div class="rule"><span>Кому подойдёт</span><span>Товары, которые собирают сами</span></div>
+      <h2 class="h2">Производителям и&nbsp;продавцам<span class="dot">.</span></h2>
+      <p class="lede">Теплицы, грили и&nbsp;мангалы, мебель, батуты, тренажёры, детские площадки. Всё, что&nbsp;покупатель собирает сам по&nbsp;бумажной инструкции.</p>
+      <p class="lede">От&nbsp;вас нужна инструкция в&nbsp;PDF или фото страниц и&nbsp;габариты товара. Если есть 3D‑файлы изделия, модель будет точнее. Стоимость и&nbsp;срок назову, когда посмотрю инструкцию.</p>
+    </div>
+    <div class="phones rv">
+      <img src="../assets/3d/teplica-m.jpg" width="780" height="1688" alt="3D-инструкция теплицы на телефоне: шаг с прогонами" loading="lazy">
+      <img src="../assets/3d/gril-m.jpg" width="780" height="1688" alt="3D-инструкция гриля на телефоне: жаровня на шасси" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="sec dark end" id="cta">
+  <div class="wrap">
+    <div class="rule"><span>Обсудить</span><span>Отвечаю сама</span></div>
+    <h2 class="h2">Пришлите инструкцию<span class="dot">.</span></h2>
+    <p class="lede">Посмотрю её и&nbsp;скажу, сколько шагов получится и&nbsp;что&nbsp;нужно для&nbsp;точной модели.</p>
+    <a class="btn" href="https://t.me/tina_digital" data-tg target="_blank" rel="noopener">Написать в&nbsp;Telegram <i aria-hidden="true">→</i></a>
+    <div class="contacts">
+      <div><span>Telegram</span><a href="https://t.me/tina_digital" target="_blank" rel="noopener">@tina_digital</a></div>
+      <div><span>Почта</span><a href="mailto:belovachristina@mail.ru">belovachristina@mail.ru</a></div>
+      <div><span>Сайты под&nbsp;ключ</span><a href="../turnkey/">tinadigital.ru/turnkey</a></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="links"><span>© 2026 TINA DIGITAL</span><a href="../privacy/">Политика конфиденциальности</a><a href="../cookies/">Cookie</a><a href="#" data-cookie-settings>Настройки cookie</a></div>
+  <span>3D‑инструкции по&nbsp;сборке</span>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var TG = 'https://t.me/tina_digital';
+  var MSG = 'Здравствуйте! Хочу 3D-инструкцию по сборке.';
+  document.querySelectorAll('[data-tg]').forEach(function(a){
+    a.href = TG + '?text=' + encodeURIComponent(MSG);
+    a.addEventListener('click', function(){ if (window.tinaGoal) window.tinaGoal('telegram'); });
+  });
+  var rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('shown'); io.unobserve(e.target); } }); }, { rootMargin:'0px 0px 20% 0px' });
+    rv.forEach(function(el){ io.observe(el); });
+  } else rv.forEach(function(el){ el.classList.add('shown'); });
+})();
+</script>
+<script src="../assets/nav/mobile-nav.js"></script>
+<script src="../assets/legal/legal.js"></script>
+</body>
+</html>
