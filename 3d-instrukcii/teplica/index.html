@@ -2,291 +2,134 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Демо интерактивной 3D-инструкции: каркас теплицы-арки 3 × 4 м за 7 шагов. Работает в браузере телефона, без приложения.">
-<link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/teplica/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>3D-инструкция по сборке теплицы: демо | TINA DIGITAL</title>
-<style>
-:root{--bg:#eef0ec;--ink:#1c2420;--mute:#66706a;--line:#dfe3dd;--acc:#1e8a4f}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
-#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 400px}
-#view{position:relative;min-height:0;min-width:0;overflow:hidden;touch-action:none}
-#view canvas{display:block}
-.hint{position:absolute;left:20px;bottom:16px;font-size:13px;color:var(--mute);pointer-events:none}
-.lbl{font:700 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff;background:var(--acc);padding:4px 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
-aside{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.head{padding:26px 28px 18px;border-bottom:1px solid var(--line)}
-.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-h1{font-size:20px;line-height:1.25;margin-top:6px;font-weight:700}
-.body{padding:22px 28px;overflow:auto;flex:1;min-height:0}
-.count{font-size:14px;color:var(--acc);font-weight:700}
-h2{font-size:26px;line-height:1.15;margin:6px 0 10px;font-weight:700}
-.desc{color:#333c37}
-.sub{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:22px 0 10px}
-.parts{display:flex;flex-direction:column;gap:8px;list-style:none}
-.parts li{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:10px;font-size:15px}
-.mk{font-weight:700;color:#fff;background:var(--acc);border-radius:6px;text-align:center;padding:4px 0;font-size:14px}
-.qty{color:var(--mute);font-variant-numeric:tabular-nums}
-.bolts{font-size:15px;color:#333c37;background:var(--bg);border-radius:8px;padding:12px 14px}
-.foot{padding:16px 28px 22px;border-top:1px solid var(--line)}
-.dots{display:flex;gap:6px;margin-bottom:14px}
-.dots i{flex:1;height:4px;border-radius:2px;background:var(--line)}
-.dots i.on{background:var(--acc)}
-.btns{display:grid;grid-template-columns:1fr 2fr;gap:10px}
-button{font:inherit;font-weight:700;border-radius:10px;padding:14px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-button.next{background:var(--acc);border-color:var(--acc);color:#fff}
-button:disabled{opacity:.35;cursor:default}
-.note{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.4}
-@media (max-width:820px){
-  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-  aside{border-left:0;border-top:1px solid var(--line);max-height:50vh}
-  .head{display:none}
-  .body{padding:16px 18px 8px}
-  h2{font-size:21px;margin:4px 0 6px}
-  .desc{font-size:15px}
-  .sub{margin:14px 0 8px}
-  .parts{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:4px}
-  .parts li{display:flex;gap:6px;flex:none;background:var(--bg);border-radius:8px;padding:6px 10px 6px 6px;font-size:14px}
-  .parts li .nm{display:none}
-  .mk{padding:3px 7px}
-  .bolts{font-size:14px;padding:10px 12px}
-  .foot{padding:10px 18px calc(12px + env(safe-area-inset-bottom))}
-  .dots{margin-bottom:10px}
-  button{padding:12px 8px}
-  .note{display:none}
-  .hint{left:14px;top:12px;bottom:auto}
-}
-</style>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-</script>
+<meta name="description" content="Демо интерактивной 3D-инструкции: каркас теплицы-арки 3 × 4 м по шагам, с винтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
+<link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/teplica/">
+<link rel="stylesheet" href="../assets/viewer.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="app">
-  <div id="view"><div class="hint">Крутите модель пальцем или мышью</div></div>
-  <aside>
-    <div class="head">
-      <div class="eyebrow"><a href="/3d-instrukcii/" style="color:inherit">TINA DIGITAL · демо 3D-инструкции</a></div>
-      <h1>Каркас теплицы-арки 3 × 4 м</h1>
-    </div>
-    <div class="body">
-      <div class="count" id="count"></div>
-      <h2 id="title"></h2>
-      <p class="desc" id="desc"></p>
-      <div class="sub" id="partsHead">Детали</div>
-      <ul class="parts" id="parts"></ul>
-      <div class="sub">Крепёж</div>
-      <p class="bolts" id="bolts"></p>
-    </div>
-    <div class="foot">
-      <div class="dots" id="dots"></div>
-      <div class="btns"><button id="prev">Назад</button><button class="next" id="next">Далее</button></div>
-      <p class="note">Демо по открытой инструкции производителя, схема упрощена. Двери, форточки и поликарбонат не показаны.</p>
-    </div>
-  </aside>
-</div>
 <script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box} from '../assets/viewer.js';
 
-/* Геометрия по инструкции: ширина 2988 мм, шаг дуг 1000 мм, высота 2,1 м, стойка 0,92 м */
-const W = 1.494, H0 = 0.92, R = 1.18, ZS = [0,1,2,3,4], DX = 0.433;
-const P = t => new THREE.Vector3(W*Math.cos(t), H0 + R*Math.sin(t), 0);
-const tAtY = y => Math.asin(Math.min(1,(y-H0)/R));
+/* Размеры из инструкции: ширина по осям 2988 мм, шаг дуг 1000 мм, высота 2,1 м, стойка 0,92 м, профиль 60 × 21 мм */
+const W=1.494, H0=0.92, R=1.18, ZS=[0,1,2,3,4], DX=0.433, tA=Math.PI/3, tB=2*Math.PI/3;
+const P=(t,z=0)=>V(W*Math.cos(t), H0+R*Math.sin(t), z);
+const NRM=t=>V(R*Math.cos(t), W*Math.sin(t), 0).normalize();      // наружная нормаль дуги
+const TAN=t=>V(-W*Math.sin(t), R*Math.cos(t), 0).normalize();
+const tAtY=y=>Math.asin(Math.min(1,(y-H0)/R));
+// омега-профиль 60 × 21
+const HAT = thickShape([v2(-0.030,0),v2(-0.020,0),v2(-0.012,-0.021),v2(0.012,-0.021),v2(0.020,0),v2(0.030,0)], 0.0016);
+const HATS = thickShape([v2(-0.022,0),v2(-0.014,0),v2(-0.008,-0.016),v2(0.008,-0.016),v2(0.014,0),v2(0.022,0)], 0.0016);
+class Arc extends THREE.Curve{ constructor(t0,t1,z){ super(); Object.assign(this,{t0,t1,z}); } getPoint(u,o=new THREE.Vector3()){ return o.copy(P(this.t0+(this.t1-this.t0)*u,this.z)); } }
 
-const STEPS = [
-  {title:'Стойки и опоры', desc:'Прикрутите опору 3 к низу каждой стойки 1 и каждой нижней стойки дверного проёма 9-1.',
-   parts:[['1','Стойка',10],['9-1','Стойка проёма нижняя',4],['3','Опора',14]],
-   bolts:'На каждую опору 2 винта M4×10 и 2 гайки M4 из пакета 4.'},
-  {title:'Торцевые дуги', desc:'Соберите две крайние дуги из трёх частей и прикрутите их к стойкам. Кронштейны №45 ставятся в нижних стыках.',
-   parts:[['4НК-1','Дуга нижняя крайняя левая',2],['4ВК','Дуга верхняя крайняя',2],['4НК','Дуга нижняя крайняя правая',2]],
-   bolts:'На каждый стык дуг 4 винта M4×10 и 4 гайки M4.'},
-  {title:'Дверные проёмы', desc:'Нарастите стойки проёма до дуги и закрепите стяжки торцов. Так же собирается второй торец.',
-   parts:[['9-2','Стойка проёма верхняя правая',2],['9-3','Стойка проёма верхняя левая',2],['10','Стяжка дверного проёма',4],['8','Стяжка торцевая нижняя',4],['11','Стяжка торца правая',2],['11-1','Стяжка торца левая',2]],
-   bolts:'Стык стоек проёма: 4 винта M4×10. Каждая стяжка: 2 винта и 2 гайки M4.'},
-  {title:'Средние дуги', desc:'Соберите три средние дуги и усильте каждую стяжкой, подкосами и раскосами.',
-   parts:[['4Н','Дуга нижняя',6],['4В','Дуга верхняя',3],['17','Стяжка верхняя',3],['18','Подкос верхний',6],['19','Подкос нижний',6],['20','Раскос',6],['21','Укос',6]],
-   bolts:'Стыки дуг по 4 винта M4×10, узлы подкосов по 6 винтов и 6 гаек M4.'},
-  {title:'Прогоны', desc:'Поставьте дуги через 1 метр и соедините их прогонами: четыре линии по бокам и три линии по верху.',
-   parts:[['2','Прогон',16],['2В','Прогон верхний',12]],
-   bolts:'На каждое крепление 2 винта M4×10 и 2 гайки M4.'},
-  {title:'Усилители торцов', desc:'Соедините верхние прогоны со стойками дверных проёмов усилителями. По два на каждый торец.',
-   parts:[['31','Усилитель торцевой',4]],
-   bolts:'На каждый конец 1 винт M4×10 и 1 гайка M4.'},
-  {title:'Установка и проверка', desc:'Вкопайте опоры или закрепите их на фундаменте уголками. Диагонали L1 и L2 должны быть равны, дуги выставьте по уровню.',
-   parts:[], bolts:'Новых деталей нет. Понадобятся рулетка и уровень.'}
-];
+const M4 = {bolt:'bolt:M4x10', nut:'nut:M4', thru:0.004, boltName:'Винт M4×10', nutName:'Гайка M4'};
+const HW = q => [['bolt:M4x10','Винт M4×10',q],['nut:M4','Гайка M4',q]];
+const T_BASE = [['drill','Шуруповёрт с крестовой битой'],['wrench','Ключ 7 мм']];
 
-/* сцена */
-const view = document.getElementById('view');
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-view.appendChild(renderer.domElement);
-const labelR = new CSS2DRenderer();
-labelR.domElement.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none';
-view.appendChild(labelR.domElement);
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xeef0ec);
-const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.target.set(0,0.9,2);
-controls.minDistance = 3; controls.maxDistance = 16; controls.maxPolarAngle = Math.PI*0.49;
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c2bb, 1.6));
-const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(4,8,6); scene.add(sun);
-const ground = new THREE.Mesh(new THREE.CircleGeometry(5.5,64), new THREE.MeshStandardMaterial({color:0xdde2da}));
-ground.rotation.x = -Math.PI/2; ground.position.set(0,-0.005,2); scene.add(ground);
-
-const matDone = new THREE.MeshStandardMaterial({color:0xaab2ae, metalness:.55, roughness:.38});
-const matNew  = new THREE.MeshStandardMaterial({color:0x1e8a4f, metalness:.2, roughness:.45});
-
-/* детали */
-const parts = []; // {mesh, step, center, label}
-function addGeo(geo, step, label){
-  const mesh = new THREE.Mesh(geo, matDone); mesh.visible = false; scene.add(mesh);
-  geo.computeBoundingBox(); const c = new THREE.Vector3(); geo.boundingBox.getCenter(c);
-  const p = {mesh, step, center:c, label:null};
-  if(label){ const d = document.createElement('div'); d.className='lbl'; d.textContent=label;
-    p.label = new CSS2DObject(d); p.label.position.copy(c); p.label.visible=false; scene.add(p.label); }
-  parts.push(p);
-}
-function bar(a, b, step, label, w=0.05, h=0.03){
-  const dir = new THREE.Vector3().subVectors(b,a), len = dir.length();
-  const g = new THREE.BoxGeometry(w, len, h);
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), dir.normalize());
-  g.applyQuaternion(q); g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);
-  addGeo(g, step, label);
-}
-function arc(t0, t1, z, step, label){
-  const curve = new THREE.CatmullRomCurve3(Array.from({length:17},(_,i)=>{const p=P(t0+(t1-t0)*i/16); p.z=z; return p;}));
-  addGeo(new THREE.TubeGeometry(curve, 48, 0.027, 8, false), step, label);
-}
-const V = (x,y,z) => new THREE.Vector3(x,y,z);
-const tA = Math.PI/3, tB = 2*Math.PI/3;
-
-// шаг 1: стойки, стойки проёма, опоры
-ZS.forEach((z,i)=>{ [W,-W].forEach((x,j)=>{
-  bar(V(x,0.02,z), V(x,H0,z), 0, (i===0&&j===0)?'1':null);
-  bar(V(x-0.0,0.012,z-0.07), V(x,0.012,z+0.07), 0, (i===0&&j===0)?'3':null, 0.07, 0.02);
-});});
-[0,4].forEach((z,i)=>{ [DX,-DX].forEach((x,j)=>{
-  bar(V(x,0.02,z), V(x,1.53,z), 0, (i===0&&j===0)?'9-1':null);
-  bar(V(x,0.012,z-0.07), V(x,0.012,z+0.07), 0, null, 0.07, 0.02);
-});});
-// шаг 2: торцевые дуги
-[0,4].forEach((z,i)=>{
-  arc(0, tA, z, 1, i===0?'4НК':null);
-  arc(tA, tB, z, 1, i===0?'4ВК':null);
-  arc(tB, Math.PI, z, 1, i===0?'4НК-1':null);
+createViewer({
+  title:'Теплица‑арка 3 × 4 м', subtitle:'каркас',
+  note:'Демо по открытой инструкции производителя. Схема упрощена, поликарбонат, двери и форточки не показаны.',
+  introText:'Детали лежат в пакетах 1–4, номера на деталях совпадают с номерами в шагах.',
+  tools:[['people','2 человека'],['gloves','Перчатки'],['drill','Шуруповёрт, крестовая бита'],['wrench','Ключ 7 мм'],['tape','Рулетка'],['level','Уровень'],['ladder','Стремянка'],['shovel','Лопата']],
+  steps:[
+    {title:'Стойки и опоры', desc:'Прикрутите опору 3 к низу каждой стойки 1 и нижней стойки проёма 9‑1.',
+     parts:[['1','Стойка',10],['9-1','Стойка проёма нижняя',4],['3','Опора',14]], hw:HW('2 на опору'), tools:T_BASE},
+    {title:'Торцевые дуги', desc:'Соберите две крайние дуги из трёх частей и прикрутите их к стойкам. В нижних стыках ставятся кронштейны №45.',
+     parts:[['4НК-1','Дуга нижняя крайняя левая',2],['4ВК','Дуга верхняя крайняя',2],['4НК','Дуга нижняя крайняя правая',2]], hw:HW('4 на стык'), tools:T_BASE},
+    {title:'Дверные проёмы', desc:'Нарастите стойки проёма до дуги и закрепите стяжки торцов. Второй торец собирается так же.',
+     parts:[['9-2','Стойка проёма верхняя правая',2],['9-3','Стойка проёма верхняя левая',2],['10','Стяжка дверного проёма',4],['8','Стяжка торцевая нижняя',4],['11','Стяжка торца правая',2],['11-1','Стяжка торца левая',2]], hw:HW('4 на стык стоек, 2 на стяжку'), tools:T_BASE},
+    {title:'Средние дуги', desc:'Соберите три средние дуги и усильте каждую стяжкой, подкосами и раскосами.',
+     parts:[['4Н','Дуга нижняя',6],['4В','Дуга верхняя',3],['17','Стяжка верхняя',3],['18','Подкос верхний',6],['19','Подкос нижний',6],['20','Раскос',6],['21','Укос',6]], hw:HW('4 на стык дуг, 6 на узел'), tools:T_BASE},
+    {title:'Прогоны', desc:'Поставьте дуги через 1 метр и соедините их прогонами: четыре линии по бокам и три по верху.',
+     parts:[['2','Прогон',16],['2В','Прогон верхний',12]], hw:HW('2 на крепление'), tools:[...T_BASE,['ladder','Стремянка'],['people','Помощник']]},
+    {title:'Усилители торцов', desc:'Соедините верхние прогоны со стойками дверных проёмов усилителями 31, по два на торец.',
+     parts:[['31','Усилитель торцевой',4]], hw:HW('1 на конец'), tools:[...T_BASE,['ladder','Стремянка']]},
+    {title:'Установка и проверка', desc:'Вкопайте опоры или закрепите их на фундаменте уголками. Диагонали L1 и L2 должны быть равны, дуги выставьте по уровню.',
+     parts:[], hw:[], tools:[['shovel','Лопата'],['tape','Рулетка'],['level','Уровень']]}
+  ],
+  cams:[[6.2,4.6,8.4],[5.6,3.0,6.8],[4.4,2.6,-3.4],[2.6,2.2,-3.6],[6.0,3.4,6.4],[6.4,4.2,7.6],[2.6,2.8,-3.0],[6.0,6.2,8.4]],
+  tgts:[[0,1,2],[0,0.4,2],[0,1.1,0.3],[0,1.2,0],[0,1.1,2],[0,1,2],[0,1.6,0.4],[0,0.4,2]],
+  center:V(0,0,2), shadowRadius:4.2, fly:1.3, pull:0.06, detailDist:0.55, minDist:0.15, maxDist:16, fovTall:55,
+  materials:{
+    base:{color:0xc3c9cc, metalness:.85, roughness:.34},
+    foot:{color:0xb7bdc0, metalness:.85, roughness:.4}
+  },
+  build(api){
+    const {part, joint} = api;
+    const bar=(a,b,s,mk,label,up,shape=HAT)=>part(profileBar(shape,a,b,up),s,{mk,label});
+    // 1. стойки, опоры
+    ZS.forEach((z,i)=>[1,-1].forEach((sx,j)=>{
+      const first=i===0&&j===0;
+      bar(V(sx*W,0.02,z),V(sx*W,H0+0.08,z),0,'1',first,V(sx,0,0));
+      part(box(sx*W-0.03,0,z-0.07, sx*W+0.03,0.004,z+0.07),0,{mk:'3',label:first,mat:'foot'});
+      part(box(sx*W-0.002+sx*0.004,0.004,z-0.07, sx*W+0.002+sx*0.004,0.05,z+0.07),0,{mat:'foot'});
+      [0.016,-0.016].forEach((dz,k)=>joint(0,V(sx*W+sx*0.012,0.03,z+dz),V(-sx,0,0),M4,{detail:first&&k===0,view:V(1.1,0.45,1)}));
+    }));
+    [0,4].forEach((z,i)=>[1,-1].forEach((sx,j)=>{
+      bar(V(sx*DX,0.02,z),V(sx*DX,1.58,z),0,'9-1',i===0&&j===0,V(0,0,z?1:-1));
+      part(box(sx*DX-0.03,0,z-0.07, sx*DX+0.03,0.004,z+0.07),0,{mat:'foot'});
+      [0.016,-0.016].forEach(dx=>joint(0,V(sx*DX+dx,0.03,z+(z?0.012:-0.012)),V(0,0,z?-1:1),M4));
+    }));
+    // дуги + стыки
+    const arch=(z,s,lab,names)=>{
+      [[0,tA],[tA,tB],[tB,Math.PI]].forEach(([a,b],k)=>part(profileCurve(HAT,new Arc(a,b,z),40),s,{mk:names[k],label:lab}));
+      [tA,tB].forEach((t,k)=>{ const n=NRM(t), tg=TAN(t);
+        [[0.02,0.018],[0.02,-0.018],[-0.02,0.018],[-0.02,-0.018]].forEach(([a,c])=>joint(s,P(t,z).addScaledVector(n,0.004).addScaledVector(tg,a).add(V(0,0,c)),n.clone().negate(),M4)); });
+      [1,-1].forEach(sx=>[[0.03,0.016],[0.03,-0.016],[0.065,0.016],[0.065,-0.016]].forEach(([dy,dz],k)=>
+        joint(s,V(sx*W+sx*0.012,H0+dy,z+dz),V(-sx,0,0),M4,{detail:lab&&sx===1&&k===0,view:V(1,0.35,-0.9)})));
+    };
+    arch(0,1,true,['4НК','4ВК','4НК-1']); arch(4,1,false,['4НК','4ВК','4НК-1']);
+    // 3. проёмы, стяжки
+    const yTop=H0+R*Math.sqrt(1-(DX/W)**2), x115=W*Math.cos(tAtY(1.15));
+    [0,4].forEach((z,i)=>{ const L=i===0, fz=z?1:-1, zz=z+fz*0.012;
+      bar(V(DX,1.5,z),V(DX,yTop,z),2,'9-2',L,V(0,0,fz)); bar(V(-DX,1.5,z),V(-DX,yTop,z),2,'9-3',L,V(0,0,fz));
+      [[DX,1],[-DX,-1]].forEach(([x,sx],k)=>[[0.016,1.52],[-0.016,1.52],[0.016,1.56],[-0.016,1.56]].forEach(([dx,y],m)=>joint(2,V(x+dx,y,zz),V(0,0,-fz),M4,{detail:L&&k===0&&m===0,view:V(0.5,0.15,-1)})));
+      const tie=(a,b,mk,lab)=>{ bar(a,b,2,mk,lab,V(0,0,fz),HATS); [a,b].forEach(p=>{ const d=V().subVectors(b,a).normalize(); const q=p.equals(a)?0.03:-0.03; joint(2,p.clone().addScaledVector(d,q).add(V(0,0.008,fz*0.02)),V(0,0,-fz),M4); joint(2,p.clone().addScaledVector(d,q).add(V(0,-0.008,fz*0.02)),V(0,0,-fz),M4); }); };
+      tie(V(-DX,1.85,z),V(DX,1.85,z),'10',L); tie(V(-DX,0.12,z),V(DX,0.12,z),'10',false);
+      tie(V(W,0.12,z),V(DX,0.12,z),'8',L); tie(V(-W,0.12,z),V(-DX,0.12,z),'8',false);
+      tie(V(x115,1.15,z),V(DX,1.15,z),'11',L); tie(V(-x115,1.15,z),V(-DX,1.15,z),'11-1',L);
+    });
+    // 4. средние дуги, подкосы
+    const x105=W*Math.cos(tAtY(1.05)), p21=P(Math.PI/2-0.25);
+    [1,2,3].forEach((z,i)=>{ const L=i===0;
+      arch(z,3,L,['4Н','4В','4Н']);
+      const br=(a,b,mk,lab,det)=>{ bar(a,b,3,mk,lab,V(0,0,-1),HATS); const d=V().subVectors(b,a).normalize();
+        [a,b].forEach((p,e)=>{ const q=e?-0.025:0.025; joint(3,p.clone().addScaledVector(d,q).add(V(0,0,-0.012)),V(0,0,1),M4,{detail:det&&e===1,view:V(0.3,0.25,-1),dist:0.75}); }); };
+      br(V(-0.7,1.96,z),V(0.7,1.96,z),'17',L,false);
+      [1,-1].forEach((s,j)=>{ const lab=L&&j===0;
+        br(V(s*0.7,1.96,z),V(s*1.2,1.05,z),'18',lab,false);
+        br(V(s*1.2,1.05,z),V(s*W,0.16,z),'19',lab,false);
+        br(V(s*1.2,1.05,z),V(s*x105,1.05,z),'20',lab,lab);
+        br(V(s*0.72,1.955,z),V(s*p21.x,p21.y,z),'21',lab,false);
+      });
+    });
+    // 5. прогоны
+    const lineAt=t=>({p:P(t), n:NRM(t)});
+    const lines=[{p:V(W,0.3,0),n:V(1,0,0)},{p:V(-W,0.3,0),n:V(-1,0,0)},lineAt(0.55),lineAt(Math.PI-0.55)];
+    const top=[lineAt(Math.PI/2),lineAt(Math.PI/2-0.5),lineAt(Math.PI/2+0.5)];
+    [[lines,'2'],[top,'2В']].forEach(([ls,mk])=>ls.forEach((l,i)=>[0,1,2,3].forEach(k=>{
+      const off=l.n.clone().multiplyScalar(0.02);
+      const a=V(l.p.x,l.p.y,ZS[k]-0.03).add(off), b=V(l.p.x,l.p.y,ZS[k+1]+0.03).add(off);
+      part(profileBar(HATS,a,b,l.n.clone().negate()),4,{mk,label:i===0&&k===1});
+      [ZS[k]+0.018,ZS[k+1]-0.018].forEach((zz,e)=>joint(4,V(l.p.x,l.p.y,zz).addScaledVector(l.n,0.026),l.n.clone().negate(),{...M4,thru:0.026},{detail:mk==='2'&&i===0&&k===1&&e===0,view:V(1,0.45,0.6),dist:0.9}));
+    })));
+    // 6. усилители
+    const tl=P(Math.PI/2-0.5);
+    [[0,0.42],[4,3.58]].forEach(([z,zi],i)=>[1,-1].forEach((s,j)=>{
+      const a=V(s*tl.x*0.97,tl.y-0.02,zi), b=V(s*DX,1.62,z+(z?-0.02:0.02));
+      part(profileBar(new THREE.Shape([v2(-0.006,-0.002),v2(0.006,-0.002),v2(0.006,0.002),v2(-0.006,0.002)]),a,b,V(0,1,0)),5,{mk:'31',label:i===0&&j===0});
+      joint(5,a.clone().add(V(0,0.008,0)),V(0,-1,0),M4,{detail:i===0&&j===0,view:V(-0.2,-0.35,1),dist:0.8});
+      joint(5,b.clone().add(V(0,0,z?0.006:-0.006)),V(0,0,z?-1:1),M4);
+    }));
+    // 7. диагонали на земле
+    const dm=new THREE.LineDashedMaterial({color:0xff6b1a,dashSize:.16,gapSize:.09,transparent:true});
+    [[V(W,0.01,0),V(-W,0.01,4)],[V(-W,0.01,0),V(W,0.01,4)]].forEach(([a,b])=>{
+      const g=new THREE.BufferGeometry().setFromPoints([a,b]); const l=new THREE.Line(g,dm); l.computeLineDistances();
+      const p=part(box(0,0,2,0.001,0.001,2.001),6,{move:V(0,0.0001,0)}); p.mesh.add(l); });
+  }
 });
-// шаг 3: проёмы и стяжки торцов
-const yTopDoor = H0 + R*Math.sqrt(1-(DX/W)**2);
-const xAt115 = W*Math.cos(tAtY(1.15));
-[0,4].forEach((z,i)=>{
-  const L = i===0;
-  bar(V(DX,1.53,z), V(DX,yTopDoor,z), 2, L?'9-2':null);
-  bar(V(-DX,1.53,z), V(-DX,yTopDoor,z), 2, L?'9-3':null);
-  bar(V(-DX,1.85,z), V(DX,1.85,z), 2, L?'10':null);
-  bar(V(-DX,0.12,z), V(DX,0.12,z), 2, null);
-  bar(V(W,0.12,z), V(DX,0.12,z), 2, L?'8':null);
-  bar(V(-W,0.12,z), V(-DX,0.12,z), 2, null);
-  bar(V(xAt115,1.15,z), V(DX,1.15,z), 2, L?'11':null);
-  bar(V(-xAt115,1.15,z), V(-DX,1.15,z), 2, L?'11-1':null);
-});
-// шаг 4: средние дуги с подкосами
-const x105 = W*Math.cos(tAtY(1.05)), t21 = Math.PI/2-0.25;
-[1,2,3].forEach((z,i)=>{
-  const L = i===0;
-  arc(0, tA, z, 3, L?'4Н':null); arc(tA, tB, z, 3, L?'4В':null); arc(tB, Math.PI, z, 3, null);
-  bar(V(-0.7,1.96,z), V(0.7,1.96,z), 3, L?'17':null);
-  if(L) parts[parts.length-1].label.center.set(0.5,-0.6);
-  [1,-1].forEach((s,j)=>{
-    const lab = L&&j===0;
-    bar(V(s*0.7,1.96,z), V(s*1.2,1.05,z), 3, lab?'18':null);
-    bar(V(s*1.2,1.05,z), V(s*W,0.16,z), 3, lab?'19':null);
-    bar(V(s*1.2,1.05,z), V(s*x105,1.05,z), 3, lab?'20':null);
-    const p = P(t21); bar(V(s*0.72,1.955,z), V(s*p.x,p.y,z), 3, lab?'21':null);
-  });
-});
-// шаг 5: прогоны
-const sideLines = [V(W,0.3,0), V(-W,0.3,0), (()=>{const p=P(0.55);return p})(), (()=>{const p=P(Math.PI-0.55);return p})()];
-const topLines  = [P(Math.PI/2), P(Math.PI/2-0.5), P(Math.PI/2+0.5)];
-sideLines.forEach((p,i)=>[0,1,2,3].forEach(k=>bar(V(p.x,p.y,ZS[k]), V(p.x,p.y,ZS[k+1]), 4, (i===0&&k===1)?'2':null, 0.05,0.05)));
-topLines.forEach((p,i)=>[0,1,2,3].forEach(k=>bar(V(p.x,p.y,ZS[k]), V(p.x,p.y,ZS[k+1]), 4, (i===0&&k===1)?'2В':null, 0.05,0.05)));
-// шаг 6: усилители торцов
-const tl = P(Math.PI/2-0.5);
-[[0,0.42],[4,3.58]].forEach(([z,zi],i)=>[1,-1].forEach((s,j)=>{
-  bar(V(s*tl.x,tl.y,zi), V(s*DX,1.62,z), 5, (i===0&&j===0)?'31':null, 0.035,0.035);
-}));
-// шаг 7: диагонали
-const diagLabels = [];
-const diag = new THREE.Group(); diag.visible=false; scene.add(diag);
-const dmat = new THREE.LineDashedMaterial({color:0x1e8a4f, dashSize:.18, gapSize:.1});
-[[V(W,0.02,0),V(-W,0.02,4)],[V(-W,0.02,0),V(W,0.02,4)]].forEach(([a,b],i)=>{
-  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]), dmat); l.computeLineDistances(); diag.add(l);
-  const d=document.createElement('div'); d.className='lbl'; d.textContent=i?'L2':'L1';
-  const o=new CSS2DObject(d); o.position.copy(a.clone().lerp(b, i?0.3:0.7)); diag.add(o); diagLabels.push(o);
-});
-
-/* камера по шагам */
-const CAMS = [[5.4,3.2,7.4],[5.0,3.0,-3.6],[2.6,2.4,-4.6],[6.2,3.6,6.6],[6.6,4.4,7.6],[2.4,2.8,-3.2],[6.0,6.2,8.4]];
-const TGT  = [[0,0.7,2],[0,1.1,0.4],[0,1.1,0],[0,1.1,2],[0,1,2],[0,1.5,0.4],[0,0.4,2]];
-
-/* UI */
-let cur = 0, animStart = 0;
-const $ = id => document.getElementById(id);
-$('dots').innerHTML = STEPS.map(()=>'<i></i>').join('');
-const STILL = new URLSearchParams(location.search).has('still');
-function go(n, instant){
-  cur = Math.max(0, Math.min(STEPS.length-1, n));
-  const s = STEPS[cur];
-  $('count').textContent = `Шаг ${cur+1} из ${STEPS.length}`;
-  $('title').textContent = s.title; $('desc').textContent = s.desc; $('bolts').textContent = s.bolts;
-  $('partsHead').style.display = s.parts.length ? '' : 'none';
-  $('parts').innerHTML = s.parts.map(([m,n,q])=>`<li><span class="mk">${m}</span><span class="nm">${n}</span><span class="qty">×${q}</span></li>`).join('');
-  [...$('dots').children].forEach((d,i)=>d.classList.toggle('on', i<=cur));
-  $('prev').disabled = cur===0; $('next').textContent = cur===STEPS.length-1 ? 'Сначала' : 'Далее';
-  parts.forEach(p=>{ p.mesh.visible = p.step<=cur; p.mesh.material = p.step===cur ? matNew : matDone;
-    if(p.label) p.label.visible = p.step===cur; p.mesh.position.set(0,0,0); });
-  diag.visible = cur===STEPS.length-1; diagLabels.forEach(o=>o.visible=diag.visible);
-  camFrom = camera.position.clone(); tgtFrom = controls.target.clone();
-  camTo = V(...CAMS[cur]); tgtTo = V(...TGT[cur]);
-  animStart = (instant||STILL) ? -1e9 : performance.now();
-  if(instant||STILL){ camera.position.copy(camTo); controls.target.copy(tgtTo); }
-  history.replaceState(null,'',`?step=${cur+1}${STILL?'&still':''}`);
-}
-let camFrom, tgtFrom, camTo, tgtTo;
-$('next').onclick = ()=> go(cur===STEPS.length-1 ? 0 : cur+1);
-$('prev').onclick = ()=> go(cur-1);
-addEventListener('keydown', e=>{ if(e.key==='ArrowRight') $('next').click(); if(e.key==='ArrowLeft') $('prev').click(); });
-
-function resize(){
-  const w = view.clientWidth, h = view.clientHeight;
-  renderer.setSize(w,h); labelR.setSize(w,h);
-  camera.aspect = w/h; camera.fov = w<h ? 52 : 38; camera.updateProjectionMatrix();
-}
-new ResizeObserver(resize).observe(view); resize();
-
-const ease = x => 1-Math.pow(1-x,3);
-function tick(now){
-  const t = (now - animStart)/1000;
-  const kc = ease(Math.min(1, t/1.0));
-  if(t < 1.05){ camera.position.lerpVectors(camFrom, camTo, kc); controls.target.lerpVectors(tgtFrom, tgtTo, kc); }
-  let i = 0;
-  parts.forEach(p=>{ if(p.step!==cur) return;
-    const k = ease(Math.min(1, Math.max(0, (t - 0.35 - (i++%14)*0.05)/0.8)));
-    const out = V(Math.sign(p.center.x)*0.5, 1.3, 0).multiplyScalar(1-k);
-    p.mesh.position.copy(out); if(p.label) p.label.position.copy(p.center).add(out);
-  });
-  controls.update(); renderer.render(scene,camera); labelR.render(scene,camera);
-  requestAnimationFrame(tick);
-}
-const start = parseInt(new URLSearchParams(location.search).get('step')||'1',10)-1;
-camera.position.set(...CAMS[0]); go(start, true); requestAnimationFrame(tick);
 </script>
 </body>
 </html>
