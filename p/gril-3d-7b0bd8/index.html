@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Сборка угольного гриля: 3D-инструкция (демо)</title>
+<style>
+:root{--bg:#eef0ec;--ink:#1c2420;--mute:#66706a;--line:#dfe3dd;--acc:#1e8a4f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 400px}
+#view{position:relative;min-height:0;min-width:0;overflow:hidden;touch-action:none}
+#view canvas{display:block}
+.hint{position:absolute;left:20px;bottom:16px;font-size:13px;color:var(--mute);pointer-events:none}
+.lbl{font:700 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff;background:var(--acc);padding:4px 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
+aside{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.head{padding:26px 28px 18px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:20px;line-height:1.25;margin-top:6px;font-weight:700}
+.body{padding:22px 28px;overflow:auto;flex:1;min-height:0}
+.count{font-size:14px;color:var(--acc);font-weight:700}
+h2{font-size:26px;line-height:1.15;margin:6px 0 10px;font-weight:700}
+.desc{color:#333c37}
+.sub{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:22px 0 10px}
+.parts{display:flex;flex-direction:column;gap:8px;list-style:none}
+.parts li{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:10px;font-size:15px}
+.mk{font-weight:700;color:#fff;background:var(--acc);border-radius:6px;text-align:center;padding:4px 0;font-size:14px}
+.qty{color:var(--mute);font-variant-numeric:tabular-nums}
+.bolts{font-size:15px;color:#333c37;background:var(--bg);border-radius:8px;padding:12px 14px}
+.foot{padding:16px 28px 22px;border-top:1px solid var(--line)}
+.dots{display:flex;gap:6px;margin-bottom:14px}
+.dots i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.btns{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+button{font:inherit;font-weight:700;border-radius:10px;padding:14px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.next{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.35;cursor:default}
+.note{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.4}
+@media (max-width:820px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  aside{border-left:0;border-top:1px solid var(--line);max-height:50vh}
+  .head{display:none}
+  .body{padding:16px 18px 8px}
+  h2{font-size:21px;margin:4px 0 6px}
+  .desc{font-size:15px}
+  .sub{margin:14px 0 8px}
+  .parts{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:4px}
+  .parts li{display:flex;gap:6px;flex:none;background:var(--bg);border-radius:8px;padding:6px 10px 6px 6px;font-size:14px}
+  .parts li .nm{display:none}
+  .mk{padding:3px 7px}
+  .bolts{font-size:14px;padding:10px 12px}
+  .foot{padding:10px 18px calc(12px + env(safe-area-inset-bottom))}
+  .dots{margin-bottom:10px}
+  button{padding:12px 8px}
+  .note{display:none}
+  .hint{left:14px;top:12px;bottom:auto}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="view"><div class="hint">Крутите модель пальцем или мышью</div></div>
+  <aside>
+    <div class="head">
+      <div class="eyebrow">Демо 3D-инструкции</div>
+      <h1>Угольный гриль на колёсах, 1120 × 950 × 690 мм</h1>
+    </div>
+    <div class="body">
+      <div class="count" id="count"></div>
+      <h2 id="title"></h2>
+      <p class="desc" id="desc"></p>
+      <div class="sub" id="partsHead">Детали</div>
+      <ul class="parts" id="parts"></ul>
+      <div class="sub">Крепёж</div>
+      <p class="bolts" id="bolts"></p>
+    </div>
+    <div class="foot">
+      <div class="dots" id="dots"></div>
+      <div class="btns"><button id="prev">Назад</button><button class="next" id="next">Далее</button></div>
+      <p class="note">Демо по открытой инструкции производителя, схема упрощена. Крыша гриля не показана.</p>
+    </div>
+  </aside>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+
+/* Габариты с сайта производителя 1120 × 950 × 690 мм; пропорции деталей по чертежу инструкции */
+const STEPS = [
+  {title:'Сборка шасси', desc:'Соедините опоры шасси 14 и 15 с нижней полкой 16.',
+   parts:[['14','Опора шасси'],['15','Опора шасси'],['16','Полка нижняя']],
+   bolts:'Болты A (M6×12) и гайки F (M6).'},
+  {title:'Колёса', desc:'Наденьте колёса 17 на болты B и закрепите на опорах. Для удобства гриль можно положить на бок.',
+   parts:[['17','Колесо'],['18','Колпачок колеса']],
+   bolts:'На каждое колесо болт B (M10×140), две шайбы D и гайка E.'},
+  {title:'Дно и боковые стенки', desc:'Уложите деталь 2 поверх детали 1 и скрепите болтами. Прикрепите боковые стенки 3 и 4.',
+   parts:[['1','Дно, деталь 1'],['2','Дно, деталь 2'],['3','Левая боковая стенка'],['4','Правая боковая стенка']],
+   bolts:'Болты A (M6×12) и гайки F (M6).'},
+  {title:'Задняя стенка', desc:'Поставьте заднюю стенку жаровни 5 между боковыми стенками.',
+   parts:[['5','Задняя стенка жаровни']],
+   bolts:'Шесть болтов A с гайками F.'},
+  {title:'Зольник', desc:'Прикрутите направляющие 6 и 7 под дно стопором ближе к задней стенке. Вставьте зольник 8 и задвиньте до упора.',
+   parts:[['6','Направляющая для зольника'],['7','Направляющая для зольника'],['8','Зольник']],
+   bolts:'Болты A и гайки F.'},
+  {title:'Жаровня на шасси', desc:'Поставьте собранную жаровню на опоры шасси.',
+   parts:[], bolts:'Шесть болтов A с гайками F.'},
+  {title:'Полка с ручкой', desc:'Прикрутите ручку 13 к полке 12, затем полку к опорам со стороны, противоположной колёсам.',
+   parts:[['12','Полка'],['13','Ручка для полки']],
+   bolts:'Ручка: саморезы C (3,9×13). Полка: четыре винта A.'},
+  {title:'Решётки', desc:'Вставьте решётку для розжига дров 9, установите раму 10 и вложите в неё решётку для гриля 11.',
+   parts:[['9','Решётка для розжига дров'],['10','Рама для гриля'],['11','Решётка для гриля']],
+   bolts:'Крепёж не нужен.'}
+];
+
+const view = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+view.appendChild(renderer.domElement);
+const labelR = new CSS2DRenderer();
+labelR.domElement.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none';
+view.appendChild(labelR.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef0ec);
+const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 50);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.minDistance = 1; controls.maxDistance = 6; controls.maxPolarAngle = Math.PI*0.49;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c2bb, 1.5));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(2,4,3); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(1.6,64), new THREE.MeshStandardMaterial({color:0xdde2da}));
+ground.rotation.x = -Math.PI/2; ground.position.y = -0.002; scene.add(ground);
+
+const matDone = new THREE.MeshStandardMaterial({color:0x7d8682, metalness:.45, roughness:.5, side:THREE.DoubleSide});
+const matNew  = new THREE.MeshStandardMaterial({color:0x1e8a4f, metalness:.2, roughness:.45, side:THREE.DoubleSide});
+const matDoneLight = new THREE.MeshStandardMaterial({color:0x9aa29e, metalness:.5, roughness:.4});
+
+const parts = [];
+function add(geo, step, label, light){
+  const mesh = new THREE.Mesh(geo, matDone); mesh.visible=false; mesh.userData.light=light; scene.add(mesh);
+  geo.computeBoundingBox(); const c = new THREE.Vector3(); geo.boundingBox.getCenter(c);
+  const p = {mesh, step, center:c, label:null, move:null};
+  if(label){ const d=document.createElement('div'); d.className='lbl'; d.textContent=label;
+    p.label=new CSS2DObject(d); p.label.position.copy(c); p.label.visible=false; scene.add(p.label); }
+  parts.push(p); return p;
+}
+// ящик по двум углам
+const box = (x0,y0,z0,x1,y1,z1) => { const g=new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)); g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); return g; };
+const merge = gs => { // простое объединение геометрий
+  const pos=[],nor=[],idx=[]; let off=0;
+  gs.forEach(g=>{ g=g.index?g:g; const p=g.attributes.position.array,n=g.attributes.normal.array; pos.push(...p); nor.push(...n);
+    (g.index?g.index.array:[...Array(p.length/3).keys()]).forEach(i=>idx.push(i+off)); off+=p.length/3; });
+  const m=new THREE.BufferGeometry(); m.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); m.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); m.setIndex(idx); return m;
+};
+
+/* размеры, м */
+const LX=0.35, LZ=0.21, LEGTOP=0.66;      // опоры шасси
+const FX=0.37, FZ=0.23, FB=0.62, FH=0.27; // жаровня: полуширина, полуглубина, дно, высота стенок
+const T=0.012;
+
+// 1. шасси
+[[-1,-1,'14'],[-1,1,null],[1,-1,'15'],[1,1,null]].forEach(([sx,sz,l])=>{
+  add(merge([box(sx*LX-0.02,0,sz*LZ-0.02, sx*LX+0.02,LEGTOP,sz*LZ-0.017), box(sx*LX-0.02,0,sz*LZ-0.02, sx*LX-0.017,LEGTOP,sz*LZ+0.02)]), 0, l);
+});
+add(merge([box(-LX,0.16,-LZ,LX,0.18,-LZ+0.03), box(-LX,0.16,LZ-0.03,LX,0.18,LZ), ...[-0.12,-0.04,0.04,0.12].map(z=>box(-LX,0.175,z-0.03,LX,0.185,z+0.03))]), 0, '16');
+// 2. колёса
+[-1,1].forEach((sz,i)=>{
+  const g=new THREE.CylinderGeometry(0.095,0.095,0.045,32); g.rotateX(Math.PI/2); g.translate(-LX,0.095,sz*(LZ+0.05));
+  add(g,1,i?null:'17');
+  const h=new THREE.CylinderGeometry(0.03,0.03,0.02,16); h.rotateX(Math.PI/2); h.translate(-LX,0.095,sz*(LZ+0.085));
+  add(h,1,i?null:'18');
+  const ax=new THREE.CylinderGeometry(0.006,0.006,0.14,8); ax.rotateX(Math.PI/2); ax.translate(-LX,0.095,sz*(LZ+0.02)); add(ax,1,null);
+});
+// 3. дно и боковые стенки
+add(box(-FX,FB,-FZ, FX,FB+T,FZ), 2, '1');
+add(merge([box(-FX+0.02,FB+T,-0.03, FX-0.02,FB+0.04,0.03), ...[-0.15,-0.08,0.08,0.15].map(z=>box(-FX+0.04,FB+T,z-0.025,FX-0.04,FB+T+0.004,z+0.025))]), 2, '2');
+const sideWall = x => { // стенка с пазами под шампуры
+  const gs=[box(x-T/2,FB,-FZ, x+T/2,FB+FH*0.55,FZ)];
+  const n=5, w=(2*FZ)/(2*n-1);
+  for(let i=0;i<2*n-1;i++){ if(i%2===0){ const z0=-FZ+i*w; gs.push(box(x-T/2,FB+FH*0.55,z0, x+T/2,FB+FH,z0+w)); } }
+  return merge(gs);
+};
+add(sideWall(-FX), 2, '3'); add(sideWall(FX), 2, '4');
+// 4. задняя стенка
+add(merge([box(-FX,FB,-FZ-T, FX,FB+FH+0.06,-FZ), box(-FX,FB+0.14,-FZ, FX,FB+0.16,-FZ+0.02), box(-FX,FB+0.22,-FZ, FX,FB+0.24,-FZ+0.02)]), 3, '5');
+// 5. направляющие и зольник
+add(box(-0.30,FB-0.03,-FZ, -0.27,FB,FZ), 4, '6');
+add(box(0.27,FB-0.03,-FZ, 0.30,FB,FZ), 4, '7');
+const ash = add(merge([box(-0.285,FB-0.075,-FZ+0.01, 0.285,FB-0.07,FZ), box(-0.285,FB-0.075,FZ-0.005,0.285,FB-0.035,FZ),
+  box(-0.285,FB-0.075,-FZ+0.01,-0.28,FB-0.035,FZ), box(0.28,FB-0.075,-FZ+0.01,0.285,FB-0.035,FZ), box(-0.285,FB-0.075,-FZ+0.01,0.285,FB-0.035,-FZ+0.015),
+  box(-0.06,FB-0.06,FZ,0.06,FB-0.045,FZ+0.03)]), 4, '8');
+ash.move = new THREE.Vector3(0,0,0.5); // зольник задвигается спереди
+// 7. полка с ручкой
+const SX0=LX+0.02, SX1=0.63;
+add(merge([box(SX0,LEGTOP-0.04,-LZ,SX0+0.01,LEGTOP,LZ), ...[-0.14,0,0.14].map(z=>box(SX0,LEGTOP,z-0.065,SX1,LEGTOP+0.02,z+0.065))]), 6, '12');
+add(box(SX1+0.02,LEGTOP-0.01,-LZ+0.02, SX1+0.05,LEGTOP+0.02,LZ-0.02), 6, '13');
+add(merge([-1,1].map(sz=>box(SX0,LEGTOP-0.01,sz*LZ-0.005,SX1+0.05,LEGTOP+0.0,sz*LZ+0.005))), 6, null);
+// 8. решётки
+add(merge([...Array(9).keys()].map(i=>{const x=-0.26+i*0.065; return box(x-0.004,FB+0.05,-FZ+0.06, x+0.004,FB+0.22,-FZ+0.068);}).concat([box(-0.27,FB+0.2,-FZ+0.06,0.27,FB+0.21,-FZ+0.07)])), 7, '9').label.center.set(0.5,1.6);
+const RY=FB+FH*0.55+0.01;
+add(merge([box(-FX+0.01,RY,-FZ+0.02,FX-0.01,RY+0.03,-FZ+0.035), box(-FX+0.01,RY,FZ-0.035,FX-0.01,RY+0.03,FZ-0.02),
+  box(-FX+0.01,RY,-FZ+0.02,-FX+0.025,RY+0.03,FZ-0.02), box(FX-0.025,RY,-FZ+0.02,FX-0.01,RY+0.03,FZ-0.02),
+  box(-FX-0.05,RY+0.01,-0.04,-FX+0.01,RY+0.02,0.04), box(FX-0.01,RY+0.01,-0.04,FX+0.05,RY+0.02,0.04)]), 7, '10');
+add(merge([...Array(22).keys()].map(i=>{const x=-0.33+i*(0.66/21); return box(x-0.003,RY+0.03,-FZ+0.035, x+0.003,RY+0.036,FZ-0.035);})
+  .concat([box(-0.34,RY+0.03,-FZ+0.035,0.34,RY+0.038,-FZ+0.045), box(-0.34,RY+0.03,FZ-0.045,0.34,RY+0.038,FZ-0.035)])), 7, '11');
+
+/* шаг 6: жаровня (шаги 3–5) поднимается и опускается на шасси */
+const FIREBOX_STEPS = [2,3,4];
+
+const CAMS = [[1.5,1.1,1.9],[-1.9,0.7,1.1],[1.4,1.5,0.4],[1.3,1.4,0.6],[1.5,0.5,0.2],[1.7,1.4,2.0],[1.9,1.3,1.3],[1.2,1.9,1.6]];
+const TGT  = [[0,0.35,0],[-0.3,0.15,0],[0,0.25,-0.9],[0,0.3,-0.95],[0,0.1,-0.95],[0,0.5,0],[0.25,0.6,0],[0,0.75,0]];
+// до шага 6 жаровня собирается отдельно, рядом с шасси
+const ASIDE = new THREE.Vector3(0,-0.5,-1.05);
+
+let cur=0, animStart=0, camFrom, tgtFrom, camTo, tgtTo;
+const $ = id => document.getElementById(id);
+$('dots').innerHTML = STEPS.map(()=>'<i></i>').join('');
+const STILL = new URLSearchParams(location.search).has('still');
+const V = (...a)=>new THREE.Vector3(...a);
+function baseOffset(p, step){ // где деталь стоит после своего шага
+  return (FIREBOX_STEPS.includes(p.step) && step<5) ? ASIDE.clone() : V(0,0,0);
+}
+function go(n, instant){
+  cur = Math.max(0, Math.min(STEPS.length-1, n));
+  const s = STEPS[cur];
+  $('count').textContent = `Шаг ${cur+1} из ${STEPS.length}`;
+  $('title').textContent = s.title; $('desc').textContent = s.desc; $('bolts').textContent = s.bolts;
+  $('partsHead').style.display = s.parts.length ? '' : 'none';
+  $('parts').innerHTML = s.parts.map(([m,n])=>`<li><span class="mk">${m}</span><span class="nm">${n}</span><span class="qty"></span></li>`).join('');
+  [...$('dots').children].forEach((d,i)=>d.classList.toggle('on', i<=cur));
+  $('prev').disabled = cur===0; $('next').textContent = cur===STEPS.length-1 ? 'Сначала' : 'Далее';
+  parts.forEach(p=>{
+    p.mesh.visible = p.step<=cur;
+    const isNew = p.step===cur || (cur===5 && FIREBOX_STEPS.includes(p.step));
+    p.mesh.material = isNew ? matNew : matDone;
+    if(p.label) p.label.visible = p.step===cur;
+  });
+  camFrom = camera.position.clone(); tgtFrom = controls.target.clone();
+  camTo = V(...CAMS[cur]); tgtTo = V(...TGT[cur]);
+  animStart = (instant||STILL) ? -1e9 : performance.now();
+  if(instant||STILL){ camera.position.copy(camTo); controls.target.copy(tgtTo); }
+  history.replaceState(null,'',`?step=${cur+1}${STILL?'&still':''}`);
+}
+$('next').onclick = ()=> go(cur===STEPS.length-1 ? 0 : cur+1);
+$('prev').onclick = ()=> go(cur-1);
+addEventListener('keydown', e=>{ if(e.key==='ArrowRight') $('next').click(); if(e.key==='ArrowLeft') $('prev').click(); });
+
+function resize(){
+  const w=view.clientWidth, h=view.clientHeight;
+  renderer.setSize(w,h); labelR.setSize(w,h);
+  camera.aspect=w/h; camera.fov = w<h ? 50 : 36; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(view); resize();
+
+const ease = x => 1-Math.pow(1-x,3);
+function tick(now){
+  const t=(now-animStart)/1000;
+  const kc=ease(Math.min(1,t/1.0));
+  if(t<1.05){ camera.position.lerpVectors(camFrom,camTo,kc); controls.target.lerpVectors(tgtFrom,tgtTo,kc); }
+  let i=0;
+  parts.forEach(p=>{
+    if(!p.mesh.visible) return;
+    const end = baseOffset(p, cur);
+    let pos = end.clone();
+    if(p.step===cur){
+      const k=ease(Math.min(1,Math.max(0,(t-0.35-(i++%10)*0.08)/0.8)));
+      const from = p.move ? end.clone().add(p.move) : end.clone().add(V(Math.sign(p.center.x)*0.25, 0.45, 0));
+      pos.lerpVectors(from, end, k);
+    } else if(cur===5 && FIREBOX_STEPS.includes(p.step)){
+      const k=ease(Math.min(1,Math.max(0,(t-0.3)/1.4)));
+      const lift = Math.sin(Math.PI*Math.min(1,k))*0.35;
+      pos = ASIDE.clone().lerp(V(0,0,0),k).add(V(0,lift,0));
+    }
+    p.mesh.position.copy(pos); if(p.label) p.label.position.copy(p.center).add(pos);
+  });
+  controls.update(); renderer.render(scene,camera); labelR.render(scene,camera);
+  requestAnimationFrame(tick);
+}
+const start=parseInt(new URLSearchParams(location.search).get('step')||'1',10)-1;
+camera.position.set(...CAMS[0]); go(start,true); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
