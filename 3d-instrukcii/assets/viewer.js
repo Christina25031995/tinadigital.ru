@@ -78,6 +78,7 @@ function ftype(key){
 /* ---------- иконки ---------- */
 const S = p => `<svg viewBox="0 0 32 32">${p}</svg>`;
 export const ICON = {
+  knife: S('<path d="M4 22l14-14 6 6-4 4H10z"/><path d="M18 8l4-4 6 6-4 4"/>'),
   drill: S('<path d="M5 9h14l3 2v4l-3 2h-6l-1 9H8l1-9H5z"/><path d="M22 13h6"/><path d="M11 21h3"/>'),
   screwdriver: S('<path d="M4 28l3-1 9-9-2-2-9 9z"/><path d="M14 16l8-8"/><rect x="20" y="3" width="6" height="9" rx="2" transform="rotate(45 23 7.5)"/>'),
   wrench: S('<path d="M20 4a6 6 0 0 0-5 8L4 23l5 5 11-11a6 6 0 0 0 8-5l-4 1-3-3 1-4z"/>'),

@@ -6,12 +6,12 @@
 <title>3D-инструкция по сборке теплицы: демо | TINA DIGITAL</title>
 <meta name="description" content="Демо интерактивной 3D-инструкции: каркас теплицы-арки 3 × 4 м по шагам, с винтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/teplica/">
-<link rel="stylesheet" href="../assets/viewer.css">
+<link rel="stylesheet" href="../assets/viewer.css?v=12161143">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box} from '../assets/viewer.js';
+import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box} from '../assets/viewer.js?v=12161143';
 
 /* Размеры из инструкции: ширина по осям 2988 мм, шаг дуг 1000 мм, высота 2,1 м, стойка 0,92 м, профиль 60 × 21 мм */
 const W=1.494, H0=0.92, R=1.18, ZS=[0,1,2,3,4], DX=0.433, tA=Math.PI/3, tB=2*Math.PI/3;
@@ -26,11 +26,12 @@ class Arc extends THREE.Curve{ constructor(t0,t1,z){ super(); Object.assign(this
 
 const M4 = {bolt:'bolt:M4x10', nut:'nut:M4', thru:0.004, boltName:'Винт M4×10', nutName:'Гайка M4'};
 const HW = q => [['bolt:M4x10','Винт M4×10',q],['nut:M4','Гайка M4',q]];
+const SCR = {bolt:'screw:5.5x25', washerBolt:'25x6', thru:0.004, boltName:'Саморез с термошайбой'};
 const T_BASE = [['drill','Шуруповёрт с крестовой битой'],['wrench','Ключ 7 мм']];
 
 createViewer({
-  title:'Теплица‑арка 3 × 4 м', subtitle:'каркас',
-  note:'Демо по открытой инструкции производителя. Схема упрощена, поликарбонат, двери и форточки не показаны.',
+  title:'Теплица‑арка 3 × 4 м', subtitle:'каркас, поликарбонат, двери',
+  note:'Демо по открытой инструкции производителя.',
   introText:'Детали лежат в пакетах 1–4, номера на деталях совпадают с номерами в шагах.',
   tools:[['people','2 человека'],['gloves','Перчатки'],['drill','Шуруповёрт, крестовая бита'],['wrench','Ключ 7 мм'],['tape','Рулетка'],['level','Уровень'],['ladder','Стремянка'],['shovel','Лопата']],
   steps:[
@@ -47,14 +48,24 @@ createViewer({
     {title:'Усилители торцов', desc:'Соедините верхние прогоны со стойками дверных проёмов усилителями 31, по два на торец.',
      parts:[['31','Усилитель торцевой',4]], hw:HW('1 на конец'), tools:[...T_BASE,['ladder','Стремянка']]},
     {title:'Установка и проверка', desc:'Вкопайте опоры или закрепите их на фундаменте уголками. Диагонали L1 и L2 должны быть равны, дуги выставьте по уровню.',
-     parts:[], hw:[], tools:[['shovel','Лопата'],['tape','Рулетка'],['level','Уровень']]}
+     parts:[], hw:[], tools:[['shovel','Лопата'],['tape','Рулетка'],['level','Уровень']]},
+    {title:'Поликарбонат на дуги', desc:'Положите листы 2,1 м каналами вдоль дуги, внахлёст на одну волну. Прикрутите саморезами с термошайбами к каждой дуге, не пережимая лист.',
+     parts:[['П1','Лист поликарбоната 2,1 × 6 м',2]], hw:[['screw:5.5x25','Саморез с термошайбой','×45']], tools:[['drill','Шуруповёрт, бита PH2'],['ladder','Стремянка'],['people','Помощник']]},
+    {title:'Торцы', desc:'Приложите лист к торцу, обведите дугу маркером и вырежьте с запасом 2 см. Вырежьте проём под дверь и форточку, прикрутите лист к торцевой дуге и стойкам.',
+     parts:[['П2','Торцевой лист',2]], hw:[['screw:5.5x25','Саморез с термошайбой','×24']], tools:[['knife','Строительный нож'],['drill','Шуруповёрт, бита PH2']]},
+    {title:'Двери и форточки', desc:'Навесьте двери 22 на петли к стойке проёма, форточки 23 к стяжке торца. Прикрутите ручки и проверьте, что двери закрываются без перекоса.',
+     parts:[['22','Дверь в сборе',2],['23','Форточка',2]], hw:[['bolt:M4x10','Винт M4×10','×16'],['nut:M4','Гайка M4','×16']], tools:T_BASE}
   ],
-  cams:[[6.2,4.6,8.4],[5.6,3.0,6.8],[4.4,2.6,-3.4],[2.6,2.2,-3.6],[6.0,3.4,6.4],[6.4,4.2,7.6],[2.6,2.8,-3.0],[6.0,6.2,8.4]],
-  tgts:[[0,1,2],[0,0.4,2],[0,1.1,0.3],[0,1.2,0],[0,1.1,2],[0,1,2],[0,1.6,0.4],[0,0.4,2]],
+  cams:[[6.2,4.6,8.4],[5.6,3.0,6.8],[4.4,2.6,-3.4],[2.6,2.2,-3.6],[6.0,3.4,6.4],[6.4,4.2,7.6],[2.6,2.8,-3.0],[6.0,6.2,8.4],[6.6,5.0,7.8],[3.6,2.6,-4.6],[2.8,2.0,-3.8]],
+  tgts:[[0,1,2],[0,0.4,2],[0,1.1,0.3],[0,1.2,0],[0,1.1,2],[0,1,2],[0,1.6,0.4],[0,0.4,2],[0,1.2,2],[0,1.1,0],[0,1.0,0]],
   center:V(0,0,2), shadowRadius:4.2, fly:1.3, pull:0.06, detailDist:0.55, minDist:0.15, maxDist:16, fovTall:55,
   materials:{
     base:{color:0xc3c9cc, metalness:.85, roughness:.34},
-    foot:{color:0xb7bdc0, metalness:.85, roughness:.4}
+    foot:{color:0xb7bdc0, metalness:.85, roughness:.4},
+    pc:{color:0xdff2ff, metalness:0, roughness:.12, transparent:true, opacity:.32, side:2, depthWrite:false},
+    pcE:{color:0xe8f6ff, metalness:0, roughness:.12, transparent:true, opacity:.4, side:2, depthWrite:false},
+    door:{color:0xd2d7da, metalness:.8, roughness:.35},
+    handle:{color:0x1d1f21, metalness:.2, roughness:.5}
   },
   build(api){
     const {part, joint} = api;
@@ -128,6 +139,49 @@ createViewer({
     [[V(W,0.01,0),V(-W,0.01,4)],[V(-W,0.01,0),V(W,0.01,4)]].forEach(([a,b])=>{
       const g=new THREE.BufferGeometry().setFromPoints([a,b]); const l=new THREE.Line(g,dm); l.computeLineDistances();
       const p=part(box(0,0,2,0.001,0.001,2.001),6,{move:V(0,0.0001,0)}); p.mesh.add(l); });
+
+    // 8. поликарбонат на дуги
+    const OFF=0.05;
+    const sheet=(z0,z1)=>{ const g=new THREE.BufferGeometry(), pos=[], idx=[], n=64;
+      for(let i=0;i<=n;i++){ const t=Math.PI*i/n, p=P(t).addScaledVector(NRM(t),OFF); pos.push(p.x,p.y,z0, p.x,p.y,z1); }
+      const ex=(x,y)=>pos.push(x,y,z0, x,y,z1);
+      for(let i=0;i<n;i++){ const a=i*2; idx.push(a,a+1,a+2, a+1,a+3,a+2); }
+      g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+    // бока до земли
+    const side=(sx,z0,z1)=>box(sx*(W+OFF)-0.002,0.02,z0, sx*(W+OFF)+0.002,H0,z1);
+    [[-0.03,2.08,true],[1.92,4.03,false]].forEach(([z0,z1,lab])=>{
+      part(sheet(z0,z1),7,{mk:'П1',label:lab,mat:'pc',move:V(0,1.2,0)});
+      [1,-1].forEach(sx=>part(side(sx,z0,z1),7,{mat:'pc',move:V(0,1.2,0)}));
+    });
+    let first=true;
+    [0,1,2,3,4].forEach(z=>{ for(let t=0.15;t<Math.PI-0.1;t+=0.36){ const n=NRM(t);
+      joint(7,P(t,z).addScaledVector(n,OFF+0.004),n.clone().negate(),SCR,{detail:first&&z===1,view:V(1,0.6,0.5),dist:0.5}); first=false; }
+      [1,-1].forEach(sx=>joint(7,V(sx*(W+OFF+0.004),0.5,z),V(-sx,0,0),SCR)); });
+    // 9. торцы с проёмами
+    const DH=1.84, VX0=0.72, VX1=1.08, VY0=1.18, VY1=1.52;
+    [0,4].forEach((z,i)=>{ const fz=z?1:-1, zz=z+fz*0.03;
+      const sh=new THREE.Shape(); sh.moveTo(W+OFF,0.02); for(let k=0;k<=48;k++){ const p=P(Math.PI*k/48).addScaledVector(NRM(Math.PI*k/48),OFF); sh.lineTo(p.x,p.y); } sh.lineTo(-W-OFF,0.02); sh.lineTo(-DX,0.02); sh.lineTo(-DX,DH); sh.lineTo(DX,DH); sh.lineTo(DX,0.02); sh.closePath();
+      const hv=new THREE.Path(); hv.moveTo(VX0,VY0); hv.lineTo(VX1,VY0); hv.lineTo(VX1,VY1); hv.lineTo(VX0,VY1); hv.closePath(); sh.holes.push(hv);
+      const g=new THREE.ShapeGeometry(sh,48); g.translate(0,0,zz);
+      part(g,8,{mk:'П2',label:i===0,mat:'pcE',move:V(0,0,fz*1.2)});
+      [[0.9,0.4],[-0.9,0.4],[1.2,0.9],[-1.2,0.9],[0.6,2.0],[-0.6,2.0],[0,2.08],[DX,1.2],[-DX,1.2],[DX,0.4],[-DX,0.4],[0.3,DH+0.01]].forEach(([x,y],k)=>joint(8,V(x,y,zz+fz*0.004),V(0,0,-fz),SCR,{detail:i===0&&k===0,view:V(0.6,0.3,-1),dist:0.5}));
+    });
+    // 10. двери и форточки
+    const frame=(x0,y0,x1,y1,z,fz,t=0.022)=>[box(x0,y0,z-0.01,x1,y0+t,z+0.01),box(x0,y1-t,z-0.01,x1,y1,z+0.01),box(x0,y0,z-0.01,x0+t,y1,z+0.01),box(x1-t,y0,z-0.01,x1,y1,z+0.01),box(x0,(y0+y1)/2-t/2,z-0.01,x1,(y0+y1)/2+t/2,z+0.01)];
+    const hinge=(geo,hx,hz,a)=>{ geo.translate(-hx,0,-hz); geo.rotateY(a); geo.translate(hx,0,hz); return geo; };
+    [0,4].forEach((z,i)=>{ const fz=z?1:-1, zz=z+fz*0.05, open=fz*-0.5;
+      const x0=-DX+0.012, x1=DX-0.012;
+      const fr=frame(x0,0.06,x1,DH-0.01,zz,fz); fr.forEach((g,k)=>part(hinge(g,x0,zz,open),9,{mk:k===0?'22':null,label:i===0&&k===0,mat:'door',move:V(0,0,fz*0.9)}));
+      const pnl=box(x0+0.02,0.08,zz-0.002,x1-0.02,DH-0.03,zz+0.002); part(hinge(pnl,x0,zz,open),9,{mat:'pc',move:V(0,0,fz*0.9)});
+      [0.35,1.55].forEach(y=>part(hinge(box(x0-0.012,y,zz-0.012,x0+0.025,y+0.09,zz+0.012),x0,zz,open),9,{mat:'handle',move:V(0,0,fz*0.9)}));
+      part(hinge(box(x1-0.07,0.95,zz+fz*0.012-0.006,x1-0.05,1.1,zz+fz*0.012+0.03*fz),x0,zz,open),9,{mat:'handle',move:V(0,0,fz*0.9)});
+      // форточка
+      const vfr=frame(VX0-0.01,VY0-0.01,VX1+0.01,VY1+0.01,zz,fz,0.018); vfr.pop();
+      const vo=(g)=>{ g.translate(0,-VY1,-zz); g.rotateX(fz*0.35); g.translate(0,VY1,zz); return g; };
+      vfr.forEach((g,k)=>part(vo(g),9,{mk:k===0?'23':null,label:i===0&&k===0,mat:'door',move:V(0,0,fz*0.9)}));
+      part(vo(box(VX0+0.01,VY0+0.01,zz-0.002,VX1-0.01,VY1-0.01,zz+0.002)),9,{mat:'pc',move:V(0,0,fz*0.9)});
+      [0.4,1.4].forEach((y,k)=>joint(9,V(-DX+fz*0,y,z+fz*0.03),V(0,0,-fz),M4,{detail:i===0&&k===0,view:V(-0.8,0.3,-1),dist:0.5}));
+    });
   }
 });
 </script>
