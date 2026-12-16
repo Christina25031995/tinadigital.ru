@@ -281,3 +281,4 @@
 .law3 i{ font-style:normal; }
 @media (max-width:760px){ .law3 i{ display:none; } }
 @media (max-width:760px){ .law3 li{ padding:6px 0; } .law3{ margin-top:14px; } }
+#about .list li{ padding:clamp(10px,1.6vh,16px) 0; } #about .lede + .lede{ margin-top:12px; }
