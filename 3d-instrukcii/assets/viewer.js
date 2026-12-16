@@ -246,7 +246,7 @@ export function createViewer(cfg){
     $('vfix').innerHTML = tools ? `<div class="row">${tools}</div>${st.toolNote?`<p>${st.toolNote}</p>`:''}` : '';
     $('vfix').style.display = tools ? '' : 'none';
     const sh = (st.shop||[]).map(([nm,nt])=>`<a class="si" href="#" onclick="return false"><b>${nm}</b><span>${nt}</span></a>`).join('');
-    const wr = st.warranty ? `<form class="wr" onsubmit="this.innerHTML='<b>Гарантия активирована</b><span>Демо: данные никуда не отправляются</span>';return false"><b>Активируйте гарантию</b><span>2 года вместо 1, напомним о чистке перед сезоном</span><div><input type="email" required placeholder="email"><button>OK</button></div><label><input type="checkbox" required> Согласен на обработку данных</label></form>` : '';
+    const wr = st.warranty ? `<form class="wr" onsubmit="this.innerHTML='<b>Гарантия активирована</b><span>Демо: данные никуда не отправляются</span>';return false"><b>Активируйте гарантию</b><span>${cfg.warrantyNote||'2 года вместо 1, напомним об уходе перед сезоном'}</span><div><input type="email" required placeholder="email"><button>OK</button></div><label><input type="checkbox" required> Согласен на обработку данных</label></form>` : '';
     $('vshop').innerHTML = sh ? `<div class="sh"><i>Пригодится</i>${sh}</div>${wr}` : wr;
     $('vshop').style.display = (sh||wr) ? '' : 'none';
     [...$('vscrub').children].forEach((el,i)=>{ el.className = i<cur?'done':(i===cur?'cur':''); });
