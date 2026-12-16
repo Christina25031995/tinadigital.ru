@@ -193,7 +193,7 @@ export function createViewer(cfg){
     const im=new THREE.InstancedMesh(T.geo, FMAT, list.length); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled=false; scene.add(im);
     const imd = T.dark ? new THREE.InstancedMesh(T.dark, FDARK, list.length) : null; if(imd){ imd.frustumCulled=false; scene.add(imd); }
     list.forEach((f,i)=>{ f.delay = (i%24)*0.035 + f.order*0.35; });
-    IM.push({step:+s, list, im, imd});
+    IM.push({step:+s, type, list, im, imd});
   }
   const M4=new THREE.Matrix4(), SC=V(1,1,1), TMPQ=new THREE.Quaternion();
   function placeFast(g, f, i, k, off){
@@ -234,9 +234,13 @@ export function createViewer(cfg){
     cur=(n+N)%N; const st=steps[cur];
     $('vn').textContent = st.intro ? '0' : cur; $('vof').textContent = 'из '+(N-1);
     $('vt').textContent = st.title; $('vd').textContent = st.desc||'';
-    const P = (st.parts||[]).map(([mk,nm,q])=>`<div class="pc">${thumbs['p:'+mk]?`<img src="${thumbs['p:'+mk]}" alt="">`:''}<span class="mk">${mk}</span>${q?`<span class="q">×${q}</span>`:''}<div class="nm">${nm}</div></div>`);
-    const H = (st.hw||[]).map(([type,nm,q])=>`<div class="pc">${thumbs['h:'+type]?`<img src="${thumbs['h:'+type]}" alt="">`:''}<div class="nm" style="color:var(--ink);font-weight:600">${nm}</div>${q?`<div class="nm">${q}</div>`:''}</div>`);
+    FOCUS=null; PIN=null; NOWK='';
+    const P = (st.parts||[]).map(([mk,nm,q])=>`<div class="pc" data-k="p:${mk}">${thumbs['p:'+mk]?`<img src="${thumbs['p:'+mk]}" alt="">`:''}<span class="mk">${mk}</span>${q?`<span class="q">×${q}</span>`:''}<div class="nm">${nm}</div></div>`);
+    const H = (st.hw||[]).map(([type,nm,q])=>`<div class="pc" data-k="h:${type}">${thumbs['h:'+type]?`<img src="${thumbs['h:'+type]}" alt="">`:''}<div class="nm" style="color:var(--ink);font-weight:600">${nm}</div>${q?`<div class="nm">${q}</div>`:''}</div>`);
     $('vparts').innerHTML = P.join('')+H.join('');
+    [...$('vparts').children].forEach(el=>{ const k=el.dataset.k;
+      el.onmouseenter=()=>{ if(!PIN) setFocus(k); }; el.onmouseleave=()=>{ if(!PIN) setFocus(null); };
+      el.onclick=()=>{ PIN = PIN===k ? null : k; setFocus(PIN||null); if(PIN){ userCam=false; setCamAnim(camOver,tgtOver,0.8); } }; });
     const tools = (st.tools||[]).map(([ic,txt])=>`<div class="f">${ICON[ic]||''}<span>${txt}</span></div>`).join('');
     $('vfix').innerHTML = tools ? `<div class="row">${tools}</div>${st.toolNote?`<p>${st.toolNote}</p>`:''}` : '';
     $('vfix').style.display = tools ? '' : 'none';
@@ -248,7 +252,8 @@ export function createViewer(cfg){
     $('vprev').disabled = cur===0;
     camOver.set(...cfg.cams[cur]); tgtOver.set(...cfg.tgts[cur]);
     if(st.detail) detailCam(st);
-    parts.forEach(p=>{ const on=!st.intro && p.step===cur; if(on && !p.edge){ p.edge=new THREE.LineSegments(new THREE.EdgesGeometry(p.mesh.geometry,35), EDGE); p.mesh.add(p.edge); } if(p.edge) p.edge.visible=on; });
+    parts.forEach(p=>{ const on=!st.intro && p.step===cur; if(on && !p.edge){ p.edge=new THREE.LineSegments(new THREE.EdgesGeometry(p.mesh.geometry,35), EDGE); p.mesh.add(p.edge); } });
+    applyFocus();
     parts.forEach(p=>{ p.mesh.visible = st.intro || p.step<=cur; p.mesh.material = (!st.intro && p.step===cur) ? HI[p.mat] : MAT[p.mat]; if(p.label) p.label.visible=false; });
     controls.autoRotate = !!st.intro && FREEZE===null; controls.autoRotateSpeed = 0.8;
     userCam=false; t0=performance.now();
@@ -257,6 +262,12 @@ export function createViewer(cfg){
     staticFasteners();
     history.replaceState(null,'',`?step=${cur}${FREEZE!==null?'&t='+FREEZE:''}`);
   }
+  let FOCUS=null, PIN=null, NOWK='';
+  function setFocus(k){ FOCUS=k; [...$('vparts').children].forEach(el=>el.classList.toggle('sel', el.dataset.k===k)); applyFocus(); }
+  function applyFocus(){ const st=steps[cur];
+    parts.forEach(p=>{ if(!p.edge) return; p.edge.visible = !st.intro && p.step===cur && (!FOCUS || FOCUS==='p:'+p.mk); });
+    IM.forEach(g=>{ if(g.step!==cur) return; const on = FOCUS==='h:'+g.type; g.im.material = on?FHI:FMAT; });
+    FHI.emissiveIntensity = FOCUS && FOCUS[0]==='h' ? .6 : 0; }
   function staticFasteners(){
     const st=steps[cur];
     IM.forEach(g=>{ const vis = st.intro || g.step<cur; g.im.visible = vis || g.step===cur; if(g.imd) g.imd.visible=g.im.visible; g.im.material = (!st.intro && g.step===cur)?FHI:FMAT;
@@ -286,7 +297,7 @@ export function createViewer(cfg){
     }
     if(camAnim && !userCam){ const k=ease2((now-camAnim.s)/camAnim.d); camera.position.lerpVectors(camAnim.fp,camAnim.tp,k); controls.target.lerpVectors(camAnim.ft,camAnim.tt,k); if(k>=1) camAnim=null; }
     // детали
-    let i=0;
+    let i=0; const NOW=new Set();
     parts.forEach(p=>{
       if(!p.mesh.visible) return;
       let pos = cfg.groupOffset ? cfg.groupOffset(p.group, st.intro?N:cur, t) : V();
@@ -294,6 +305,7 @@ export function createViewer(cfg){
         const k=ease((t-0.3-Math.min(i++*0.05,1.2))/0.9);
         const from = p.move ? p.move.clone() : V(Math.sign(p.center.x-(cfg.center?cfg.center.x:0))*(cfg.fly||0.5)*0.5, (cfg.fly||0.5), 0);
         pos.addScaledVector(from,1-k);
+        if(k>0 && k<1 && p.mk) NOW.add('p:'+p.mk);
         if(p.label) { p.label.visible = k>=1; }
       }
       p.mesh.position.copy(pos); if(p.label) p.label.position.copy(p.center).add(pos);
@@ -303,10 +315,11 @@ export function createViewer(cfg){
       if(st.intro){ return; }
       if(g.step!==cur) return;
       const base = 2.9;
-      g.list.forEach((f,i)=>{ const k=ease((t-base-f.delay)/0.7); placeFast(g,f,i,k, cfg.groupOffset?cfg.groupOffset(f.group,cur,t):V()); });
+      g.list.forEach((f,i)=>{ const k=ease((t-base-f.delay)/0.7); if(k>0&&k<1) NOW.add('h:'+g.type); placeFast(g,f,i,k, cfg.groupOffset?cfg.groupOffset(f.group,cur,t):V()); });
       g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true;
     });
     if(cfg.groupOffset && !st.intro) IM.forEach(g=>{ if(g.step<cur && g.list.some(f=>f.group)){ g.list.forEach((f,i)=>placeFast(g,f,i,1,cfg.groupOffset(f.group,cur,t))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
+    const nk=[...NOW].join(','); if(nk!==NOWK){ NOWK=nk; [...$('vparts').children].forEach(el=>el.classList.toggle('now', NOW.has(el.dataset.k))); }
     labels.forEach(l=>{ l.L.visible = !st.intro && l.step===cur && t>3.6; if(l.L.visible && cfg.groupOffset) l.L.position.copy(l.base).add(cfg.groupOffset(l.group,cur,t)); });
     const pulse = 0.08+0.07*Math.sin(now/260); Object.values(HI).forEach(m=>m.emissiveIntensity=pulse);
     controls.update(); renderer.render(scene,camera); labelR.render(scene,camera);

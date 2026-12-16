@@ -83,3 +83,6 @@ body.embed .note,body.embed .hint{display:none}
 .shop .wr button{border:0;border-radius:8px;background:#111;color:#fff;padding:0 12px;font:inherit;font-size:13px;font-weight:600}
 .shop .wr label{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--mute);margin-top:6px}
 @media (max-width:760px){.shop{max-width:none}.shop .wr>span,.shop .wr label{display:none}}
+
+.pc{cursor:pointer;transition:box-shadow .2s, transform .2s}
+.pc.now,.pc.sel{box-shadow:0 0 0 2px var(--accent,#ff6b1a),0 10px 24px -14px rgba(255,107,26,.6);transform:translateY(-3px)}
