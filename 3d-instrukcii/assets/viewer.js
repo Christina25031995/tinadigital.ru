@@ -37,24 +37,27 @@ export function rod(a, b, r, seg=10){ const g=new THREE.CylinderGeometry(r,r,a.d
 
 /* ---------- крепёж ---------- */
 function threaded(d, L, tip=false){
-  const r=d/2, p=Math.max(0.0007,d*0.18), pts=[V(0,0,0)];
+  const r=d/2, p=Math.max(0.0005,d*0.15), pts=[V(0,0,0)];
   pts.length=0; pts.push(new THREE.Vector2(0.0001,0));
-  for(let y=0;y<L-p;y+=p){ pts.push(new THREE.Vector2(r*0.86,-y)); pts.push(new THREE.Vector2(r,-y-p/2)); }
+  for(let y=0;y<L-p;y+=p){ pts.push(new THREE.Vector2(r*0.84,-y)); pts.push(new THREE.Vector2(r,-y-p*0.45)); pts.push(new THREE.Vector2(r,-y-p*0.55)); }
   if(tip){ pts.push(new THREE.Vector2(r*0.86,-L+d*1.2)); pts.push(new THREE.Vector2(0.0002,-L)); }
   else { pts.push(new THREE.Vector2(r*0.86,-L+0.0003)); pts.push(new THREE.Vector2(r*0.6,-L)); pts.push(new THREE.Vector2(0.0001,-L)); }
-  return new THREE.LatheGeometry(pts, 14);
+  return new THREE.LatheGeometry(pts, 28);
 }
 function panHead(d){ const R=d*0.95, h=d*0.42;
   const pts=[new THREE.Vector2(0.0001,0),new THREE.Vector2(R,0),new THREE.Vector2(R,h*0.45),new THREE.Vector2(R*0.8,h*0.9),new THREE.Vector2(R*0.35,h),new THREE.Vector2(0.0001,h)];
-  const g=new THREE.LatheGeometry(pts,24);
-  const cross=[box(-R*0.55,h*0.55,-d*0.09, R*0.55,h*1.02,d*0.09), box(-d*0.09,h*0.55,-R*0.55, d*0.09,h*1.02,R*0.55)];
+  const g=new THREE.LatheGeometry(pts,40);
+  const cross=[box(-R*0.5,h*0.4,-d*0.075, R*0.5,h*1.01,d*0.075), box(-d*0.075,h*0.4,-R*0.5, d*0.075,h*1.01,R*0.5), box(-d*0.16,h*0.3,-d*0.16, d*0.16,h*1.01,d*0.16)];
   return {g, cross}; }
-function hexHead(s, h){ const g=new THREE.CylinderGeometry(s/Math.sqrt(3),s/Math.sqrt(3),h,6); g.translate(0,h/2,0); return g; }
+function hexHead(s, h){ const sh=new THREE.Shape(), R=s/Math.sqrt(3); for(let i=0;i<6;i++){ const a=i*Math.PI/3+Math.PI/6; i?sh.lineTo(Math.cos(a)*R,Math.sin(a)*R):sh.moveTo(Math.cos(a)*R,Math.sin(a)*R); }
+  const g=new THREE.ExtrudeGeometry(sh,{depth:h*0.86,bevelEnabled:true,bevelSize:s*0.05,bevelThickness:h*0.07,bevelSegments:2,curveSegments:6}); g.rotateX(-Math.PI/2); g.translate(0,h*0.1,0);
+  const f=new THREE.CylinderGeometry(s*0.47,s*0.47,h*0.1,40); f.translate(0,h*0.05,0);
+  return mergeGeometries([g.toNonIndexed(), f.toNonIndexed()]); }
 function hexNut(s, h, d){ const sh=new THREE.Shape(); for(let i=0;i<6;i++){ const a=i*Math.PI/3+Math.PI/6, R=s/Math.sqrt(3); i?sh.lineTo(Math.cos(a)*R,Math.sin(a)*R):sh.moveTo(Math.cos(a)*R,Math.sin(a)*R); }
   const hole=new THREE.Path(); hole.absarc(0,0,d/2,0,Math.PI*2,true); sh.holes.push(hole);
-  const g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:true,bevelSize:h*0.08,bevelThickness:h*0.08,bevelSegments:1,curveSegments:12}); g.rotateX(-Math.PI/2); g.translate(0,-h/2,0); return g; }
+  const g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:true,bevelSize:h*0.08,bevelThickness:h*0.08,bevelSegments:2,curveSegments:24}); g.rotateX(-Math.PI/2); g.translate(0,-h/2,0); return g; }
 function washer(D, d, t){ const sh=new THREE.Shape(); sh.absarc(0,0,D/2,0,Math.PI*2,false); const h=new THREE.Path(); h.absarc(0,0,d/2,0,Math.PI*2,true); sh.holes.push(h);
-  const g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false,curveSegments:24}); g.rotateX(-Math.PI/2); g.translate(0,-t/2,0); return g; }
+  const g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:true,bevelSize:t*0.15,bevelThickness:t*0.15,bevelSegments:1,curveSegments:40}); g.rotateX(-Math.PI/2); g.translate(0,-t/2,0); return g; }
 
 // тип → {geo, mat, len}; ось крепежа: −Y уходит в материал, головка над 0
 const FT = {};
@@ -64,7 +67,7 @@ function ftype(key){
   if((m=key.match(/^bolt:M(\d+)x(\d+)$/))){ const d=+m[1]/1000, L=+m[2]/1000; const h=panHead(d);
     out={geo:mergeGeometries([h.g, threaded(d,L)]), dark:mergeGeometries(h.cross), kind:'bolt', len:L, d}; }
   else if((m=key.match(/^hexbolt:M(\d+)x(\d+)$/))){ const d=+m[1]/1000, L=+m[2]/1000; const s=d*1.6;
-    out={geo:mergeGeometries([hexHead(s,d*0.65), threaded(d,L)]), kind:'bolt', len:L, d}; }
+    out={geo:mergeGeometries([hexHead(s,d*0.65), threaded(d,L).toNonIndexed()]), kind:'bolt', len:L, d}; }
   else if((m=key.match(/^screw:([\d.]+)x(\d+)$/))){ const d=+m[1]/1000, L=+m[2]/1000; const h=panHead(d);
     out={geo:mergeGeometries([h.g, threaded(d,L,true)]), dark:mergeGeometries(h.cross), kind:'bolt', len:L, d}; }
   else if((m=key.match(/^nut:M(\d+)$/))){ const d=+m[1]/1000; const s={4:.007,5:.008,6:.010,10:.017}[m[1]]||d*1.7; out={geo:hexNut(s,d*0.8,d), kind:'nut', d}; }
@@ -104,7 +107,7 @@ export function createViewer(cfg){
   <header class="vtop"><a href="/3d-instrukcii/" style="letter-spacing:-.02em;font-size:20px;font-weight:800;text-transform:none">izi</a><div class="prod"><b>${cfg.title}</b> · ${cfg.subtitle}</div></header>
   <div class="note">${cfg.note}</div>
   <section class="card"><div class="num"><b id="vn"></b><span id="vof"></span></div><div><h2 id="vt"></h2><p id="vd"></p></div></section>
-  <section class="tray"><div class="parts" id="vparts"></div><div class="fix" id="vfix"></div></section>
+  <section class="tray"><div class="parts" id="vparts"></div><div class="fix" id="vfix"></div><div class="shop" id="vshop"></div></section>
   <div class="hint">Крутите модель пальцем или мышью</div>
   <nav class="bar">
     <button id="vprev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -145,10 +148,10 @@ export function createViewer(cfg){
   // материалы
   const ACC = new THREE.Color(0xff6b1a);
   const MAT = {}, HI = {};
-  for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); HI[k]=MAT[k].clone(); HI[k].color=new THREE.Color(0xf47a33); HI[k].metalness=.35; HI[k].roughness=.42; HI[k].emissive=ACC.clone(); HI[k].emissiveIntensity=0.1; }
+  for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); HI[k]=MAT[k]; }
   const FMAT = new THREE.MeshStandardMaterial({color:0xd4d8db, metalness:1, roughness:.28});
   const FDARK = new THREE.MeshStandardMaterial({color:0x222222, metalness:.5, roughness:.6});
-  const FHI = FMAT.clone(); FHI.emissive=ACC.clone(); FHI.emissiveIntensity=.5;
+  const EDGE = new THREE.LineBasicMaterial({color:0xff6b1a, transparent:true, opacity:.9}); const FHI = FMAT.clone(); FHI.emissive=ACC.clone(); FHI.emissiveIntensity=0;
 
   const parts=[], fast=[], labels=[];
   const api = {
@@ -237,10 +240,15 @@ export function createViewer(cfg){
     const tools = (st.tools||[]).map(([ic,txt])=>`<div class="f">${ICON[ic]||''}<span>${txt}</span></div>`).join('');
     $('vfix').innerHTML = tools ? `<div class="row">${tools}</div>${st.toolNote?`<p>${st.toolNote}</p>`:''}` : '';
     $('vfix').style.display = tools ? '' : 'none';
+    const sh = (st.shop||[]).map(([nm,nt])=>`<a class="si" href="#" onclick="return false"><b>${nm}</b><span>${nt}</span></a>`).join('');
+    const wr = st.warranty ? `<form class="wr" onsubmit="this.innerHTML='<b>Гарантия активирована</b><span>Демо: данные никуда не отправляются</span>';return false"><b>Активируйте гарантию</b><span>2 года вместо 1, напомним о чистке перед сезоном</span><div><input type="email" required placeholder="email"><button>OK</button></div><label><input type="checkbox" required> Согласен на обработку данных</label></form>` : '';
+    $('vshop').innerHTML = sh ? `<div class="sh"><i>Пригодится</i>${sh}</div>${wr}` : wr;
+    $('vshop').style.display = (sh||wr) ? '' : 'none';
     [...$('vscrub').children].forEach((el,i)=>{ el.className = i<cur?'done':(i===cur?'cur':''); });
     $('vprev').disabled = cur===0;
     camOver.set(...cfg.cams[cur]); tgtOver.set(...cfg.tgts[cur]);
     if(st.detail) detailCam(st);
+    parts.forEach(p=>{ const on=!st.intro && p.step===cur; if(on && !p.edge){ p.edge=new THREE.LineSegments(new THREE.EdgesGeometry(p.mesh.geometry,35), EDGE); p.mesh.add(p.edge); } if(p.edge) p.edge.visible=on; });
     parts.forEach(p=>{ p.mesh.visible = st.intro || p.step<=cur; p.mesh.material = (!st.intro && p.step===cur) ? HI[p.mat] : MAT[p.mat]; if(p.label) p.label.visible=false; });
     controls.autoRotate = !!st.intro && FREEZE===null; controls.autoRotateSpeed = 0.8;
     userCam=false; t0=performance.now();
