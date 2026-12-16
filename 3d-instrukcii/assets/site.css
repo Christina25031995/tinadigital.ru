@@ -266,3 +266,18 @@
   .sell .st p{ font-size:14px; }
 }
 .sell .imgs{ max-height:calc(100svh - 280px); }
+.list.law li{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:16px; align-items:baseline; padding:clamp(8px,1.3vh,13px) 0; }
+.list.law h3{ margin:0; font-size:clamp(15px,1.1vw,17px); }
+.list.law span{ font-size:14px; color:var(--mute); line-height:1.4; }
+@media (max-width:760px){ .list.law li{ grid-template-columns:1fr; gap:2px; padding:8px 0; } .list.law span{ font-size:13px; } }
+.law3{ list-style:none; margin:clamp(18px,3vh,32px) 0 0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 clamp(20px,2.4vw,40px); border-top:1px solid var(--hair); }
+.law3 li{ padding:clamp(10px,1.6vh,16px) 0; border-bottom:1px solid var(--hair); }
+.law3 h3{ margin:0 0 3px; font-size:clamp(15px,1.1vw,17px); }
+.law3 span{ font-size:13.5px; color:var(--mute); line-height:1.4; }
+.sell .imgs{ max-height:calc(100svh - 300px); }
+@media (max-width:900px){ .law3{ grid-template-columns:1fr 1fr; } }
+@media (max-width:760px){ .law3{ grid-template-columns:1fr; } .law3 li{ padding:7px 0; } .law3 h3{ font-size:15px; margin:0; } .law3 span{ font-size:13px; } }
+@media (min-width:761px) and (max-height:720px){ .sell .st b{ display:none; } .sell .st{ padding-top:9px; padding-bottom:9px; } .law3 li{ padding:8px 0; } #law .lede{ margin-bottom:0; } }
+.law3 i{ font-style:normal; }
+@media (max-width:760px){ .law3 i{ display:none; } }
+@media (max-width:760px){ .law3 li{ padding:6px 0; } .law3{ margin-top:14px; } }
