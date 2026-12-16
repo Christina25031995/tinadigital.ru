@@ -101,7 +101,7 @@ export function createViewer(cfg){
 
   document.body.insertAdjacentHTML('beforeend', `
   <div id="stage"></div>
-  <header class="vtop"><a href="/3d-instrukcii/">TINA DIGITAL</a><div class="prod"><b>${cfg.title}</b> · ${cfg.subtitle}</div></header>
+  <header class="vtop"><a href="/3d-instrukcii/" style="letter-spacing:-.02em;font-size:20px;font-weight:800;text-transform:none">izi</a><div class="prod"><b>${cfg.title}</b> · ${cfg.subtitle}</div></header>
   <div class="note">${cfg.note}</div>
   <section class="card"><div class="num"><b id="vn"></b><span id="vof"></span></div><div><h2 id="vt"></h2><p id="vd"></p></div></section>
   <section class="tray"><div class="parts" id="vparts"></div><div class="fix" id="vfix"></div></section>

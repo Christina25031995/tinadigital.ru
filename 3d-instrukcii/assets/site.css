@@ -170,3 +170,65 @@
 @keyframes izi-draw{ to{ stroke-dashoffset:0; } }
 @media (prefers-reduced-motion: reduce){ .logo .drop{ display:none; } .logo .chk path{ animation:none; stroke-dashoffset:0; } }
 @media (max-width:760px){ .logo .wm{ font-size:28px; } .logo .sub{ display:none; } }
+
+/* 16.12: спокойные заголовки, блок = один экран */
+.sec{ padding:clamp(56px,8vh,96px) var(--pad); }
+.sec.soft, .sec.dark, .sec.soft + .sec, .sec.dark + .sec{ padding-top:clamp(56px,8vh,96px); }
+.h2, .two .h2{ font-size:clamp(28px,2.7vw,42px); line-height:1.08; letter-spacing:-.03em; margin:16px 0 clamp(18px,2.6vh,28px); }
+.cover2 h1{ font-size:clamp(40px,4.4vw,66px); line-height:.98; }
+.end .h2{ font-size:clamp(34px,4vw,58px); line-height:1; margin:clamp(20px,3vh,32px) 0 16px; }
+.list li{ padding:clamp(12px,1.7vh,18px) 0; }
+.grid4 b{ margin-bottom:8px; }
+.faq summary{ padding:clamp(12px,1.8vh,16px) 0; font-size:clamp(16px,1.2vw,18px); }
+.niche{ min-height:150px; }
+.live iframe{ aspect-ratio:1440/720; }
+@media (max-width:760px){
+  .sec, .sec.soft, .sec.dark, .sec.soft + .sec, .sec.dark + .sec{ padding-top:44px; padding-bottom:44px; }
+  .h2, .two .h2{ font-size:26px; margin:14px 0 16px; }
+  .cover2 h1{ font-size:clamp(34px,9.6vw,40px); }
+  .end .h2{ font-size:34px; }
+  .grid4{ gap:20px; }
+  .grid4 p, .list p{ font-size:15px; }
+  .lede{ font-size:16px; }
+}
+
+/* ниши строками, а не плитками */
+.niches{ display:block; border-top:1px solid var(--hair); }
+.niche{ display:grid; grid-template-columns:minmax(0,4fr) minmax(0,7fr) 40px; align-items:baseline; gap:24px; min-height:0; padding:clamp(16px,2.2vh,22px) 0; background:none; border:0; border-bottom:1px solid var(--hair); }
+.niche:hover{ transform:none; }
+.niche:hover b{ color:var(--accent); }
+.niche i{ position:static; text-align:right; }
+.h2{ margin-top:0; }
+@media (max-width:760px){ .niche{ grid-template-columns:1fr 24px; gap:4px 12px; } .niche span{ grid-column:1; } .niche i{ grid-row:1; grid-column:2; } }
+
+/* первый экран: текст компактно, демо по высоте окна */
+.cover2{ padding-top:clamp(84px,11vh,112px) !important; padding-bottom:clamp(32px,5vh,56px); }
+.cover2 .wrap{ align-items:end; }
+.cover2 .lede{ margin:0; }
+.live iframe{ aspect-ratio:auto; height:clamp(380px, calc(100svh - 150px), 820px); }
+.live .cap{ margin-top:10px; }
+
+/* живое демо отдельным экраном */
+.live-sec{ padding-top:0 !important; padding-bottom:clamp(40px,6vh,72px); }
+.live-sec .live{ margin-top:0; }
+/* два демо: картинка по высоте окна */
+.demos .browser img{ aspect-ratio:1440/800; object-fit:cover; object-position:top; max-height:calc(100svh - 360px); min-height:200px; }
+.demos h3{ margin-top:16px; }
+.demos p{ margin:6px 0 10px; }
+/* невысокие экраны ноутбуков */
+@media (min-width:761px) and (max-height:720px){
+  .sec, .sec.soft, .sec.dark, .sec.soft + .sec, .sec.dark + .sec{ padding-top:44px; padding-bottom:44px; }
+  .h2, .two .h2{ margin-bottom:16px; }
+  .grid4 p, .list p, .how p{ font-size:15px; line-height:1.45; }
+}
+@media (max-width:760px){
+  .demos{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:16px; margin:0 calc(-1 * var(--pad)); padding:0 var(--pad); scrollbar-width:none; }
+  .demos::-webkit-scrollbar{ display:none; }
+  .demos > div{ flex:0 0 86%; scroll-snap-align:start; }
+  .demos .browser img{ max-height:none; }
+}
+
+.live .browser img{ width:100%; height:auto; aspect-ratio:1440/800; object-fit:cover; object-position:top; max-height:calc(100svh - 150px); }
+.live iframe{ height:clamp(340px, calc(100svh - 200px), 820px); }
+.live .browser img{ max-height:calc(100svh - 200px); }
+.demos .browser img{ max-height:calc(100svh - 390px); min-height:180px; }
