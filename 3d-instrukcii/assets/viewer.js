@@ -138,6 +138,7 @@ export function createViewer(cfg){
 
   const camera = new THREE.PerspectiveCamera(35,1,0.01,100);
   const controls = new OrbitControls(camera, renderer.domElement);
+  if(Q.has('embed')){ controls.enableZoom=false; document.body.classList.add('embed'); document.querySelector('.vtop a').target='_top'; }
   controls.enableDamping = true; controls.maxPolarAngle = Math.PI*0.495; controls.minDistance = cfg.minDist||0.2; controls.maxDistance = cfg.maxDist||12;
   let userCam = false; controls.addEventListener('start', ()=>{ userCam = true; });
 

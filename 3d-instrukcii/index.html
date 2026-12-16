@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D-инструкция по сборке товара: интерактивная, по QR-коду | TINA DIGITAL</title>
+<title>3D-инструкция по сборке товара для производителей: по QR-коду, без приложения | TINA DIGITAL</title>
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/">
 <meta name="description" content="Интерактивные 3D-инструкции по сборке для производителей и продавцов: теплицы, грили, мебель, тренажёры. Шаги и маркировка как в бумажной инструкции, модель крутится пальцем, открывается по QR-коду в браузере телефона без приложения. Санкт-Петербург и вся Россия.">
@@ -96,6 +96,39 @@
   .foot .links{ display:flex; flex-wrap:wrap; gap:10px 28px; }
   .foot a:hover{ color:#fff; }
 
+
+  .live{ margin-top:clamp(28px,4.5vh,48px); }
+  .cover2 .wrap.live{ display:block; }
+  .live .browser{ display:block; }
+  .live iframe{ display:block; width:100%; aspect-ratio:1440/800; border:0; background:#f2f2f0; }
+  .live .mob{ display:none; }
+  .cover2 .wrap{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:clamp(24px,3.4vw,56px); align-items:end; }
+  .cover2 h1{ font-weight:500; font-size:clamp(48px,6vw,100px); line-height:.9; letter-spacing:-.05em; margin:22px 0 0 -.03em; }
+  .cover2 .lede{ max-width:30em; }
+  .cover2 .btn{ margin-top:24px; }
+  .grid4{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(20px,2.6vw,40px); border-top:1px solid var(--hair); padding-top:clamp(20px,3vh,32px); }
+  .grid4 b{ display:block; font-size:13px; font-weight:600; color:var(--red); letter-spacing:.02em; margin-bottom:12px; }
+  .grid4 h3{ font-weight:600; font-size:clamp(18px,1.4vw,21px); letter-spacing:-.02em; margin-bottom:10px; }
+  .grid4 p{ font-size:15.5px; line-height:1.5; color:var(--dim); text-wrap:pretty; }
+  .list{ border-top:1px solid var(--hair); }
+  .list li{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(20px,3vw,48px); padding:clamp(16px,2.4vh,24px) 0; border-bottom:1px solid var(--hair); }
+  .list h3{ font-weight:600; font-size:clamp(18px,1.5vw,22px); letter-spacing:-.02em; }
+  .list p{ font-size:16px; line-height:1.5; color:var(--dim); text-wrap:pretty; }
+  .faq details{ border-bottom:1px solid var(--hair); }
+  .faq details:first-child{ border-top:1px solid var(--hair); }
+  .faq summary{ cursor:pointer; list-style:none; display:flex; justify-content:space-between; gap:20px; padding:clamp(16px,2.4vh,22px) 0; font-weight:600; font-size:clamp(17px,1.4vw,21px); letter-spacing:-.015em; }
+  .faq summary::-webkit-details-marker{ display:none; }
+  .faq summary::after{ content:"+"; color:var(--red); font-weight:500; font-size:1.3em; line-height:.8; transition:transform .3s; }
+  .faq details[open] summary::after{ transform:rotate(45deg); }
+  .faq p{ font-size:16px; line-height:1.55; color:var(--dim); max-width:44em; padding:0 0 clamp(18px,2.6vh,24px); text-wrap:pretty; }
+  @media (max-width:1100px){ .grid4{ grid-template-columns:repeat(2,minmax(0,1fr)); } .cover2 .wrap{ grid-template-columns:1fr; } }
+  @media (max-width:760px){
+    .live iframe{ display:none; } .live .mob{ display:block; }
+    .cover2 h1{ font-size:clamp(40px,11.4vw,50px); }
+    .grid4{ grid-template-columns:1fr; gap:28px; }
+    .list li{ grid-template-columns:1fr; gap:8px; }
+  }
+
   .rv{ opacity:0; transform:translateY(16px); transition:opacity .8s var(--ease), transform .8s var(--ease); }
   .rv.shown{ opacity:1; transform:none; }
   @media (prefers-reduced-motion: reduce){ .rv{ opacity:1; transform:none; transition:none; } }
@@ -127,37 +160,38 @@
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","@id":"https://tinadigital.ru/3d-instrukcii/#service","name":"Интерактивная 3D-инструкция по сборке","serviceType":"3D-инструкция по сборке товара","url":"https://tinadigital.ru/3d-instrukcii/","description":"Интерактивные 3D-инструкции по сборке для производителей и продавцов товаров, которые покупатель собирает сам: шаги и маркировка как в бумажной инструкции, модель крутится пальцем, открывается по QR-коду в браузере телефона без приложения.","provider":{"@id":"https://tinadigital.ru/#studio"},"areaServed":[{"@type":"Country","name":"Россия"},{"@type":"City","name":"Санкт-Петербург"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TINA DIGITAL","item":"https://tinadigital.ru/"},{"@type":"ListItem","position":2,"name":"3D-инструкции по сборке","item":"https://tinadigital.ru/3d-instrukcii/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Нужно ли покупателю ставить приложение?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Инструкция открывается по QR‑коду или ссылке в обычном браузере телефона."}}, {"@type": "Question", "name": "У нас нет 3D‑модели изделия. Это проблема?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Модель строю по вашей бумажной инструкции и габаритам. Если есть чертежи или 3D‑файлы, детали получатся точнее."}}, {"@type": "Question", "name": "Можно разместить на нашем сайте?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Инструкцию можно встроить на страницу товара или вынести на отдельный адрес с вашим логотипом."}}, {"@type": "Question", "name": "Что делать, если изменилась комплектация?", "acceptedAnswer": {"@type": "Answer", "text": "Обновляю нужные шаги. Ссылка и QR‑код на уже напечатанных коробках продолжают работать."}}, {"@type": "Question", "name": "Покупателю нужна регистрация?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Открыл ссылку и собирает, без входа и паролей."}}, {"@type": "Question", "name": "Будут ли наши номера деталей и крепежа?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Номера, названия и размеры крепежа берутся из вашей инструкции, в миллиметрах."}}, {"@type": "Question", "name": "Как раздать инструкцию монтажникам и дилерам?", "acceptedAnswer": {"@type": "Answer", "text": "Одной ссылкой. Обновили шаг, и у всех сразу актуальная версия, перепечатывать ничего не нужно."}}, {"@type": "Question", "name": "Сколько стоит?", "acceptedAnswer": {"@type": "Answer", "text": "Разовая разработка и размещение на год. Цена зависит от числа шагов и деталей: пришлите инструкцию, и я назову цену и срок."}}]}</script>
 </head>
 <body>
 
 <header class="top">
   <a href="../">TINA DIGITAL</a>
-  <nav><a href="../projects/">Кейсы</a><a href="../turnkey/">Сайты под ключ</a><a href="../seo-geo/">SEO + GEO</a><a href="../direct/">Яндекс Директ</a><a href="../zakon/">Сайт по закону</a><a class="m" href="#cta">Обсудить</a></nav>
+  <nav><a href="#demo">Демо</a><a href="#benefit">Зачем</a><a href="#get">Что входит</a><a href="#process">Как работаем</a><a href="#faq">Вопросы</a><a class="m" href="#cta">Обсудить</a></nav>
 </header>
 
 <main>
 
-<section class="sec cover">
+<section class="sec cover2" style="padding-top:clamp(84px,11vh,112px)">
   <div class="wrap">
-    <div class="l">
-      <div class="rule"><span>3D‑инструкции</span><span>Санкт‑Петербург и&nbsp;вся Россия</span></div>
-      <div>
-        <h1>3D‑инструкция по&nbsp;сборке<span class="dot">.</span></h1>
-        <p class="lede">Покупатель сканирует QR‑код на&nbsp;коробке и&nbsp;собирает товар по&nbsp;шагам на&nbsp;телефоне. Модель крутится пальцем, нужная деталь подсвечена, номера деталей и&nbsp;крепёж как&nbsp;в&nbsp;бумажной инструкции.</p>
-        <p class="meta">Работает в&nbsp;браузере, приложение не&nbsp;нужно</p>
-        <a class="btn" href="https://t.me/tina_digital" data-tg target="_blank" rel="noopener">Обсудить в&nbsp;Telegram <i aria-hidden="true">→</i></a>
-      </div>
+    <div>
+      <div class="rule"><span>3D‑инструкции по&nbsp;сборке</span><span>Санкт‑Петербург и&nbsp;вся Россия</span></div>
+      <h1>Инструкция, по&nbsp;которой собирают с&nbsp;первого раза<span class="dot">.</span></h1>
     </div>
-    <figure>
-      <a class="browser" href="teplica/" style="display:block"><div class="bar"><i></i><i></i><i></i><span>tinadigital.ru/3d-instrukcii/teplica</span></div>
-        <img src="../assets/3d/teplica-d.jpg" width="1440" height="860" alt="3D-инструкция по сборке каркаса теплицы: последний шаг, проверка диагоналей" fetchpriority="high">
-      </a>
-      <figcaption class="cap">Демо: каркас теплицы‑арки 3&nbsp;×&nbsp;4&nbsp;м, шаг 7 из&nbsp;7</figcaption>
-    </figure>
+    <div>
+      <p class="lede">Покупатель сканирует QR‑код на&nbsp;коробке и&nbsp;собирает товар по&nbsp;шагам на&nbsp;телефоне: какая деталь, какой винт, куда он&nbsp;входит и&nbsp;каким ключом затянуть.</p>
+      <a class="btn" href="https://t.me/tina_digital" data-tg target="_blank" rel="noopener">Обсудить в&nbsp;Telegram <i aria-hidden="true">→</i></a>
+    </div>
+  </div>
+  <div class="wrap live">
+    <div class="browser"><div class="bar"><i></i><i></i><i></i><span>tinadigital.ru/3d-instrukcii/teplica</span></div>
+      <iframe src="teplica/?embed=1&amp;step=2" title="Живое демо 3D-инструкции: каркас теплицы" loading="eager" allow="fullscreen"></iframe>
+      <a class="mob" href="teplica/"><img src="../assets/3d/teplica-step.jpg" width="1440" height="860" alt="3D-инструкция теплицы: шаг с крупным планом крепежа" fetchpriority="high"></a>
+    </div>
+    <p class="cap">Это живое демо: нажимайте стрелку и&nbsp;крутите модель мышью. На&nbsp;телефоне <a class="link" href="teplica/">откройте на&nbsp;весь экран</a>.</p>
   </div>
 </section>
 
-<section class="sec">
+<section class="sec" id="demo">
   <div class="wrap">
     <div class="rule"><span>Демо</span><span>Откройте и&nbsp;покрутите сами</span></div>
     <h2 class="h2">Два примера<span class="dot">.</span></h2>
@@ -195,13 +229,57 @@
   </div>
 </section>
 
+<section class="sec" id="benefit">
+  <div class="wrap">
+    <div class="rule"><span>Зачем это производителю</span><span>Что меняется после бумажной инструкции</span></div>
+    <h2 class="h2">Меньше вопросов, возвратов и&nbsp;плохих отзывов<span class="dot">.</span></h2>
+    <div class="grid4">
+      <div class="rv"><b>Отзывы</b><h3>Нет «собирали весь день»</h3><p>Покупатель видит узел крупно и&nbsp;с&nbsp;любой стороны, поэтому не&nbsp;путает похожие детали и&nbsp;не&nbsp;разбирает сделанное.</p></div>
+      <div class="rv"><b>Поддержка</b><h3>Меньше звонков</h3><p>Вопросы «куда этот болт» и&nbsp;«какой стороной ставить» закрывает сама инструкция, а&nbsp;не&nbsp;менеджер.</p></div>
+      <div class="rv"><b>Возвраты</b><h3>Товар не&nbsp;ломают при&nbsp;сборке</h3><p>Правильный крепёж в&nbsp;правильном месте: меньше сорванной резьбы и&nbsp;«брака», который на&nbsp;деле ошибка сборки.</p></div>
+      <div class="rv"><b>Продажи</b><h3>Видно до&nbsp;покупки</h3><p>Ссылку можно поставить в&nbsp;карточку товара и&nbsp;на&nbsp;сайт: покупатель заранее видит, что&nbsp;сборка ему по&nbsp;силам.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec soft" id="proof">
+  <div class="wrap">
+    <div class="rule"><span>Это уже работает</span><span>Опыт американского сервиса BILT</span></div>
+    <h2 class="h2">В&nbsp;мире так собирают миллионы покупателей<span class="dot">.</span></h2>
+    <div class="grid4">
+      <div class="rv"><b>−45%</b><h3>звонков по&nbsp;установке</h3><p>у&nbsp;производителя дверей Murphy Door после перехода на&nbsp;3D‑инструкции.</p></div>
+      <div class="rv"><b>3% → 13%</b><h3>регистраций товара</h3><p>у&nbsp;Chamberlain, когда регистрацию встроили в&nbsp;инструкцию.</p></div>
+      <div class="rv"><b>до +0,75</b><h3>звезды к&nbsp;рейтингу</h3><p>товаров, у&nbsp;которых появилась интерактивная инструкция.</p></div>
+      <div class="rv"><b>14 млн+</b><h3>пользователей</h3><p>у&nbsp;приложения BILT. В&nbsp;России такого сервиса пока нет.</p></div>
+    </div>
+    <p class="cap">Цифры из&nbsp;открытых материалов BILT (bilt.ai), не&nbsp;наши результаты.</p>
+  </div>
+</section>
+
+<section class="sec" id="get">
+  <div class="wrap">
+    <div class="rule"><span>Что входит</span><span>Под&nbsp;ключ</span></div>
+    <h2 class="h2">Что вы&nbsp;получаете<span class="dot">.</span></h2>
+    <ul class="list">
+      <li class="rv"><h3>3D‑инструкция в&nbsp;браузере</h3><p>Все шаги вашей бумажной инструкции с&nbsp;теми&nbsp;же номерами деталей. Работает на&nbsp;телефоне и&nbsp;компьютере, приложение не&nbsp;нужно.</p></li>
+      <li class="rv"><h3>Крепёж и&nbsp;инструмент</h3><p>На&nbsp;каждом шаге карточки деталей, винтов и&nbsp;гаек с&nbsp;количеством, крупный план узла и&nbsp;список инструмента.</p></li>
+      <li class="rv"><h3>QR‑код для&nbsp;коробки</h3><p>Готовый файл для&nbsp;печати на&nbsp;упаковке или в&nbsp;бумажной инструкции.</p></li>
+      <li class="rv"><h3>Ваш бренд и&nbsp;адрес</h3><p>Логотип и&nbsp;цвета компании. Инструкцию можно разместить на&nbsp;вашем сайте или на&nbsp;отдельном адресе.</p></li>
+      <li class="rv"><h3>Статистика по&nbsp;шагам</h3><p>Подключаю Яндекс Метрику: видно, сколько человек открыли инструкцию и&nbsp;на&nbsp;каком шаге чаще останавливаются.</p></li>
+      <li class="rv"><h3>Просьба об&nbsp;отзыве</h3><p>На&nbsp;последнем шаге покупатель видит ссылку на&nbsp;карточку товара: собрал легко, оставь отзыв.</p></li>
+      <li class="rv"><h3>Несколько комплектаций</h3><p>Разные размеры и&nbsp;версии товара в&nbsp;одной инструкции с&nbsp;выбором в&nbsp;начале.</p></li>
+      <li class="rv"><h3>Правки при&nbsp;смене модели</h3><p>Поменялась деталь или крепёж: обновляю шаг, QR‑код на&nbsp;коробках остаётся прежним.</p></li>
+    </ul>
+  </div>
+</section>
+
 <section class="sec soft">
   <div class="wrap two">
     <div>
       <div class="rule"><span>Кому подойдёт</span><span>Товары, которые собирают сами</span></div>
       <h2 class="h2">Производителям и&nbsp;продавцам<span class="dot">.</span></h2>
-      <p class="lede">Теплицы, грили и&nbsp;мангалы, мебель, батуты, тренажёры, детские площадки. Всё, что&nbsp;покупатель собирает сам по&nbsp;бумажной инструкции.</p>
-      <p class="lede">От&nbsp;вас нужна инструкция в&nbsp;PDF или фото страниц и&nbsp;габариты товара. Если есть 3D‑файлы изделия, модель будет точнее. Стоимость и&nbsp;срок назову, когда посмотрю инструкцию.</p>
+      <p class="lede">Теплицы, грили и&nbsp;мангалы, мебель, батуты, тренажёры, детские площадки. Всё, что&nbsp;покупатель собирает сам по&nbsp;бумажной инструкции. Ещё&nbsp;для&nbsp;монтажников и&nbsp;дилеров: одна понятная инструкция вместо объяснений по&nbsp;телефону.</p>
+      <p class="lede">От&nbsp;вас нужна инструкция в&nbsp;PDF или фото страниц и&nbsp;габариты товара. Если есть 3D‑файлы изделия, модель будет точнее.</p>
     </div>
     <div class="phones rv">
       <img src="../assets/3d/teplica-m.jpg" width="780" height="1688" alt="3D-инструкция теплицы на телефоне: шаг с прогонами" loading="lazy">
@@ -210,11 +288,43 @@
   </div>
 </section>
 
+<section class="sec" id="process">
+  <div class="wrap">
+    <div class="rule"><span>Как работаем</span><span>Четыре шага</span></div>
+    <h2 class="h2">От&nbsp;PDF до&nbsp;QR‑кода<span class="dot">.</span></h2>
+    <div class="grid4">
+      <div class="rv"><b>1</b><h3>Присылаете инструкцию</h3><p>PDF или фото страниц, габариты товара. Если есть 3D‑файлы изделия, модель будет точнее.</p></div>
+      <div class="rv"><b>2</b><h3>Называю цену и&nbsp;срок</h3><p>Считаю шаги и&nbsp;детали, говорю, что&nbsp;нужно уточнить у&nbsp;производства.</p></div>
+      <div class="rv"><b>3</b><h3>Показываю первые шаги</h3><p>Вы&nbsp;проверяете детали и&nbsp;крепёж, после этого собираю всю инструкцию.</p></div>
+      <div class="rv"><b>4</b><h3>Запускаю и&nbsp;улучшаю</h3><p>Сдаю ссылку и&nbsp;QR‑код для&nbsp;печати. По&nbsp;статистике вижу трудные шаги и&nbsp;делаю их&nbsp;понятнее.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec soft" id="faq">
+  <div class="wrap two">
+    <div>
+      <div class="rule"><span>Вопросы</span><span>Коротко</span></div>
+      <h2 class="h2">Частые вопросы<span class="dot">.</span></h2>
+    </div>
+    <div class="faq">
+      <details><summary>Нужно ли покупателю ставить приложение?</summary><p>Нет. Инструкция открывается по&nbsp;QR‑коду или ссылке в&nbsp;обычном браузере телефона.</p></details>
+      <details><summary>У&nbsp;нас нет 3D‑модели изделия. Это проблема?</summary><p>Нет. Модель строю по&nbsp;вашей бумажной инструкции и&nbsp;габаритам. Если есть чертежи или 3D‑файлы, детали получатся точнее.</p></details>
+      <details><summary>Можно разместить на&nbsp;нашем сайте?</summary><p>Да. Инструкцию можно встроить на&nbsp;страницу товара или вынести на&nbsp;отдельный адрес с&nbsp;вашим логотипом.</p></details>
+      <details><summary>Что делать, если изменилась комплектация?</summary><p>Обновляю нужные шаги. Ссылка и&nbsp;QR‑код на&nbsp;уже напечатанных коробках продолжают работать.</p></details>
+      <details><summary>Покупателю нужна регистрация?</summary><p>Нет. Открыл ссылку и&nbsp;собирает, без&nbsp;входа и&nbsp;паролей.</p></details>
+      <details><summary>Будут ли&nbsp;наши номера деталей и&nbsp;крепежа?</summary><p>Да. Номера, названия и&nbsp;размеры крепежа берутся из&nbsp;вашей инструкции, в&nbsp;миллиметрах.</p></details>
+      <details><summary>Как раздать инструкцию монтажникам и&nbsp;дилерам?</summary><p>Одной ссылкой. Обновили шаг, и&nbsp;у&nbsp;всех сразу актуальная версия, перепечатывать ничего не&nbsp;нужно.</p></details>
+      <details><summary>Сколько стоит?</summary><p>Разовая разработка и&nbsp;размещение на&nbsp;год. Цена зависит от&nbsp;числа шагов и&nbsp;деталей: пришлите инструкцию, и&nbsp;я&nbsp;назову цену и&nbsp;срок.</p></details>
+    </div>
+  </div>
+</section>
+
 <section class="sec dark end" id="cta">
   <div class="wrap">
     <div class="rule"><span>Обсудить</span><span>Отвечаю сама</span></div>
-    <h2 class="h2">Пришлите инструкцию<span class="dot">.</span></h2>
-    <p class="lede">Посмотрю её и&nbsp;скажу, сколько шагов получится и&nbsp;что&nbsp;нужно для&nbsp;точной модели.</p>
+    <h2 class="h2">Покажу ваш товар в&nbsp;3D<span class="dot">.</span></h2>
+    <p class="lede">Пришлите инструкцию в&nbsp;PDF. Скажу, сколько шагов получится, сколько это стоит и&nbsp;когда будет готово.</p>
     <a class="btn" href="https://t.me/tina_digital" data-tg target="_blank" rel="noopener">Написать в&nbsp;Telegram <i aria-hidden="true">→</i></a>
     <div class="contacts">
       <div><span>Telegram</span><a href="https://t.me/tina_digital" target="_blank" rel="noopener">@tina_digital</a></div>
