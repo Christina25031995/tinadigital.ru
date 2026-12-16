@@ -327,5 +327,5 @@ export function createViewer(cfg){
     requestAnimationFrame(tick);
   }
   camera.position.set(...cfg.cams[0]); controls.target.set(...cfg.tgts[0]);
-  go(parseInt(Q.get('step')||'0',10)); requestAnimationFrame(tick);
+  go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ PIN=Q.get('focus'); setFocus(PIN); } requestAnimationFrame(tick);
 }

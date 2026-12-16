@@ -242,3 +242,27 @@
 .law h3 span{ display:block; font-size:13px; font-weight:400; color:var(--mute); margin-top:2px; }
 @media (max-width:900px){ .quotes{ grid-template-columns:1fr 1fr; } }
 @media (max-width:760px){ .quotes{ grid-template-columns:1fr; gap:14px; } .q{ padding-top:10px; } .q blockquote{ font-size:16px; margin:4px 0 6px; } }
+@media (max-width:760px){ #benefit .grid4 b{ display:none; } }
+
+/* инструкция продаёт: пункты + экран */
+.sell{ display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:clamp(24px,3vw,48px); align-items:start; }
+.sell .tabs{ display:flex; flex-direction:column; border-top:1px solid var(--hair); }
+.sell .st{ text-align:left; background:none; border:0; border-bottom:1px solid var(--hair); padding:clamp(10px,1.6vh,16px) 0 clamp(10px,1.6vh,16px) 14px; cursor:pointer; font:inherit; color:inherit; position:relative; }
+.sell .st::before{ content:""; position:absolute; left:0; top:14px; bottom:14px; width:2px; background:transparent; transition:background .2s; }
+.sell .st.on::before{ background:var(--accent); }
+.sell .st b{ display:block; font-size:12px; font-weight:600; color:var(--accent); }
+.sell .st h3{ margin:2px 0 0; font-size:clamp(16px,1.25vw,19px); }
+.sell .st p{ display:none; margin:6px 0 0; font-size:14.5px; line-height:1.45; color:var(--mute); }
+.sell .st.on p{ display:block; }
+.sell .shot{ display:block; }
+.sell .imgs{ position:relative; aspect-ratio:1440/860; max-height:calc(100svh - 260px); overflow:hidden; }
+.sell .imgs img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; opacity:0; transition:opacity .3s; }
+.sell .imgs img.on{ opacity:1; }
+@media (max-width:760px){
+  .sell{ grid-template-columns:1fr; gap:14px; }
+  .sell .shot{ order:-1; }
+  .sell .imgs{ max-height:none; }
+  .sell .st{ padding:9px 0 9px 12px; }
+  .sell .st p{ font-size:14px; }
+}
+.sell .imgs{ max-height:calc(100svh - 280px); }
