@@ -141,7 +141,7 @@ export function createViewer(cfg){
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(SR*6,SR*6), new THREE.ShadowMaterial({opacity:.2}));
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; ground.position.copy(cfg.center||V()); ground.position.y=0; scene.add(ground);
 
-  const camera = new THREE.PerspectiveCamera(35,1,0.01,100);
+  const camera = new THREE.PerspectiveCamera(35,1,0.005,100);
   const controls = new OrbitControls(camera, renderer.domElement);
   if(Q.has('embed')){ controls.enableZoom=false; document.body.classList.add('embed'); document.querySelector('.vtop a').target='_top'; }
   controls.enableDamping = true; controls.maxPolarAngle = Math.PI*0.495; controls.minDistance = cfg.minDist||0.2; controls.maxDistance = cfg.maxDist||12;
@@ -153,7 +153,7 @@ export function createViewer(cfg){
   for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); HI[k]=MAT[k]; }
   const FMAT = new THREE.MeshStandardMaterial({color:0xd4d8db, metalness:1, roughness:.28});
   const FDARK = new THREE.MeshStandardMaterial({color:0x222222, metalness:.5, roughness:.6});
-  const FHOLE = new THREE.MeshBasicMaterial({color:0x0b0b0b}); const FRIM = new THREE.MeshStandardMaterial({color:0x8a8f93, metalness:.9, roughness:.3});
+  const FHOLE = new THREE.MeshBasicMaterial({color:0x0b0b0b}); const FRIM = new THREE.MeshStandardMaterial({color:0xb8bec3, metalness:.9, roughness:.3});
   const EDGE = new THREE.LineBasicMaterial({color:0xff6b1a, transparent:true, opacity:.9}); const FHI = FMAT.clone(); FHI.emissive=ACC.clone(); FHI.emissiveIntensity=0;
 
   const parts=[], fast=[], labels=[];
@@ -182,7 +182,7 @@ export function createViewer(cfg){
       if(spec.washerNut){ fast.push({step:s,type:'washer:'+spec.washerNut,pos:pos.clone().addScaledVector(dir,thru+0.0008),q,from:dir.clone().multiplyScalar(0.05),order:1,group:o.group}); }
       if(spec.nut){ out.nut=pos.clone().addScaledVector(dir,thru+(spec.washerNut?0.0016:0)+ftype(spec.nut).d*0.4); fast.push({step:s,type:spec.nut,pos:out.nut,q,from:dir.clone().multiplyScalar(cfg.pull||0.07),order:1,spin:true,group:o.group}); }
       if(o.detail){
-        const st=steps[s]; st.detail={tgt:pos.clone().addScaledVector(dir,thru/2), view:o.view||null, dist:o.dist||cfg.detailDist||0.35, group:o.group};
+        const st=steps[s]; st.detail={tgt:pos.clone().addScaledVector(dir,thru/2), bdir:dir.clone(), thru, view:o.view||null, dist:o.dist||cfg.detailDist||0.35, group:o.group};
         const mk=(txt,at)=>{ const d=document.createElement('div'); d.className='lbl'; d.textContent=txt; const L=new CSS2DObject(d); L.position.copy(at); L.visible=false; scene.add(L); labels.push({L,step:s,group:o.group,base:at.clone()}); };
         if(spec.bolt) mk(spec.boltName||spec.bolt, pos.clone().addScaledVector(dir,-(o.lab||0.05)));
         if(spec.nut) mk(spec.nutName||spec.nut, pos.clone().addScaledVector(dir,thru+(o.lab||0.05)));
@@ -237,8 +237,11 @@ export function createViewer(cfg){
   function setCamAnim(toP, toT, dur=1){ camAnim={fp:camera.position.clone(), ft:controls.target.clone(), tp:toP.clone(), tt:toT.clone(), s:performance.now(), d:dur*1000}; }
   function detailCam(st){
     const d=st.detail; tgtDet.copy(d.tgt); if(cfg.groupOffset) tgtDet.add(cfg.groupOffset(d.group,cur,1e9));
-    const dir = d.view ? d.view.clone().normalize() : V().subVectors(camOver,tgtOver).normalize();
-    camDet.copy(tgtDet).addScaledVector(dir, d.dist);
+    let dir = d.view ? d.view.clone().normalize() : V().subVectors(camOver,tgtOver).normalize();
+    if(cfg.detailFromBolt){ const b=d.bdir.clone().negate(); const side=V().crossVectors(b, Math.abs(b.y)>0.9?V(1,0,0):V(0,1,0)).normalize(); const up=Math.abs(b.y)>0.9?V(0,0,1):V(0,1,0);
+      dir=b.multiplyScalar(1).addScaledVector(side,0.85).addScaledVector(up,0.5).normalize();
+      tgtDet.addScaledVector(d.bdir,-d.thru/2); }
+    camDet.copy(tgtDet).addScaledVector(dir, cfg.detailFromBolt ? Math.max(d.dist,cfg.detailDist||0.3) : d.dist);
   }
   function go(n){
     cur=(n+N)%N; const st=steps[cur];

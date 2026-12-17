@@ -12,7 +12,7 @@
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=12172336';
+import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=121723381';
 
 /* Габариты с сайта производителя 1120 × 950 × 690 мм, сталь 2 мм; пропорции деталей по чертежу инструкции */
 const LX=0.35, LZ=0.21, LEGTOP=0.66;          // опоры шасси
@@ -50,7 +50,7 @@ function bottom(){
   return s;
 }
 
-createViewer({
+createViewer({ detailFromBolt:true, detailDist:0.5,
   title:'Угольный гриль на колёсах', subtitle:'1120 × 950 × 690 мм',
   note:'Демо по открытой инструкции производителя.',
   introText:'Крепёж в комплекте: болты A (M6×12) и гайки F (M6) на корпус, болты B (M10×140), шайбы D и гайки E на колёса, саморезы C на ручку.',
