@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кабинет бренда: аналитика сборок, заявки, база покупателей | izi, демо</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/fonts/manrope.css">
+<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12171000">
+<link rel="stylesheet" href="/3d-instrukcii/assets/cab.css?v=12171010">
+</head>
+<body class="cab">
+<header class="ctop">
+  <a class="logo" href="/3d-instrukcii/" aria-label="izi"><span class="wm" aria-hidden="true"><span class="li"><b></b><em class="dt"></em></span>z<span class="li"><b></b><svg class="chk" viewBox="0 0 100 100" style="opacity:1"><path d="M18 52l22 22 44-48"/></svg></span></span></a>
+  <div class="who"><span class="demo">Демо, пример данных</span><span class="nm">Кабинет бренда · <b>Ваш бренд</b></span><a class="swap link" href="/3d-instrukcii/kabinet/">Кабинет покупателя →</a></div>
+</header>
+
+<div class="cwrap">
+  <h1>Кабинет производителя</h1>
+  <p class="sub2">Все инструкции, сборки, заявки и&nbsp;покупатели в&nbsp;одном месте. Цифры ниже для примера.</p>
+  <div class="bl">
+    <nav class="side" id="side">
+      <button class="on" data-t="ov">Обзор</button>
+      <button data-t="st">Где застревают</button>
+      <button data-t="rq">Заявки на детали <i>3</i></button>
+      <button data-t="cu">База покупателей</button>
+      <button data-t="rv">Отзывы и комментарии</button>
+      <button data-t="up">Допродажи</button>
+      <button data-t="fk">Подлинность <i>2</i></button>
+    </nav>
+    <div>
+      <section class="tab on" id="ov">
+        <div class="kpis">
+          <div class="kpi"><span>Открыли инструкцию</span><b>1 284</b><em>за 30 дней</em></div>
+          <div class="kpi"><span>Дошли до конца</span><b>87%</b><em>1 117 сборок</em></div>
+          <div class="kpi"><span>Активировали гарантию</span><b>642</b><em>email в базе</em></div>
+          <div class="kpi"><span>Переходы в магазин</span><b>213</b><em>из допродаж</em></div>
+        </div>
+        <div class="grid2">
+          <div class="panel chart"><h2>Открытия инструкций по дням</h2><svg id="ch" viewBox="0 0 600 220" role="img" aria-label="График открытий инструкций за 30 дней"></svg><p class="note2">Всплески совпадают с поставками дилерам: косвенная статистика продаж.</p></div>
+          <div class="panel"><h2>По товарам</h2>
+            <table class="t"><tr><th>Товар</th><th>Открытия</th><th>Дошли</th></tr>
+              <tr><td>Теплица‑арка 3×4</td><td>748</td><td>84%</td></tr>
+              <tr><td>Теплица‑арка 3×6</td><td>311</td><td>88%</td></tr>
+              <tr><td>Угольный гриль</td><td>225</td><td>95%</td></tr></table>
+            <h2 style="margin-top:18px">По регионам</h2>
+            <table class="t"><tr><td>Ленинградская обл.</td><td>41%</td></tr><tr><td>Московская обл.</td><td>27%</td></tr><tr><td>Другие</td><td>32%</td></tr></table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab" id="st">
+        <div class="panel drop"><h2>Теплица‑арка 3×4: сколько дошли до каждого шага</h2>
+          <div id="drop"></div>
+          <p class="note2">На шаге 4 «Средние дуги» теряется 9% сборщиков и&nbsp;уходит 11&nbsp;минут вместо 6. Здесь стоит упростить шаг или переставить маркировку деталей 18 и&nbsp;19.</p>
+        </div>
+      </section>
+
+      <section class="tab" id="rq">
+        <div class="panel"><h2>Заявки «не хватает детали»</h2>
+          <table class="t"><tr><th>Дата</th><th>Товар</th><th>Деталь</th><th class="hm">Покупатель</th><th>Статус</th></tr>
+            <tr><td>16.12</td><td>Теплица 3×4</td><td>Гайка M4 × 2</td><td class="hm">a***@mail.ru</td><td><span class="tag w">Новая</span></td></tr>
+            <tr><td>15.12</td><td>Теплица 3×4</td><td>Подкос 19 × 1</td><td class="hm">k***@yandex.ru</td><td><span class="tag w">Новая</span></td></tr>
+            <tr><td>15.12</td><td>Гриль</td><td>Колпачок 18 × 1</td><td class="hm">s***@gmail.com</td><td><span class="tag w">Новая</span></td></tr>
+            <tr><td>12.12</td><td>Теплица 3×6</td><td>Гайка M4 × 4</td><td class="hm">n***@mail.ru</td><td><span class="tag">Отправлено</span></td></tr></table>
+          <p class="note2">Чаще всего не хватает гаек M4 в&nbsp;пакете 2: 14 заявок за месяц. Сигнал проверить комплектацию на&nbsp;складе.</p>
+        </div>
+      </section>
+
+      <section class="tab" id="cu">
+        <div class="panel"><h2>База покупателей · 642</h2>
+          <table class="t"><tr><th>Email</th><th>Товар</th><th class="hm">Город</th><th>Гарантия</th><th>Рассылки</th></tr>
+            <tr><td>a***@mail.ru</td><td>Теплица 3×4</td><td class="hm">Гатчина</td><td>до 05.2028</td><td><span class="tag">Да</span></td></tr>
+            <tr><td>k***@yandex.ru</td><td>Теплица 3×4</td><td class="hm">Всеволожск</td><td>до 05.2028</td><td><span class="tag n">Нет</span></td></tr>
+            <tr><td>s***@gmail.com</td><td>Гриль</td><td class="hm">Москва</td><td>до 06.2028</td><td><span class="tag">Да</span></td></tr>
+            <tr><td>n***@mail.ru</td><td>Теплица 3×6</td><td class="hm">Тверь</td><td>до 04.2028</td><td><span class="tag">Да</span></td></tr></table>
+          <p class="note2">Согласие на&nbsp;обработку и&nbsp;отдельное согласие на&nbsp;рассылки по&nbsp;152‑ФЗ. Данные хранятся на&nbsp;сервере в&nbsp;России. Выгрузка в&nbsp;CSV или в&nbsp;вашу CRM.</p>
+        </div>
+      </section>
+
+      <section class="tab" id="rv">
+        <div class="panel"><h2>Оценка сборки и&nbsp;комментарии к&nbsp;шагам</h2>
+          <table class="t"><tr><th>Оценка</th><th>Шаг</th><th>Комментарий</th></tr>
+            <tr><td class="stars">★★★★★</td><td>Итог</td><td>Собрали вдвоём за вечер, всё понятно</td></tr>
+            <tr><td class="stars">★★★☆☆</td><td>4. Средние дуги</td><td>Перепутали подкосы 18 и 19, они похожи</td></tr>
+            <tr><td class="stars">★★★★☆</td><td>8. Поликарбонат</td><td>Не сразу понял, какой стороной класть лист</td></tr></table>
+          <p class="note2">Тем, кто поставил 5, предлагаем оставить отзыв на&nbsp;маркетплейсе.</p>
+        </div>
+      </section>
+
+      <section class="tab" id="up">
+        <div class="panel"><h2>Допродажи в&nbsp;инструкциях</h2>
+          <div class="up"><div><b>Автомат проветривания</b><div class="muted">Теплица, шаг 10 · 96 переходов</div></div><span class="sw"></span></div>
+          <div class="up"><div><b>Капельный полив</b><div class="muted">Теплица, шаг 10 · 71 переход</div></div><span class="sw"></span></div>
+          <div class="up"><div><b>Чехол для гриля</b><div class="muted">Гриль, шаг 9 · 46 переходов</div></div><span class="sw"></span></div>
+          <div class="up"><div><b>Щётка для решётки</b><div class="muted">Гриль, шаг 9 · выключено</div></div><span class="sw off"></span></div>
+          <p class="note2">Товары и&nbsp;шаги выбираете вы, ссылки ведут в&nbsp;ваш магазин или на&nbsp;маркетплейс.</p>
+        </div>
+      </section>
+
+      <section class="tab" id="fk">
+        <div class="panel"><h2>Подлинность и&nbsp;серийные номера</h2>
+          <table class="t"><tr><th>Дата</th><th>Номер</th><th>Что случилось</th><th class="hm">Где</th></tr>
+            <tr><td>14.12</td><td>TP‑24‑99031</td><td><span class="tag w">Номера нет в базе</span></td><td class="hm">Казань</td></tr>
+            <tr><td>09.12</td><td>TP‑24‑08812</td><td><span class="tag w">Повторная активация</span></td><td class="hm">Тверь</td></tr></table>
+          <p class="note2">На каждой коробке свой QR с&nbsp;серийным номером. Неизвестный номер означает возможную подделку, повторная активация означает перепродажу или копию наклейки.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const side=document.getElementById('side');
+side.querySelectorAll('button').forEach(b=>b.onclick=()=>{ side.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id===b.dataset.t)); });
+// график
+const d=[22,25,31,28,30,27,24,35,52,61,48,40,37,33,36,41,39,44,58,70,63,49,42,38,40,46,43,39,41,45];
+const W=600,H=220,pl=30,pb=24,mx=80, x=i=>pl+i*(W-pl-10)/(d.length-1), y=v=>H-pb-(v/mx)*(H-pb-10);
+let s=''; [0,20,40,60,80].forEach(v=>{ s+=`<line x1="${pl}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="#ece9e3"/><text x="${pl-6}" y="${y(v)+4}" font-size="11" fill="#8a877f" text-anchor="end">${v}</text>`; });
+s+=`<path d="M${d.map((v,i)=>x(i)+','+y(v)).join('L')}L${x(d.length-1)},${y(0)}L${x(0)},${y(0)}Z" fill="rgba(255,107,26,.12)"/><path d="M${d.map((v,i)=>x(i)+','+y(v)).join('L')}" fill="none" stroke="#ff6b1a" stroke-width="2.2"/>`;
+['17.11','01.12','16.12'].forEach((t,k)=>{ s+=`<text x="${x([0,14,29][k])}" y="${H-6}" font-size="11" fill="#8a877f" text-anchor="${['start','middle','end'][k]}">${t}</text>`; });
+document.getElementById('ch').innerHTML=s;
+// воронка шагов
+const st=[['1. Стойки',100],['2. Торцевые дуги',98],['3. Проёмы',96],['4. Средние дуги',87,1],['5. Прогоны',86],['6. Усилители',85],['7. Установка',85],['8. Поликарбонат',84],['9. Торцы',84],['10. Двери',84]];
+document.getElementById('drop').innerHTML=st.map(([n,v,h])=>`<div class="r${h?' hot':''}"><span>${n}</span><div class="bar"><i style="width:${v}%"></i></div><b>${v}%</b></div>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кабинет покупателя: мои товары, гарантия, запчасти | izi, демо</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
+<link rel="stylesheet" href="/assets/fonts/manrope.css">
+<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12171000">
+<link rel="stylesheet" href="/3d-instrukcii/assets/cab.css?v=12171010">
+</head>
+<body class="cab">
+<header class="ctop">
+  <a class="logo" href="/3d-instrukcii/" aria-label="izi"><span class="wm" aria-hidden="true"><span class="li"><b></b><em class="dt"></em></span>z<span class="li"><b></b><svg class="chk" viewBox="0 0 100 100" style="opacity:1"><path d="M18 52l22 22 44-48"/></svg></span></span></a>
+  <div class="who"><span class="demo">Демо, пример данных</span><span class="nm">Кабинет покупателя</span><a class="swap link" href="/3d-instrukcii/brand/">Кабинет бренда →</a></div>
+</header>
+
+<div class="cwrap">
+  <h1>Мои товары</h1>
+  <p class="sub2">Всё, что вы собрали по&nbsp;QR‑коду: инструкции, гарантия, уход и&nbsp;запчасти.</p>
+
+  <div class="prods">
+    <article class="panel prod">
+      <img src="/assets/3d/teplica-d.jpg" alt="Теплица-арка 3 × 4 м" width="1440" height="860">
+      <div>
+        <h3>Теплица‑арка 3&nbsp;×&nbsp;4&nbsp;м</h3>
+        <div class="meta">Серийный номер TP‑24‑08812 · куплена 12.05.2026</div>
+        <div class="tags"><span class="tag">✓ Оригинал</span><span class="tag">Гарантия до&nbsp;12.05.2028</span><span class="tag n">Собрана за&nbsp;3&nbsp;ч&nbsp;40&nbsp;мин</span></div>
+        <div class="acts">
+          <a class="btn2" href="/3d-instrukcii/teplica/">Инструкция</a>
+          <button class="btn2 acc" data-miss="teplica">Не хватает детали</button>
+          <button class="btn2 ghost" data-care="teplica">Уход</button>
+          <a class="btn2 ghost" href="/3d-instrukcii/teplica/?step=10">Аксессуары</a>
+        </div>
+      </div>
+    </article>
+    <article class="panel prod">
+      <img src="/assets/3d/gril-d.jpg" alt="Угольный гриль на колёсах" width="1440" height="860">
+      <div>
+        <h3>Угольный гриль на&nbsp;колёсах</h3>
+        <div class="meta">Серийный номер GR‑25‑01377 · куплен 03.06.2026</div>
+        <div class="tags"><span class="tag">✓ Оригинал</span><span class="tag">Гарантия до&nbsp;03.06.2028</span><span class="tag w">Перед сезоном: почистить зольник</span></div>
+        <div class="acts">
+          <a class="btn2" href="/3d-instrukcii/gril/">Инструкция</a>
+          <button class="btn2 acc" data-miss="gril">Не хватает детали</button>
+          <button class="btn2 ghost" data-care="gril">Уход</button>
+          <a class="btn2 ghost" href="/3d-instrukcii/gril/?step=9">Аксессуары</a>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="two2">
+    <section class="panel chk2">
+      <h2>Проверить подлинность</h2>
+      <p class="muted" style="font-size:14px;margin:0 0 12px">Номер на&nbsp;наклейке рядом с&nbsp;QR‑кодом. Попробуйте TP‑24‑08812 или любой другой.</p>
+      <form id="chk"><input id="sn" placeholder="Например, TP‑24‑08812" autocomplete="off"><button class="btn2">Проверить</button></form>
+      <div class="res" id="res"></div>
+    </section>
+    <section class="panel">
+      <h2>Мои заявки</h2>
+      <ul class="reqs" id="reqs">
+        <li><span>Гайка M4, 2&nbsp;шт · теплица</span><span class="tag">Отправлена 14.05</span></li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<div class="mod" id="mMiss" role="dialog" aria-modal="true" aria-labelledby="mMissT">
+  <div class="box">
+    <h3 id="mMissT">Не хватает детали</h3>
+    <p class="muted" style="font-size:14px;margin:0">Заявка уйдёт производителю, он пришлёт деталь или свяжется с&nbsp;вами.</p>
+    <label>Какая деталь</label>
+    <div class="parts2" id="mParts"></div>
+    <label for="mQty">Сколько штук</label>
+    <input id="mQty" type="number" min="1" value="1">
+    <label for="mCom">Комментарий</label>
+    <textarea id="mCom" rows="2" placeholder="Например: в пакете 2 вместо 4"></textarea>
+    <div class="row2"><button class="btn2 ghost" data-close>Отмена</button><button class="btn2" id="mSend">Отправить производителю</button></div>
+  </div>
+</div>
+
+<div class="mod" id="mCare" role="dialog" aria-modal="true" aria-labelledby="mCareT">
+  <div class="box">
+    <h3 id="mCareT">Уход</h3>
+    <ul id="mCareL"></ul>
+    <div class="row2"><button class="btn2" data-close>Понятно</button></div>
+  </div>
+</div>
+
+<script>
+const P={
+  teplica:{name:'теплица', parts:[['1','Стойка'],['3','Опора'],['4Н','Дуга'],['2','Прогон'],['31','Усилитель'],['22','Дверь'],['M4','Винт M4'],['F','Гайка M4']],
+    care:['Весной подтяните винты на стыках дуг.','Мойте поликарбонат мягкой губкой без абразива.','Зимой счищайте снег с крыши, если слой больше 30 см.']},
+  gril:{name:'гриль', parts:[['14','Опора'],['17','Колесо'],['8','Зольник'],['9','Решётка розжига'],['11','Решётка гриля'],['24','Крышка'],['A','Болт M6'],['F','Гайка M6']],
+    care:['После каждого раза вычищайте золу из зольника 8.','Перед сезоном проверьте затяжку болтов колёс.','Храните под чехлом, решётку смазывайте маслом.']}
+};
+const $=id=>document.getElementById(id); let cur=null, pick=null;
+const open=m=>$(m).classList.add('on'), close=()=>document.querySelectorAll('.mod').forEach(m=>m.classList.remove('on'));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);
+document.querySelectorAll('.mod').forEach(m=>m.onclick=e=>{ if(e.target===m) close(); });
+document.querySelectorAll('[data-miss]').forEach(b=>b.onclick=()=>{ cur=b.dataset.miss; pick=null;
+  $('mParts').innerHTML=P[cur].parts.map(([k,n])=>`<button type="button" data-k="${k}"><b>${k}</b>${n}</button>`).join('');
+  $('mParts').querySelectorAll('button').forEach(x=>x.onclick=()=>{ pick=x; $('mParts').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x)); });
+  open('mMiss'); });
+$('mSend').onclick=()=>{ if(!pick){ pick=$('mParts').querySelector('button'); }
+  const n=pick.textContent.replace(pick.dataset.k,'').trim();
+  $('reqs').insertAdjacentHTML('afterbegin',`<li><span>${n} ${pick.dataset.k}, ${$('mQty').value}&nbsp;шт · ${P[cur].name}</span><span class="tag w">Новая</span></li>`);
+  close(); };
+document.querySelectorAll('[data-care]').forEach(b=>b.onclick=()=>{ $('mCareL').innerHTML=P[b.dataset.care].care.map(x=>`<li>${x}</li>`).join(''); open('mCare'); });
+$('chk').onsubmit=e=>{ e.preventDefault(); const v=$('sn').value.trim().toUpperCase().replace(/[‑–-]/g,'-');
+  const ok={'TP-24-08812':'Теплица‑арка 3 × 4 м, выпуск 04.2026. Гарантия активирована вами 12.05.2026.','GR-25-01377':'Угольный гриль, выпуск 05.2026. Гарантия активирована вами 03.06.2026.'}[v];
+  $('res').innerHTML = !v ? '' : ok ? `<span class="tag">✓ Оригинал</span><p style="margin:8px 0 0">${ok}</p>`
+    : `<span class="tag w">Номер не найден</span><p style="margin:8px 0 0">Такого номера нет в базе производителя. Возможно, это подделка. Мы сообщили производителю, он свяжется с вами.</p>`; };
+</script>
+</body>
+</html>
