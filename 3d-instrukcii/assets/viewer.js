@@ -71,6 +71,7 @@ function ftype(key){
   else if((m=key.match(/^screw:([\d.]+)x(\d+)$/))){ const d=+m[1]/1000, L=+m[2]/1000; const h=panHead(d);
     out={geo:mergeGeometries([h.g, threaded(d,L,true)]), dark:mergeGeometries(h.cross), kind:'bolt', len:L, d}; }
   else if((m=key.match(/^nut:M(\d+)$/))){ const d=+m[1]/1000; const s={4:.007,5:.008,6:.010,10:.017}[m[1]]||d*1.7; out={geo:hexNut(s,d*0.8,d), kind:'nut', d}; }
+  else if((m=key.match(/^hole:(\d+)$/))){ const r=+m[1]/20000; const g=new THREE.CylinderGeometry(r,r,0.0005,24); const rim=new THREE.TorusGeometry(r*1.12,r*0.14,6,24); rim.rotateX(Math.PI/2); out={geo:g, dark:rim, kind:'hole'}; }
   else if((m=key.match(/^washer:(\d+)x(\d+)$/))){ out={geo:washer(+m[1]/1000,+m[2]/1000*1.08,0.0016), kind:'washer'}; }
   FT[key]=out; return out;
 }
@@ -152,9 +153,11 @@ export function createViewer(cfg){
   for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); HI[k]=MAT[k]; }
   const FMAT = new THREE.MeshStandardMaterial({color:0xd4d8db, metalness:1, roughness:.28});
   const FDARK = new THREE.MeshStandardMaterial({color:0x222222, metalness:.5, roughness:.6});
+  const FHOLE = new THREE.MeshBasicMaterial({color:0x0b0b0b}); const FRIM = new THREE.MeshStandardMaterial({color:0x8a8f93, metalness:.9, roughness:.3});
   const EDGE = new THREE.LineBasicMaterial({color:0xff6b1a, transparent:true, opacity:.9}); const FHI = FMAT.clone(); FHI.emissive=ACC.clone(); FHI.emissiveIntensity=0;
 
   const parts=[], fast=[], labels=[];
+  const paths = {};
   const api = {
     V, THREE,
     part(geo, step, o={}){ // step: индекс в cfg.steps (0..)
@@ -172,6 +175,10 @@ export function createViewer(cfg){
       if(spec.washerBolt){ fast.push({step:s,type:'washer:'+spec.washerBolt,pos:pos.clone().addScaledVector(dir,-0.0008),q,from:dir.clone().multiplyScalar(-0.05),order:0,group:o.group}); }
       if(spec.bolt){ const off=spec.washerBolt?0.0016:0; out.bolt=pos.clone().addScaledVector(dir,-off); fast.push({step:s,type:spec.bolt,pos:out.bolt,q,from:dir.clone().multiplyScalar(-(cfg.pull||0.07)),order:0,spin:true,group:o.group}); }
       const thru = spec.thru ?? 0.003;
+      { const L=(cfg.pull||0.07); const k=s+'|'+(o.group||''); (paths[k] ||= {step:s,group:o.group,pts:[]}).pts.push(pos.clone().addScaledVector(dir,-L*0.9), pos.clone().addScaledVector(dir,thru+L*0.9)); }
+      if(cfg.holes!==false){ const hd=ftype(spec.bolt||spec.nut).d||0.005; const hk='hole:'+Math.round(hd*1.15*10000);
+        fast.push({step:s,type:hk,pos:pos.clone().addScaledVector(dir,-0.0004),q,from:V(),order:-9,group:o.group,hole:true});
+        fast.push({step:s,type:hk,pos:pos.clone().addScaledVector(dir,thru+0.0004),q,from:V(),order:-9,group:o.group,hole:true}); }
       if(spec.washerNut){ fast.push({step:s,type:'washer:'+spec.washerNut,pos:pos.clone().addScaledVector(dir,thru+0.0008),q,from:dir.clone().multiplyScalar(0.05),order:1,group:o.group}); }
       if(spec.nut){ out.nut=pos.clone().addScaledVector(dir,thru+(spec.washerNut?0.0016:0)+ftype(spec.nut).d*0.4); fast.push({step:s,type:spec.nut,pos:out.nut,q,from:dir.clone().multiplyScalar(cfg.pull||0.07),order:1,spin:true,group:o.group}); }
       if(o.detail){
@@ -184,6 +191,8 @@ export function createViewer(cfg){
     }
   };
   cfg.build(api);
+  const PATHMAT = new THREE.LineDashedMaterial({color:0xff6b1a, dashSize:0.006, gapSize:0.004, depthTest:false, transparent:true, opacity:.95});
+  const PATHS = Object.values(paths).map(pp=>{ const g=new THREE.BufferGeometry().setFromPoints(pp.pts); const l=new THREE.LineSegments(g,PATHMAT); l.computeLineDistances(); l.renderOrder=5; l.visible=false; l.frustumCulled=false; scene.add(l); return {l,step:pp.step,group:pp.group}; });
 
   // крепёж → InstancedMesh по шагу и типу
   const IM = [];
@@ -191,10 +200,10 @@ export function createViewer(cfg){
   fast.forEach(f=>{ (byKey[f.step+'|'+f.type] ||= []).push(f); });
   for(const [k,list] of Object.entries(byKey)){
     const [s,type]=k.split('|'); const T=ftype(type);
-    const im=new THREE.InstancedMesh(T.geo, FMAT, list.length); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled=false; scene.add(im);
-    const imd = T.dark ? new THREE.InstancedMesh(T.dark, FDARK, list.length) : null; if(imd){ imd.frustumCulled=false; scene.add(imd); }
+    const isH=T.kind==='hole'; const im=new THREE.InstancedMesh(T.geo, isH?FHOLE:FMAT, list.length); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled=false; scene.add(im);
+    const imd = T.dark ? new THREE.InstancedMesh(T.dark, isH?FRIM:FDARK, list.length) : null; if(imd){ imd.frustumCulled=false; scene.add(imd); }
     list.forEach((f,i)=>{ f.delay = (i%24)*0.035 + f.order*0.35; });
-    IM.push({step:+s, type, list, im, imd});
+    IM.push({step:+s, type, list, im, imd, hole:isH});
   }
   const M4=new THREE.Matrix4(), SC=V(1,1,1), TMPQ=new THREE.Quaternion();
   function placeFast(g, f, i, k, off){
@@ -267,11 +276,11 @@ export function createViewer(cfg){
   function setFocus(k){ FOCUS=k; [...$('vparts').children].forEach(el=>el.classList.toggle('sel', el.dataset.k===k)); applyFocus(); }
   function applyFocus(){ const st=steps[cur];
     parts.forEach(p=>{ if(!p.edge) return; p.edge.visible = !st.intro && p.step===cur && (!FOCUS || FOCUS==='p:'+p.mk); });
-    IM.forEach(g=>{ if(g.step!==cur) return; const on = FOCUS==='h:'+g.type; g.im.material = on?FHI:FMAT; });
+    IM.forEach(g=>{ if(g.step!==cur || g.hole) return; const on = FOCUS==='h:'+g.type; g.im.material = on?FHI:FMAT; });
     FHI.emissiveIntensity = FOCUS && FOCUS[0]==='h' ? .6 : 0; }
   function staticFasteners(){
     const st=steps[cur];
-    IM.forEach(g=>{ const vis = st.intro || g.step<cur; g.im.visible = vis || g.step===cur; if(g.imd) g.imd.visible=g.im.visible; g.im.material = (!st.intro && g.step===cur)?FHI:FMAT;
+    IM.forEach(g=>{ const vis = st.intro || g.step<cur; g.im.visible = vis || g.step===cur; if(g.imd) g.imd.visible=g.im.visible; if(!g.hole) g.im.material = (!st.intro && g.step===cur)?FHI:FMAT;
       if(vis){ g.list.forEach((f,i)=>placeFast(g,f,i,1,groupOffset(f))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
   }
   const groupOffset = f => cfg.groupOffset ? cfg.groupOffset(f.group, steps[cur].intro?N:cur, 1e9) : V();
@@ -321,6 +330,7 @@ export function createViewer(cfg){
     });
     if(cfg.groupOffset && !st.intro) IM.forEach(g=>{ if(g.step<cur && g.list.some(f=>f.group)){ g.list.forEach((f,i)=>placeFast(g,f,i,1,cfg.groupOffset(f.group,cur,t))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
     const nk=[...NOW].join(','); if(nk!==NOWK){ NOWK=nk; [...$('vparts').children].forEach(el=>el.classList.toggle('now', NOW.has(el.dataset.k))); }
+    PATHS.forEach(P=>{ P.l.visible = !st.intro && P.step===cur && t>2.3 && t<7.5; if(P.l.visible && cfg.groupOffset) P.l.position.copy(cfg.groupOffset(P.group,cur,t)); });
     labels.forEach(l=>{ l.L.visible = !st.intro && l.step===cur && t>3.6; if(l.L.visible && cfg.groupOffset) l.L.position.copy(l.base).add(cfg.groupOffset(l.group,cur,t)); });
     const pulse = 0.08+0.07*Math.sin(now/260); Object.values(HI).forEach(m=>m.emissiveIntensity=pulse);
     controls.update(); renderer.render(scene,camera); labelR.render(scene,camera);
