@@ -108,8 +108,9 @@ export function createViewer(cfg){
   <div id="stage"></div>
   <header class="vtop"><a href="/3d-instrukcii/" style="letter-spacing:-.02em;font-size:20px;font-weight:800;text-transform:none">izi</a><div class="prod"><b>${cfg.title}</b> · ${cfg.subtitle}</div></header>
   <div class="note">${cfg.note}</div>
-  <section class="card"><div class="num"><b id="vn"></b><span id="vof"></span></div><div><h2 id="vt"></h2><p id="vd"></p></div></section>
-  <section class="tray"><div class="parts" id="vparts"></div><div class="fix" id="vfix"></div><div class="shop" id="vshop"></div></section>
+  <aside class="vside"><section class="card"><div class="num"><b id="vn"></b><span id="vof"></span></div><div><h2 id="vt"></h2><p id="vd"></p></div></section>
+  <section class="tray"><div class="parts" id="vparts"></div><div class="fix" id="vfix"></div><div class="shop" id="vshop"></div></section></aside>
+  <div class="rot"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="30" rx="3"/><path d="M8 30a16 16 0 0 0 16 12M8 30l-2 5M8 30l5 1"/></svg><b>Поверните телефон</b><span>Инструкция открывается горизонтально, чтобы детали не закрывали модель</span></div>
   <div class="hint">Крутите модель пальцем или мышью</div>
   <nav class="bar">
     <button id="vprev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -118,7 +119,7 @@ export function createViewer(cfg){
     <button id="vnext" class="next" aria-label="Далее"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </nav>`);
   const $ = id => document.getElementById(id);
-  const stage = $('stage');
+  const stage = $('stage'); if(!new URLSearchParams(location.search).has('embed') || innerWidth>=900) document.body.classList.add('side');
 
   const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -292,7 +293,7 @@ export function createViewer(cfg){
   [...$('vscrub').children].forEach((el,i)=>el.onclick=()=>go(i));
   addEventListener('keydown',e=>{ if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
 
-  function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h); labelR.setSize(w,h); camera.aspect=w/h; camera.fov = w<h ? (cfg.fovTall||50) : 35; camera.updateProjectionMatrix(); }
+  function resize(){ const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight; renderer.setSize(w,h); labelR.setSize(w,h); camera.aspect=w/h; camera.fov = w<h ? (cfg.fovTall||50) : 35; camera.updateProjectionMatrix(); }
   addEventListener('resize',resize); resize();
 
   const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
