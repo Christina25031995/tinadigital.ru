@@ -1,6 +1,7 @@
 <?php
 // Заявка с сайта izi → почта Тины. Адрес получателя только здесь, на сервере.
 header('Content-Type: application/json; charset=utf-8');
+$o = $_SERVER['HTTP_ORIGIN'] ?? ''; if (in_array($o, ['https://tinadigital.ru', 'https://izi-3d.ru', 'http://izi-3d.ru'])) header('Access-Control-Allow-Origin: ' . $o);
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !empty($_POST['site'])) { echo '{"ok":false}'; exit; }
 $f = function($k, $n = 300) { return mb_substr(trim(str_replace(["\r", "\n"], ' ', $_POST[$k] ?? '')), 0, $n); };
 $company = $f('company'); $contact = $f('contact'); $product = $f('product'); $name = $f('name');
