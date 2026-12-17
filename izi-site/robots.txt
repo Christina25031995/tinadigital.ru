@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /kabinet/
+Disallow: /brand/
+Sitemap: https://izi-3d.ru/sitemap.xml

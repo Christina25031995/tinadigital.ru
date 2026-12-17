@@ -58,3 +58,4 @@ jobs:
             .nojekyll
             README*
             crm-app/**
+            izi-site/**

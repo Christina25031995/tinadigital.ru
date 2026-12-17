@@ -1,0 +1,28 @@
+# Выгрузка izi (папка izi-site/) на izi-3d.ru. Папку собирает ~/Desktop/Идеи/3D-инструкции/сайт/make_izi.py из 3d-instrukcii/.
+name: Deploy izi-3d.ru
+
+on:
+  push:
+    branches: [main]
+    paths: ["izi-site/**", ".github/workflows/deploy-izi.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload izi via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: server287.hosting.reg.ru
+          protocol: ftps
+          port: 21
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./izi-site/
+          server-dir: ./izi-3d.ru/
