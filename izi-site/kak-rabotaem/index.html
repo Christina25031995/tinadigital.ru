@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
 <link rel="stylesheet" href="/assets/nav/mobile-nav.css">
-<link rel="stylesheet" href="/assets/site.css?v=12172351">
+<link rel="stylesheet" href="/assets/site.css?v=12172359">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TINA DIGITAL", "item": "https://tinadigital.ru/"}, {"@type": "ListItem", "position": 2, "name": "3D-инструкции по сборке", "item": "https://izi-3d.ru/"}, {"@type": "ListItem", "position": 3, "name": "Как работаем", "item": "https://izi-3d.ru/kak-rabotaem/"}]}</script>
 </head>
 <body>
@@ -78,15 +78,23 @@
 </section>
 <section class="sec dark end" id="cta">
   <div class="wrap">
-    <h2 class="h2">Пришлите инструкцию</h2>
-    <p class="lede">Пришлите инструкцию в&nbsp;PDF. Скажу, сколько шагов получится, сколько это стоит и&nbsp;когда будет готово.</p>
-    <a class="btn" href="https://t.me/tina_digital" data-tg target="_blank" rel="noopener">Написать в&nbsp;Telegram <i aria-hidden="true">→</i></a>
+    <h2 class="h2">Пилот на&nbsp;вашем товаре</h2>
+    <p class="lede">Пришлите, какой товар собирают чаще всего с&nbsp;ошибками. Мы ответим в&nbsp;течение рабочего дня и&nbsp;покажем, как он будет выглядеть в&nbsp;3D.</p>
+    <form class="lead" id="lead" action="/send.php" method="post">
+      <input name="company" placeholder="Компания" required autocomplete="organization">
+      <input name="product" placeholder="Товар, например «мангал Дачник»">
+      <input name="contact" placeholder="Почта или телефон" required autocomplete="email">
+      <input name="name" placeholder="Как к вам обращаться" autocomplete="name">
+      <input name="site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="ag"><input type="checkbox" name="agree" required> Согласен на&nbsp;обработку данных по&nbsp;<a href="https://tinadigital.ru/privacy/" target="_blank" rel="noopener">политике</a></label>
+      <button class="btn" type="submit">Отправить заявку <i aria-hidden="true">→</i></button>
+      <p class="msg" id="leadMsg" role="status"></p>
+    </form>
     <div class="contacts">
       <div><span>Telegram</span><a href="https://t.me/tina_digital" target="_blank" rel="noopener">@tina_digital</a></div>
-      <div><span>Почта</span><a href="mailto:belovachristina@mail.ru">belovachristina@mail.ru</a></div>
-      <div><span>Сайты под&nbsp;ключ</span><a href="https://tinadigital.ru/turnkey/">tinadigital.ru/turnkey</a></div>
     </div>
   </div>
+  <script>(()=>{const f=document.getElementById('lead'),m=document.getElementById('leadMsg');f.addEventListener('submit',async e=>{e.preventDefault();m.textContent='Отправляем…';try{const r=await fetch(f.action,{method:'POST',body:new FormData(f)});const j=await r.json();if(j.ok){f.reset();m.textContent='Заявка отправлена. Ответим в течение рабочего дня.';}else throw 0;}catch(_){m.innerHTML='Не отправилось. Напишите нам в <a href="https://t.me/tina_digital">Telegram</a>.';}});})();</script>
 </section>
 
 </main>
