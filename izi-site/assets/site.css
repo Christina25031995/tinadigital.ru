@@ -307,3 +307,4 @@
 .pains-l p{ margin:0; font-size:clamp(14px,1vw,15.5px); }
 @media (min-width:761px) and (max-height:720px){ .pains-l li{ padding:6px 0; } }
 @media (max-width:760px){ .pains{ display:none; } .pains-l li{ grid-template-columns:1fr; gap:2px; padding:7px 0; } .pains-l p{ font-size:13.5px; } }
+@media (min-width:761px) and (max-height:720px){ #pains .pains{ margin-top:8px; } #pains .cap{ margin-top:6px !important; } #pains .pains-l li{ padding:5px 0; } }
