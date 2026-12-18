@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Личный кабинет izi | izi</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="canonical" href="https://izi-3d.ru/lk/">
+<meta name="description" content="Личный кабинет izi.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="TINA DIGITAL">
+<meta property="og:title" content="Личный кабинет izi">
+<meta property="og:description" content="Личный кабинет izi.">
+<meta property="og:image" content="https://izi-3d.ru/assets/3d/gril-d.jpg">
+<meta property="og:url" content="https://izi-3d.ru/lk/">
+<link rel="stylesheet" href="/assets/fonts/manrope.css">
+<link rel="stylesheet" href="/assets/legal/legal.css">
+<link rel="stylesheet" href="/assets/nav/mobile-nav.css">
+<link rel="stylesheet" href="/assets/site.css?v=12182109">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TINA DIGITAL", "item": "https://tinadigital.ru/"}, {"@type": "ListItem", "position": 2, "name": "3D-инструкции по сборке", "item": "https://izi-3d.ru/"}, {"@type": "ListItem", "position": 3, "name": "Кабинет", "item": "https://izi-3d.ru/vhod/"}]}</script>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="/" aria-label="izi, изи: 3D-инструкции по сборке"><span class="wm" aria-hidden="true"><span class="li"><b></b><em class="dt"></em></span>z<span class="li"><b></b><svg class="drop" viewBox="0 0 20 60"><path class="ln" d="M10 22v30"/><circle cx="10" cy="10" r="8"/></svg><svg class="chk" viewBox="0 0 100 100"><path d="M18 52l22 22 44-48"/></svg></span></span><span class="sub">изи · 3D‑инструкции по&nbsp;сборке</span></a>
+  <nav><a href="/kak-rabotaem/">Как работаем</a><a href="/teplicy/">Теплицы</a><a href="/grili/">Грили</a><a href="/mebel/">Мебель</a><a href="/ploshchadki/">Площадки</a><a href="/voprosy/">Вопросы</a><a href="/vhod/">Кабинет</a><a class="m" href="#cta">Обсудить</a></nav>
+</header>
+
+<main>
+<section class="sec" id="lk">
+  <div class="wrap">
+    <div class="lkhead"><div><h1 class="h2" id="lkTitle">Кабинет</h1><p class="note-reg" id="lkWho"></p></div>
+      <div class="lkbtns"><button type="button" class="b2" id="lkPass">Сменить пароль</button><button type="button" class="b2" id="lkOut">Выйти</button></div></div>
+    <form class="card2" id="passf" hidden><h3>Смена пароля</h3><div class="row2"><input type="password" name="old" placeholder="Старый пароль" required autocomplete="current-password"><input type="password" name="new" placeholder="Новый, от 8 символов" minlength="8" required autocomplete="new-password"><button class="btn" type="submit">Сохранить</button></div><p class="msg"></p></form>
+    <div id="lkBody"><p class="note-reg">Загружаем…</p></div>
+  </div>
+  <script>(()=>{
+  if(!/izi-3d\.ru$/.test(location.hostname)&&!/^localhost|127\./.test(location.hostname)){location.replace('https://izi-3d.ru/lk/');return;}
+  if(location.protocol==='http:'&&location.hostname!=='localhost'){location.replace('https://'+location.host+location.pathname);return;}
+  const API='/api/?a=',B='/';
+  const get=a=>fetch(API+a,{credentials:'same-origin'}).then(r=>r.json());
+  const post=(a,d)=>fetch(API+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Izi':'1'},body:JSON.stringify(d||{})}).then(r=>r.json());
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const D=s=>s?new Date(s).toLocaleDateString('ru-RU'):'';
+  const body=document.getElementById('lkBody'),$=s=>body.querySelector(s);
+  const ST={new:'Новая',sent:'Отправлена',done:'Закрыта'};
+  const form=(el,fn)=>el.addEventListener('submit',async e=>{e.preventDefault();const m=el.querySelector('.msg');m.textContent='…';try{const j=await fn(Object.fromEntries(new FormData(el)));if(!j.ok)throw j.error;m.textContent='';load();}catch(x){m.textContent=typeof x==='string'?x:'Не получилось, попробуйте ещё раз.';}});
+  document.getElementById('lkOut').onclick=async()=>{await post('logout');location.href='/vhod/#login';};
+  const pf=document.getElementById('passf');document.getElementById('lkPass').onclick=()=>pf.hidden=!pf.hidden;
+  pf.addEventListener('submit',async e=>{e.preventDefault();const m=pf.querySelector('.msg');const j=await post('password',Object.fromEntries(new FormData(pf)));m.textContent=j.ok?'Пароль изменён.':(j.error||'Ошибка');if(j.ok)pf.reset();});
+
+  async function load(){
+    const me=await get('me');if(!me.user){location.replace('/vhod/#login');return;}
+    const u=me.user;document.getElementById('lkWho').textContent=u.email+(u.company?' · '+u.company:'');
+    if(u.role==='buyer')return buyer();if(u.role==='brand')return brand();if(u.role==='admin')return admin();
+  }
+
+  async function buyer(){
+    document.getElementById('lkTitle').textContent='Мои товары';
+    const j=await get('buyer');
+    const items=j.items.map(i=>{const name=i.title||i.product_text||'Товар';
+      const badge=i.title?'<span class="bd ok">✓ Оригинал'+(i.company?', '+E(i.company):'')+'</span>':(i.serial?'<span class="bd warn">Номер пока не найден у производителя</span>':'');
+      return `<div class="card2 item"><div><h3>${E(name)}</h3><p class="note-reg">${i.serial?'Серийный номер '+E(i.serial)+' · ':''}добавлен ${D(i.created)}</p>${badge}</div>
+      <div class="row2">${i.slug?`<a class="btn" href="${B}${E(i.slug)}/">Инструкция</a>`:''}<button type="button" class="b2" data-req="${i.id}">Не хватает детали</button></div>
+      <form class="row2 rq" data-item="${i.id}" hidden><input name="part" placeholder="Какая деталь, номер из инструкции" required><input name="qty" type="number" min="1" max="99" value="1" style="max-width:90px"><button class="btn" type="submit">Отправить</button><p class="msg"></p></form></div>`;}).join('')
+      ||'<div class="card2"><p>Товаров пока нет. Добавьте товар ниже: серийный номер есть на&nbsp;наклейке рядом с&nbsp;QR‑кодом.</p></div>';
+    const reqs=j.requests.map(r=>`<tr><td>${D(r.created)}</td><td>${E(r.product)}</td><td>${E(r.part)} × ${r.qty}</td><td><span class="bd ${r.status==='new'?'warn':'ok'}">${ST[r.status]||E(r.status)}</span></td></tr>`).join('');
+    body.innerHTML=`${items}
+    <div class="grid2c">
+      <form class="card2" id="addf"><h3>Добавить товар</h3><input name="serial" placeholder="Серийный номер, если есть"><input name="product" placeholder="Название товара"><button class="btn" type="submit">Добавить</button><p class="msg"></p></form>
+      <form class="card2" id="chkf"><h3>Проверить подлинность</h3><p class="note-reg">Номер на&nbsp;наклейке рядом с&nbsp;QR‑кодом.</p><input name="serial" placeholder="Серийный номер" required><button class="btn" type="submit">Проверить</button><p class="msg"></p></form>
+    </div>
+    <div class="card2"><h3>Мои заявки</h3>${reqs?`<table class="tb"><tr><th>Дата</th><th>Товар</th><th>Деталь</th><th>Статус</th></tr>${reqs}</table>`:'<p class="note-reg">Заявок нет.</p>'}</div>
+    <label class="ag2"><input type="checkbox" id="mailok" ${j.mail_ok?'checked':''}> Получать письма об&nbsp;уходе, запчастях и&nbsp;аксессуарах</label>`;
+    body.querySelectorAll('[data-req]').forEach(b=>b.onclick=()=>{const f=body.querySelector(`form[data-item="${b.dataset.req}"]`);f.hidden=!f.hidden;});
+    body.querySelectorAll('form.rq').forEach(f=>form(f,d=>post('request',{...d,item:+f.dataset.item})));
+    form($('#addf'),d=>post('add_item',d));
+    $('#chkf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg');const r=await get('check&serial='+encodeURIComponent(f.serial.value));
+      m.innerHTML=r.ok?(r.found?'<span class="bd ok">✓ Оригинал: '+E(r.product)+(r.brand?', '+E(r.brand):'')+'</span>':'<span class="bd warn">Такого номера нет в&nbsp;базе производителя</span>'):E(r.error);});
+    $('#mailok').onchange=e=>post('mail_pref',{on:e.target.checked});
+  }
+
+  async function brand(){
+    document.getElementById('lkTitle').textContent='Кабинет производителя';
+    const j=await get('brand');
+    if(j.pending){body.innerHTML=`<div class="card2"><h3>Заявка принята</h3><p>Проверим компанию и&nbsp;откроем кабинет в&nbsp;течение рабочего дня. Пришлём письмо на&nbsp;${E(j.user.email)}.</p><p class="note-reg">Пока можно посмотреть <a class="link" href="${B}brand/">демо кабинета с&nbsp;примером данных</a> или прислать инструкцию первого товара в&nbsp;<a class="link" href="https://t.me/tina_digital">Telegram</a>.</p></div>`;return;}
+    const P=j.products,opens=P.reduce((s,p)=>s+p.opens,0),fin=P.reduce((s,p)=>s+p.finished,0),nreq=j.requests.filter(r=>r.status==='new').length;
+    const kpi=(t,v,n)=>`<div class="card2 kp"><span>${t}</span><b>${v}</b><em>${n}</em></div>`;
+    const prod=P.map(p=>{const max=Math.max(1,...p.steps.map(s=>s.reached)),mt=Math.max(1,...p.steps.map(s=>s.median_s));
+      const rows=p.steps.map(s=>`<div class="st"><span>Шаг ${s.step}</span><i><u style="width:${Math.round(s.reached/max*100)}%"></u></i><em>${s.reached}</em><i class="t"><u style="width:${Math.round(s.median_s/mt*100)}%"></u></i><em>${s.median_s?Math.floor(s.median_s/60)+':'+String(s.median_s%60).padStart(2,'0'):'нет'}</em></div>`).join('');
+      return `<div class="card2"><h3>${E(p.title)}</h3><p class="note-reg">Открыли ${p.opens}, дошли до&nbsp;конца ${p.finished}${p.slug?` · <a class="link" href="${B}${E(p.slug)}/">инструкция</a>`:''}</p>
+      ${rows?`<div class="sth"><span></span><span>Дошли до шага</span><span></span><span>Время на шаг, медиана</span><span></span></div>${rows}`:'<p class="note-reg">Данных пока нет: появятся после первых сборок.</p>'}</div>`;}).join('')
+      ||'<div class="card2"><h3>Инструкции ещё не подключены</h3><p>Пришлите бумажную инструкцию первого товара в&nbsp;<a class="link" href="https://t.me/tina_digital">Telegram</a>. После публикации здесь появятся время сборки по&nbsp;шагам, покупатели и&nbsp;заявки на&nbsp;детали.</p></div>';
+    const buyers=j.buyers.map(b=>`<tr><td>${E(b.email)}</td><td>${E(b.product)}</td><td>${E(b.serial)}</td><td>${D(b.created)}</td><td>${b.mail_ok?'да':'нет'}</td></tr>`).join('');
+    const reqs=j.requests.map(r=>`<tr><td>${D(r.created)}</td><td>${E(r.product)}</td><td>${E(r.part)} × ${r.qty}</td><td>${E(r.email)}</td><td><select data-id="${r.id}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===r.status?'selected':''}>${v}</option>`).join('')}</select></td></tr>`).join('');
+    body.innerHTML=`<div class="kpis">${kpi('Открыли инструкцию',opens,'за 90 дней')}${kpi('Дошли до конца',opens?Math.round(fin/opens*100)+'%':'нет данных',fin+' сборок')}${kpi('Покупатели',j.buyers.length,'зарегистрировали товар')}${kpi('Новые заявки',nreq,'на детали')}</div>
+    ${prod}
+    <div class="card2"><div class="lkhead"><h3>Покупатели</h3>${buyers?`<a class="b2" href="/api/?a=export">Выгрузить CSV</a>`:''}</div>${buyers?`<table class="tb"><tr><th>Email</th><th>Товар</th><th>Номер</th><th>Дата</th><th>Рассылки</th></tr>${buyers}</table><p class="note-reg">Согласие на обработку есть у всех. Писать о новинках можно только тем, у кого «Рассылки: да».</p>`:'<p class="note-reg">Пока никто не зарегистрировал товар.</p>'}</div>
+    <div class="card2"><h3>Заявки на детали</h3>${reqs?`<table class="tb"><tr><th>Дата</th><th>Товар</th><th>Деталь</th><th>Покупатель</th><th>Статус</th></tr>${reqs}</table>`:'<p class="note-reg">Заявок нет.</p>'}</div>`;
+    body.querySelectorAll('select[data-id]').forEach(s=>s.onchange=()=>post('req_status',{id:+s.dataset.id,status:s.value}));
+  }
+
+  async function admin(){
+    document.getElementById('lkTitle').textContent='Админка izi';
+    const j=await get('admin');const c=j.counts;
+    const brands=j.brands.map(b=>`<tr><td>${E(b.company)}<br><span class="note-reg">${E(b.name)} · ${E(b.email)} · ${E(b.phone)}</span></td><td>${E(b.where_sell)}<br><span class="note-reg">${E(b.note)}</span></td><td>${D(b.created)}</td><td><label class="ag2"><input type="checkbox" data-ap="${b.id}" ${+b.approved?'checked':''}> открыт</label></td></tr>`).join('');
+    const opt=j.brands.filter(b=>+b.approved).map(b=>`<option value="${b.id}">${E(b.company)}</option>`).join('');
+    const prods=j.products.map(p=>`<tr><td>${E(p.title)}</td><td>${E(p.slug)}</td><td>${E(p.company||'демо')}</td><td>${p.serials}</td></tr>`).join('');
+    body.innerHTML=`<div class="kpis"><div class="card2 kp"><span>Покупатели</span><b>${c.buyers}</b></div><div class="card2 kp"><span>Заявки на детали</span><b>${c.requests}</b></div><div class="card2 kp"><span>Открытий инструкций</span><b>${c.opens}</b></div><div class="card2 kp"><span>Производители</span><b>${j.brands.length}</b></div></div>
+    <div class="card2"><h3>Производители</h3>${brands?`<table class="tb"><tr><th>Компания</th><th>Где продаёт, товары</th><th>Дата</th><th>Кабинет</th></tr>${brands}</table>`:'<p class="note-reg">Регистраций пока нет.</p>'}</div>
+    <div class="grid2c">
+      <form class="card2" id="pf"><h3>Подключить инструкцию</h3><select name="brand"><option value="">Без производителя (демо)</option>${opt}</select><input name="title" placeholder="Название товара" required><input name="slug" placeholder="Адрес инструкции, например gril"><button class="btn" type="submit">Добавить</button><p class="msg"></p></form>
+      <form class="card2" id="sf"><h3>Серийные номера</h3><select name="product" required>${j.products.map(p=>`<option value="${p.id}">${E(p.title)}</option>`).join('')}</select><textarea name="list" rows="4" placeholder="Номера через пробел или с новой строки" required></textarea><button class="btn" type="submit">Загрузить</button><p class="msg"></p></form>
+    </div>
+    <div class="card2"><h3>Товары</h3>${prods?`<table class="tb"><tr><th>Товар</th><th>Адрес</th><th>Производитель</th><th>Номеров</th></tr>${prods}</table>`:'<p class="note-reg">Пока нет.</p>'}</div>`;
+    body.querySelectorAll('[data-ap]').forEach(x=>x.onchange=()=>post('approve',{id:+x.dataset.ap,on:x.checked}));
+    form($('#pf'),d=>post('product',d));form($('#sf'),d=>post('serials',d));
+  }
+  load().catch(()=>{body.innerHTML='<p class="note-reg">Не удалось загрузить кабинет. Обновите страницу.</p>';});
+  })();</script>
+</section>
+<style>
+.tabs2{display:flex;gap:6px;margin:clamp(12px,2vh,20px) 0}.tabs2 button,.b2{border:1.5px solid #e2ddd5;background:#fff;border-radius:99px;padding:9px 18px;font:inherit;font-size:15px;cursor:pointer;color:#141414;text-decoration:none;display:inline-block}
+.tabs2 button.on{border-color:#141414;background:#141414;color:#fff}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:clamp(14px,2.5vh,24px) 0 clamp(12px,2vh,20px);max-width:820px}
+.who button{text-align:left;border:1.5px solid #e2ddd5;background:#fff;border-radius:16px;padding:16px 18px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:4px}
+.who button b{font-size:18px}.who button span{font-size:14px;color:#6b665e}.who button.on{border-color:#ff6b1a;box-shadow:0 0 0 3px rgba(255,107,26,.15)}
+.reg{max-width:820px;grid-template-columns:1fr 1fr;gap:10px}.reg>div{display:contents}.reg>div[hidden],.reg [hidden]{display:none}.reg .wide{grid-column:1/-1}
+.reg input:not([type=checkbox]),.card2 input:not([type=checkbox]),.card2 select,.card2 textarea,.row2 input{background:#fff;border:1px solid #e2ddd5;color:#141414;border-radius:10px;padding:12px 14px;font:inherit;font-size:15px;width:100%;box-sizing:border-box}
+.reg input::placeholder{color:#8a857c}.reg .ag{color:#5b5852;font-size:14px}.reg .msg,.card2 .msg{color:#a3321d;font-size:14px;margin:0;grid-column:1/-1}
+.note-reg{margin-top:clamp(10px,2vh,18px);color:#6b665e;font-size:15px;max-width:820px}
+.lkhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.lkbtns{display:flex;gap:8px}
+.card2{background:#fff;border:1px solid #ece8e1;border-radius:18px;padding:20px 22px;margin:14px 0;display:flex;flex-direction:column;gap:10px}.card2 h3{margin:0;font-size:19px}
+.item{flex-direction:row;justify-content:space-between;flex-wrap:wrap;align-items:flex-start}.item .note-reg{margin:4px 0 8px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row2 input{width:auto;flex:1;min-width:160px}.rq{flex-basis:100%}
+.bd{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px}.bd.ok{background:#dff3e4;color:#1d6b33}.bd.warn{background:#fde9dc;color:#a3461d}
+.grid2c{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid2c .card2{margin:0}
+.tb{width:100%;border-collapse:collapse;font-size:15px}.tb th,.tb td{text-align:left;padding:9px 8px;border-bottom:1px solid #ece8e1;vertical-align:top}.tb th{color:#6b665e;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}.kp{margin:0}.kp span{font-size:14px;color:#6b665e}.kp b{font-size:30px}.kp em{font-style:normal;font-size:13px;color:#1d6b33}
+.sth,.st{display:grid;grid-template-columns:70px 1fr 44px 1fr 52px;gap:10px;align-items:center;font-size:14px}.sth{color:#6b665e;font-size:13px}
+.st i{display:block;height:8px;background:#f1eee8;border-radius:9px;overflow:hidden}.st u{display:block;height:100%;background:#141414}.st i.t u{background:#ff6b1a}.st em{font-style:normal}
+.ag2{display:flex;gap:8px;align-items:center;font-size:14px;color:#5b5852;margin-top:8px}
+@media(max-width:700px){.who,.grid2c,.reg{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.tb{font-size:13px;display:block;overflow-x:auto}.sth,.st{grid-template-columns:52px 1fr 34px 1fr 44px;gap:6px}}
+</style>
+<section class="sec dark end" id="cta">
+  <div class="wrap">
+    <h2 class="h2">Пилот на&nbsp;вашем товаре</h2>
+    <p class="lede">Пришлите, какой товар собирают чаще всего с&nbsp;ошибками. Мы ответим в&nbsp;течение рабочего дня и&nbsp;покажем, как он будет выглядеть в&nbsp;3D.</p>
+    <form class="lead" id="lead" action="/send.php" method="post">
+      <input name="company" placeholder="Компания" required autocomplete="organization">
+      <input name="product" placeholder="Товар, например «мангал Дачник»">
+      <input name="contact" placeholder="Почта или телефон" required autocomplete="email">
+      <input name="name" placeholder="Как к вам обращаться" autocomplete="name">
+      <input name="site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="ag"><input type="checkbox" name="agree" required> Согласен на&nbsp;обработку данных по&nbsp;<a href="https://tinadigital.ru/privacy/" target="_blank" rel="noopener">политике</a></label>
+      <button class="btn" type="submit">Отправить заявку <i aria-hidden="true">→</i></button>
+      <p class="msg" id="leadMsg" role="status"></p>
+    </form>
+    <div class="contacts">
+      <div><span>Telegram</span><a href="https://t.me/tina_digital" target="_blank" rel="noopener">@tina_digital</a></div>
+    </div>
+  </div>
+  <script>(()=>{const f=document.getElementById('lead'),m=document.getElementById('leadMsg');f.addEventListener('submit',async e=>{e.preventDefault();m.textContent='Отправляем…';try{const r=await fetch(f.action,{method:'POST',body:new FormData(f)});const j=await r.json();if(j.ok){f.reset();m.textContent='Заявка отправлена. Ответим в течение рабочего дня.';}else throw 0;}catch(_){m.innerHTML='Не отправилось. Напишите нам в <a href="https://t.me/tina_digital">Telegram</a>.';}});})();</script>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="links"><span>© 2026 TINA DIGITAL</span><a href="https://tinadigital.ru/privacy/">Политика конфиденциальности</a><a href="https://tinadigital.ru/cookies/">Cookie</a><a href="#" data-cookie-settings>Настройки cookie</a></div>
+  <div class="links"><a href="/kak-rabotaem/">Как работаем</a><a href="/teplicy/">Теплицы</a><a href="/grili/">Грили</a><a href="/mebel/">Мебель</a><a href="/ploshchadki/">Площадки</a><a href="/voprosy/">Вопросы</a></div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var TG = 'https://t.me/tina_digital', MSG = "Здравствуйте! Хочу 3D-инструкцию по сборке.";
+  document.querySelectorAll('[data-tg]').forEach(function(a){
+    a.href = TG + '?text=' + encodeURIComponent(MSG);
+    a.addEventListener('click', function(){ if (window.tinaGoal) window.tinaGoal('telegram'); });
+  });
+  var rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('shown'); io.unobserve(e.target); } }); }, { rootMargin:'0px 0px 20% 0px' });
+    rv.forEach(function(el){ io.observe(el); });
+  } else rv.forEach(function(el){ el.classList.add('shown'); });
+})();
+</script>
+<script src="/assets/nav/mobile-nav.js"></script>
+<script src="/assets/legal/legal.js"></script>
+</body>
+</html>

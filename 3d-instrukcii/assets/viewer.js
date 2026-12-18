@@ -244,8 +244,15 @@ export function createViewer(cfg){
       tgtDet.addScaledVector(d.bdir,-d.thru/2); }
     camDet.copy(tgtDet).addScaledVector(dir, cfg.detailFromBolt ? Math.max(d.dist,cfg.detailDist||0.3) : d.dist);
   }
+  // Анонимный счётчик шагов для кабинета производителя: без cookie, случайный номер сессии вкладки.
+  const TRK = !Q.has('embed') && FREEZE===null && !/^(localhost|127\.)/.test(location.hostname);
+  const TSID = Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+  const TSLUG = (location.pathname.split('/').filter(Boolean).pop()||'').toLowerCase();
+  let tPrev=-1, tAt=0;
+  function track(step, ms){ if(!TRK||!navigator.sendBeacon) return; try{ navigator.sendBeacon('https://izi-3d.ru/api/?a=track', JSON.stringify({slug:TSLUG,sid:TSID,step,total:N-1,ms})); }catch(e){} }
   function go(n){
     cur=(n+N)%N; const st=steps[cur];
+    if(cur!==tPrev){ const now=performance.now(); if(tPrev>0 && cur===tPrev+1) track(tPrev, Math.round(now-tAt)); if(cur>0) track(cur, 0); tPrev=cur; tAt=now; }
     $('vn').textContent = st.intro ? '0' : cur; $('vof').textContent = 'из '+(N-1);
     $('vt').textContent = st.title; $('vrep').hidden=!st.rep; $('vrep').textContent=st.rep?('×'+st.rep):''; $('vd').textContent = st.desc||'';
     FOCUS=null; PIN=null; NOWK='';
