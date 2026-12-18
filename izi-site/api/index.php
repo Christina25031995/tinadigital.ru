@@ -15,6 +15,7 @@ function out($d, int $code = 200) { http_response_code($code); echo json_encode(
 function err(string $m, int $code = 400) { out(['ok' => false, 'error' => $m], $code); }
 
 function data_dir(): string {
+  if (getenv('IZI_DATA')) return getenv('IZI_DATA');
   $up = dirname($_SERVER['DOCUMENT_ROOT'] ?: dirname(__DIR__));
   $d = $up . '/izi-data';
   if ((is_dir($d) || @mkdir($d, 0700)) && is_writable($d)) return $d;
@@ -71,11 +72,13 @@ if ($a === 'track') {
 // Дальше только с нашего сайта.
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $okOrigins = ['https://izi-3d.ru', 'https://www.izi-3d.ru'];
+$LOCAL = PHP_SAPI === 'cli-server';
+if ($LOCAL) $okOrigins[] = 'http://127.0.0.1:8766';
 if ($method === 'POST') {
   if (!in_array($origin, $okOrigins, true) || ($_SERVER['HTTP_X_IZI'] ?? '') !== '1') err('Запрос не с сайта izi', 403);
 }
 session_name('izi_s');
-session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'secure' => !$LOCAL, 'httponly' => true, 'samesite' => 'Lax']);
 ini_set('session.save_path', data_dir()); ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 30));
 session_start();
 
@@ -93,9 +96,9 @@ function throttle(): void {
   $ip = $_SERVER['REMOTE_ADDR'] ?? ''; $t = time();
   db()->prepare('DELETE FROM attempts WHERE ts < ?')->execute([$t - 900]);
   $q = db()->prepare('SELECT COUNT(*) FROM attempts WHERE ip=?'); $q->execute([$ip]);
-  if ((int)$q->fetchColumn() >= 10) err('Слишком много попыток. Попробуйте через 15 минут.', 429);
-  db()->prepare('INSERT INTO attempts(ip,ts) VALUES(?,?)')->execute([$ip, $t]);
+  if ((int)$q->fetchColumn() >= 20) err('Слишком много попыток. Попробуйте через 15 минут.', 429);
 }
+function attempt(): void { db()->prepare('INSERT INTO attempts(ip,ts) VALUES(?,?)')->execute([$_SERVER['REMOTE_ADDR'] ?? '', time()]); }
 function login_user(int $id): void { session_regenerate_id(true); $_SESSION['uid'] = $id; }
 function ensure_admin(): void {
   if (ADMIN_HASH === '__ADMIN_HASH__') return;
@@ -116,7 +119,7 @@ try {
 
   case 'register':
     if ($method !== 'POST') err('Только POST', 405);
-    throttle(); $b = body();
+    throttle(); attempt(); $b = body();
     if (!empty($b['site'])) err('Ошибка');
     $role = $b['role'] ?? ''; if (!in_array($role, ['buyer', 'brand'], true)) err('Выберите, кто вы');
     $email = strtolower(s($b['email'] ?? '', 120)); if (!filter_var($email, FILTER_VALIDATE_EMAIL)) err('Проверьте email');
@@ -147,7 +150,7 @@ try {
     throttle(); $b = body();
     $q = db()->prepare('SELECT id,pass,role FROM users WHERE email=?'); $q->execute([strtolower(s($b['email'] ?? '', 120))]);
     $u = $q->fetch();
-    if (!$u || !password_verify((string)($b['password'] ?? ''), $u['pass'])) err('Неверный email или пароль', 401);
+    if (!$u || !password_verify((string)($b['password'] ?? ''), $u['pass'])) { attempt(); err('Неверный email или пароль', 401); }
     login_user((int)$u['id']); out(['ok' => true, 'role' => $u['role']]);
 
   case 'logout':
