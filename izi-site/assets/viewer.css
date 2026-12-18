@@ -126,3 +126,5 @@ body.side .note{max-width:min(300px,calc(100% - var(--sw) - 48px))}
 }
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 body.side .pc img{width:100%;max-width:80px} body.side .pc .nm{min-height:0} body.side .parts{gap:8px}
+.vrep{ position:fixed; z-index:5; right:clamp(16px,3vw,40px); bottom:clamp(90px,16vh,150px); width:clamp(64px,7vw,92px); height:clamp(64px,7vw,92px); border-radius:50%; background:#ff6b1a; color:#fff; display:grid; place-items:center; font-weight:700; font-size:clamp(24px,2.6vw,34px); line-height:1; letter-spacing:-.02em; box-shadow:0 6px 18px rgba(0,0,0,.15); pointer-events:none; }
+.vrep[hidden]{ display:none; }

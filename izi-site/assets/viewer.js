@@ -105,7 +105,7 @@ export function createViewer(cfg){
   const N = steps.length;
 
   document.body.insertAdjacentHTML('beforeend', `
-  <div id="stage"></div>
+  <div id="stage"></div><div id="vrep" class="vrep" hidden></div>
   <header class="vtop"><a href="/" style="letter-spacing:-.02em;font-size:20px;font-weight:800;text-transform:none">izi</a><div class="prod"><b>${cfg.title}</b> · ${cfg.subtitle}</div></header>
   <div class="note">${cfg.note}</div>
   <aside class="vside"><section class="card"><div class="num"><b id="vn"></b><span id="vof"></span></div><div><h2 id="vt"></h2><p id="vd"></p></div></section>
@@ -247,7 +247,7 @@ export function createViewer(cfg){
   function go(n){
     cur=(n+N)%N; const st=steps[cur];
     $('vn').textContent = st.intro ? '0' : cur; $('vof').textContent = 'из '+(N-1);
-    $('vt').textContent = st.title; $('vd').textContent = st.desc||'';
+    $('vt').textContent = st.title; $('vrep').hidden=!st.rep; $('vrep').textContent=st.rep?('×'+st.rep):''; $('vd').textContent = st.desc||'';
     FOCUS=null; PIN=null; NOWK='';
     const P = (st.parts||[]).map(([mk,nm,q])=>`<div class="pc" data-k="p:${mk}">${thumbs['p:'+mk]?`<img src="${thumbs['p:'+mk]}" alt="">`:''}<span class="mk">${mk}</span>${q?`<span class="q">×${q}</span>`:''}<div class="nm">${nm}</div></div>`);
     const H = (st.hw||[]).map(([type,nm,q])=>`<div class="pc" data-k="h:${type}">${thumbs['h:'+type]?`<img src="${thumbs['h:'+type]}" alt="">`:''}<div class="nm" style="color:var(--ink);font-weight:600">${nm}</div>${q?`<div class="nm">${q}</div>`:''}</div>`);

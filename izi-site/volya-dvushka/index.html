@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D-инструкция: каркас теплицы «Дачная Двушка» | демо</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="../assets/viewer.css?v=121801">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box} from '../assets/viewer.js?v=121801';
+/* По инструкции «Дачная Двушка», модель 2020: ширина 2,0 м, высота 2,2 м, база 2 м (три дуги с шагом 1 м).
+   Дуга: опора 3, стойка фундаментная 24, стойка 1, дуга нижняя 4Н, дуга верхняя 4В / 4ВК, 4Н, 1, 24, 3. Крепёж M4×10 + гайка M4. */
+const W=1.0, H0=1.25, R=0.95, ZS=[0,1,2], DX=0.38, tA=0.95, tB=Math.PI-0.95;
+const P=(t,z=0)=>V(W*Math.cos(t), H0+R*Math.sin(t), z);
+const NRM=t=>V(R*Math.cos(t), W*Math.sin(t), 0).normalize();
+const TAN=t=>V(-W*Math.sin(t), R*Math.cos(t), 0).normalize();
+const yAtX=x=>H0+R*Math.sqrt(Math.max(0,1-(x/W)**2));
+const HAT = thickShape([v2(-0.026,0),v2(-0.018,0),v2(-0.011,-0.02),v2(0.011,-0.02),v2(0.018,0),v2(0.026,0)], 0.0012);
+const HATS = thickShape([v2(-0.02,0),v2(-0.013,0),v2(-0.008,-0.015),v2(0.008,-0.015),v2(0.013,0),v2(0.02,0)], 0.0012);
+class Arc extends THREE.Curve{ constructor(t0,t1,z){ super(); Object.assign(this,{t0,t1,z}); } getPoint(u,o=new THREE.Vector3()){ return o.copy(P(this.t0+(this.t1-this.t0)*u,this.z)); } }
+const M4 = {bolt:'bolt:M4x10', nut:'nut:M4', thru:0.004, boltName:'Винт M4×10', nutName:'Гайка M4'};
+const HW = q => [['bolt:M4x10','Винт M4×10',q],['nut:M4','Гайка M4',q]];
+const T = [['screwdriver','Крестовая отвёртка'],['wrench','Ключ 7 мм']];
+
+createViewer({ detailFromBolt:true, detailDist:0.32,
+  title:'Теплица «Дачная Двушка»', subtitle:'каркас, база 2 м',
+  note:'Демо по открытой инструкции производителя «Воля».',
+  introText:'Детали разложены по пакетам 1–4, маркировка на деталях совпадает с номерами в шагах. Крепёж каркаса: винты M4×10 и гайки M4 из пакета 4.',
+  tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 7 мм'],['people','Помощник'],['tape','Рулетка'],['level','Уровень'],['ladder','Стремянка']],
+  steps:[
+    {title:'Опора и фундаментная стойка', rep:6, desc:'Прикрутите опору 3 к низу фундаментной стойки 24. Сделайте так шесть ножек, по две на каждую дугу.',
+     parts:[['3','Опора',6],['24','Стойка фундаментная',6]], hw:HW('2 на ножку'), tools:T},
+    {title:'Стойка на ножку', rep:6, desc:'Совместите стойку 1 с фундаментной стойкой 24 и скрепите тремя винтами.',
+     parts:[['1','Стойка',6]], hw:HW('3 на стык'), tools:T},
+    {title:'Нижние дуги', rep:6, desc:'Вставьте нижнюю дугу 4Н в верх стойки 1 и закрепите четырьмя винтами.',
+     parts:[['4Н','Дуга нижняя',6]], hw:HW('4 на стык'), tools:T},
+    {title:'Торцевые дуги', rep:2, desc:'Соедините нижние дуги верхней крайней дугой 4ВК, по четыре винта на каждый стык. Соберите две торцевые дуги.',
+     parts:[['4ВК','Дуга верхняя крайняя',2]], hw:HW('4 на стык'), tools:[...T,['people','Помощник']]},
+    {title:'Средняя дуга', desc:'Так же соберите среднюю дугу, сверху поставьте дугу 4В.',
+     parts:[['4В','Дуга верхняя',1]], hw:HW('4 на стык'), tools:[...T,['people','Помощник']]},
+    {title:'Верхняя стяжка', desc:'Прикрутите стяжку 22 поперёк средней дуги под коньком.',
+     parts:[['22','Стяжка верхняя',1]], hw:HW('2 на конец'), tools:T},
+    {title:'Подкосы и укосы', desc:'Поставьте подкосы 23 от стяжки к стойкам и укосы 26 в углы. Стыки затягивайте по всем отверстиям, иначе каркас потеряет жёсткость.',
+     parts:[['23','Подкос',4],['26','Укос угловой',4]], hw:HW('2–6 на узел'), tools:T},
+    {title:'Боковые прогоны', rep:4, desc:'Поставьте дуги с шагом 1 м и соедините их прогонами 2К на стойках. На средней дуге три винта, на крайних два.',
+     parts:[['2К','Прогон крайний',4]], hw:HW('2–3 на стык'), tools:[...T,['people','Помощник']]},
+    {title:'Нижние прогоны', rep:4, desc:'Прикрутите вторую линию прогонов 2К у земли, в месте стыка стоек 1 и 24.',
+     parts:[['2К','Прогон крайний',4]], hw:HW('2–3 на стык'), tools:T},
+    {title:'Коньковый прогон', rep:2, desc:'Соедините дуги по верху коньковым прогоном 2КК.',
+     parts:[['2КК','Прогон коньковый',2]], hw:HW('2 на стык'), tools:[...T,['ladder','Стремянка']]},
+    {title:'Прогоны по дугам', rep:4, desc:'Прикрутите прогоны 2У к нижним дугам 4Н, по две линии с каждой стороны конька.',
+     parts:[['2У','Прогон',4]], hw:HW('2–3 на стык'), tools:[...T,['ladder','Стремянка']]},
+    {title:'Стойки дверного проёма', rep:2, desc:'Поставьте нижние стойки проёма 9‑1 на ножки 24 и нарастите их верхними 9‑2 и 9‑3 до торцевой дуги.',
+     parts:[['9-1','Стойка проёма нижняя',4],['9-2','Стойка проёма верхняя правая',2],['9-3','Стойка проёма верхняя левая',2]], hw:HW('2–5 на стык'), tools:T},
+    {title:'Стяжки торцов', warranty:true, shop:[['Поликарбонат 2,1 × 6 м','в магазин'],['Вставка 2 м для удлинения','в магазин'],['Комплект для фундамента','в магазин']], desc:'Закрепите торцевые стяжки 8 между стойками и стяжки проёма 10. Каркас готов, проверьте диагонали и уровень перед установкой.',
+     parts:[['8','Стяжка торцевая',8],['10','Стяжка дверного проёма',4]], hw:HW('2 на стяжку'), tools:[...T,['level','Уровень'],['tape','Рулетка']]}
+  ],
+  cams:[[3.4,2.6,4.6],[1.75,0.55,-0.75],[1.9,0.95,-1.0],[2.9,2.0,-1.9],[2.2,2.9,-3.0],[3.4,2.6,0.4],[2.3,3.0,0.0],[3.0,2.1,0.2],[3.3,1.6,3.0],[3.1,1.0,2.8],[2.0,3.6,3.0],[3.0,3.2,3.4],[1.5,1.7,-3.2],[2.1,1.5,-3.4]],
+  tgts:[[0,1.0,1],[1,0.15,0],[1,0.5,0],[0.6,1.2,0],[0,1.6,0],[0,1.6,1],[0,1.85,1],[0,1.3,1],[0.7,0.9,1],[0.7,0.35,1],[0,2.1,1],[0,1.8,1],[0,1.1,0],[0,0.8,0]],
+  center:V(0,0,1), shadowRadius:2.6, fly:0.9, pull:0.05, minDist:0.12, maxDist:10, fovTall:55,
+  materials:{
+    base:{color:0xc3c9cc, metalness:.85, roughness:.34},
+    foot:{color:0xb2b8bb, metalness:.85, roughness:.42}
+  },
+  build(api){
+    const {part, joint} = api;
+    const bar=(a,b,s,mk,label,up,shape=HAT)=>part(profileBar(shape,a,b,up),s,{mk,label});
+    const isLab=(z,sx)=>z===0&&sx===1;
+    // 1. ножки: опора 3 + стойка 24
+    ZS.forEach(z=>[1,-1].forEach(sx=>{ const L=isLab(z,sx), x=sx*(W-0.006);
+      part(profileBar(HATS,V(x,0.02,z),V(x,0.38,z),V(sx,0,0)),0,{mk:'24',label:L,mat:'foot'});
+      part(box(x-0.035,0,z-0.07, x+0.035,0.004,z+0.07),0,{mk:'3',label:L,mat:'foot'});
+      part(box(x-0.002+sx*0.004,0.004,z-0.05, x+0.002+sx*0.004,0.06,z+0.05),0,{mat:'foot'});
+      [0.016,-0.016].forEach((dz,k)=>joint(0,V(x+sx*0.012,0.035,z+dz),V(-sx,0,0),M4,{detail:L&&k===0}));
+    }));
+    // 2. стойка 1
+    ZS.forEach(z=>[1,-1].forEach(sx=>{ const L=isLab(z,sx);
+      bar(V(sx*W,0.26,z),V(sx*W,H0+0.08,z),1,'1',L,V(sx,0,0));
+      [0.29,0.32,0.35].forEach((y,k)=>joint(1,V(sx*W+sx*0.012,y,z+(k===1?-0.012:0.012)),V(-sx,0,0),{...M4,thru:0.01},{detail:L&&k===1}));
+    }));
+    // 3–5. дуги
+    const lower=(z)=>{ [[0,tA],[tB,Math.PI]].forEach(([a,b],k)=>part(profileCurve(HAT,new Arc(a,b,z),36),2,{mk:'4Н',label:z===0&&k===0}));
+      [1,-1].forEach(sx=>[[0.03,0.015],[0.03,-0.015],[0.06,0.015],[0.06,-0.015]].forEach(([dy,dz],k)=>
+        joint(2,V(sx*W+sx*0.012,H0+dy,z+dz),V(-sx,0,0),M4,{detail:isLab(z,sx)&&k===0}))); };
+    ZS.forEach(lower);
+    const upper=(z,s,mk,L)=>{ part(profileCurve(HAT,new Arc(tA,tB,z),40),s,{mk,label:L});
+      [tA,tB].forEach((t,k)=>{ const n=NRM(t), tg=TAN(t);
+        [[0.018,0.015],[0.018,-0.015],[-0.018,0.015],[-0.018,-0.015]].forEach(([a,c],m)=>joint(s,P(t,z).addScaledVector(n,0.004).addScaledVector(tg,a).add(V(0,0,c)),n.clone().negate(),M4,{detail:L&&k===0&&m===0})); }); };
+    upper(0,3,'4ВК',true); upper(2,3,'4ВК',false); upper(1,4,'4В',true);
+    // 6–7. стяжка 22, подкосы 23, укосы 26 на средней дуге
+    const br=(a,b,s,mk,lab,det)=>{ bar(a,b,s,mk,lab,V(0,0,-1),HATS); const d=V().subVectors(b,a).normalize();
+      [a,b].forEach((p,e)=>{ const q=e?-0.022:0.022; joint(s,p.clone().addScaledVector(d,q).add(V(0,0,-0.012)),V(0,0,1),M4,{detail:det&&e===0}); }); };
+    const z1=1.0, xs=0.62, ys=yAtX(xs)-0.04;
+    br(V(-xs,ys,z1),V(xs,ys,z1),5,'22',true,true);
+    [1,-1].forEach((s,j)=>{ const L=j===0;
+      br(V(s*xs,ys,z1),V(s*0.9,1.25,z1),6,'23',L,false);
+      br(V(s*0.9,1.25,z1),V(s*(W-0.02),0.55,z1),6,'23',false,false);
+      br(V(s*0.4,ys,z1),V(s*0.4,yAtX(0.4)-0.03,z1),6,'26',L,L);
+      br(V(s*0.9,1.25,z1),V(s*(W-0.02),1.25,z1),6,'26',false,false);
+    });
+    // 8–11. прогоны
+    const run=(s,p0,n,mk,lab,det,shape=HATS)=>[0,1].forEach(k=>{
+      const off=n.clone().multiplyScalar(0.022);
+      const a=V(p0.x,p0.y,ZS[k]-0.03).add(off), b=V(p0.x,p0.y,ZS[k+1]+0.03).add(off);
+      part(profileBar(shape,a,b,n.clone().negate()),s,{mk,label:lab&&k===1});
+      [ZS[k]+0.016,ZS[k+1]-0.016].forEach((zz,e)=>joint(s,V(p0.x,p0.y,zz).addScaledVector(n,0.028),n.clone().negate(),{...M4,thru:0.026},{detail:det&&k===0&&e===1}));
+    });
+    [1,-1].forEach((sx,j)=>{ run(7,V(sx*W,0.85,0),V(sx,0,0),'2К',j===0,j===0); run(8,V(sx*W,0.31,0),V(sx,0,0),'2К',j===0,j===0); });
+    run(9,P(Math.PI/2),V(0,1,0),'2КК',true,true);
+    [0.5,Math.PI-0.5].forEach((t,j)=>run(10,P(t),NRM(t),'2У',j===0,j===0));
+    // 12–13. торцы
+    [0,2].forEach((z,i)=>{ const L=i===0, fz=z?1:-1, zz=z+fz*0.012, yT=yAtX(DX);
+      [1,-1].forEach((sx,j)=>{ const x=sx*DX;
+        part(profileBar(HATS,V(x,0.02,z),V(x,0.38,z),V(0,0,fz)),11,{mat:'foot'});
+        part(box(x-0.035,0,z-0.07, x+0.035,0.004,z+0.07),11,{mat:'foot'});
+        bar(V(x,0.26,z),V(x,1.5,z),11,'9-1',L&&j===0,V(0,0,fz));
+        bar(V(x,1.44,z),V(x,yT,z),11,sx>0?'9-2':'9-3',L,V(0,0,fz));
+        [[0.014,1.46],[-0.014,1.46],[0.014,1.49],[-0.014,1.49],[0,1.475]].forEach(([dx,y],m)=>joint(11,V(x+dx,y,zz),V(0,0,-fz),M4,{detail:L&&j===0&&m===0}));
+        [0.29,0.33].forEach(y=>joint(11,V(x,y,zz),V(0,0,-fz),{...M4,thru:0.01}));
+      });
+      const tie=(a,b,mk,lab,det)=>{ bar(a,b,12,mk,lab,V(0,0,fz),HATS); const d=V().subVectors(b,a).normalize();
+        [a,b].forEach((p,e)=>joint(12,p.clone().addScaledVector(d,e?-0.025:0.025).add(V(0,0,fz*0.02)),V(0,0,-fz),M4,{detail:det&&e===1})); };
+      [1,-1].forEach((sx,j)=>{ tie(V(sx*W,0.85,z),V(sx*DX,0.85,z),'8',L&&j===0,L&&j===0); tie(V(sx*W,0.15,z),V(sx*DX,0.15,z),'8',false,false); });
+      tie(V(-DX,1.86,z),V(DX,1.86,z),'10',L,false); tie(V(-DX,0.15,z),V(DX,0.15,z),'10',false,false);
+    });
+  }
+});
+</script>
+</body>
+</html>
