@@ -279,6 +279,16 @@ try {
     db()->prepare('UPDATE items SET product_id=? WHERE product_id IS NULL AND serial IN (SELECT serial FROM serials WHERE product_id=?)')->execute([$pid, $pid]);
     out(['ok' => true, 'added' => $n]);
 
+  case 'del_user':
+    if ($method !== 'POST') err('Только POST', 405);
+    need('admin'); $id = (int)(body()['id'] ?? 0);
+    $pdo = db(); $pdo->beginTransaction();
+    $pdo->prepare('DELETE FROM requests WHERE item_id IN (SELECT id FROM items WHERE user_id=?)')->execute([$id]);
+    $pdo->prepare('DELETE FROM items WHERE user_id=?')->execute([$id]);
+    $pdo->prepare('UPDATE products SET brand_id=NULL WHERE brand_id=?')->execute([$id]);
+    $pdo->prepare("DELETE FROM users WHERE id=? AND role<>'admin'")->execute([$id]);
+    $pdo->commit(); out(['ok' => true]);
+
   default:
     err('Неизвестное действие', 404);
   }
