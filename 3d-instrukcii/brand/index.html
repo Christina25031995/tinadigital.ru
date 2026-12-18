@@ -114,6 +114,7 @@
 <script>
 const side=document.getElementById('side');
 side.querySelectorAll('button').forEach(b=>b.onclick=()=>{ side.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id===b.dataset.t)); });
+if(location.hash){ const b=side.querySelector('[data-t="'+location.hash.slice(1)+'"]'); if(b) b.click(); }
 // график
 const d=[22,25,31,28,30,27,24,35,52,61,48,40,37,33,36,41,39,44,58,70,63,49,42,38,40,46,43,39,41,45];
 const W=600,H=220,pl=30,pb=24,mx=80, x=i=>pl+i*(W-pl-10)/(d.length-1), y=v=>H-pb-(v/mx)*(H-pb-10);
