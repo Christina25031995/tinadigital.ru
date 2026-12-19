@@ -169,8 +169,11 @@ export function createViewer(cfg){
       parts.push(p); return p;
     },
     // стык: винт снаружи (pos, dir — в материал), гайка через thru
-    joint(step, pos, dir, spec, o={}){
-      const s=step+1; dir=dir.clone().normalize();
+    // стыки собираем и ставим после построения деталей: крепёж прилипает к реальной поверхности
+    joint(step, pos, dir, spec, o={}){ JOINTS.push([step,pos.clone(),dir.clone().normalize(),spec,o]); }
+  };
+  function realJoint(step, pos, dir, spec, o={}){
+      const s=step+1;
       const q=new THREE.Quaternion().setFromUnitVectors(V(0,-1,0), dir);
       const out={};
       if(spec.washerBolt){ fast.push({step:s,type:'washer:'+spec.washerBolt,pos:pos.clone().addScaledVector(dir,-0.0008),q,from:dir.clone().multiplyScalar(-0.05),order:0,group:o.group}); }
@@ -189,9 +192,32 @@ export function createViewer(cfg){
         if(spec.nut) mk(spec.nutName||spec.nut, pos.clone().addScaledVector(dir,thru+(o.lab||0.05)));
       }
       return out;
-    }
-  };
+  }
+  const JOINTS=[];
   cfg.build(api);
+  // Прилипание: луч снаружи вдоль оси винта находит лицевую поверхность (под головку/шайбу) и обратную (под гайку).
+  // Так винт, шайба и гайка всегда лежат на металле и не тонут в профиле, даже если в модели точка стыка задана неточно.
+  (function snapJoints(){
+    const rc=new THREE.Raycaster(), meshes=parts.map(p=>p.mesh), sides=new Map();
+    meshes.forEach(m=>{ m.updateMatrixWorld(true); if(!sides.has(m.material)) sides.set(m.material,m.material.side); m.material.side=THREE.DoubleSide; });
+    const R=0.08, EPS=0.0003;
+    JOINTS.forEach(j=>{ const [step,pos,dir,spec,o]=j; const thru=spec.thru ?? 0.003;
+      rc.set(pos.clone().addScaledVector(dir,-R), dir); rc.far=R+thru+0.06;
+      const own=meshes.filter((m,i)=>parts[i].step<=step+1);
+      const hits=rc.intersectObjects(own,false).map(h=>h.distance).sort((x,y)=>x-y);
+      // головка: первая поверхность от 12 мм «внутри» до 40 мм впереди точки стыка
+      const ent=hits.find(d=>d>=R-0.012 && d<=R+0.04);
+      if(ent===undefined){ if(Q.has('dbg')) (window.__snap ||= []).push({step:step+1, miss:true, hits:hits.map(d=>+((d-R)*1000).toFixed(1))}); realJoint(step,pos,dir,spec,o); return; }
+      // гайка: внешняя поверхность рядом с задуманным выходом винта; если её нет, выход как в модели
+      const tgt=Math.max(R+thru, ent+0.0004);
+      const ext=hits.filter(d=>d>ent+0.0004 && d>=tgt-0.01 && d<=tgt+0.01).pop();
+      const p2=pos.clone().addScaledVector(dir,ent-R-EPS);
+      const t2=(ext!==undefined ? ext : tgt)-ent+EPS*2;
+      if(Q.has('dbg')) (window.__snap ||= []).push({step:step+1, move:+((ent-R)*1000).toFixed(1), thru0:thru*1000, thru:+(t2*1000).toFixed(1)});
+      realJoint(step,p2,dir,{...spec,thru:t2},o);
+    });
+    sides.forEach((sd,m)=>m.side=sd);
+  })();
   const PATHMAT = new THREE.LineDashedMaterial({color:0xff6b1a, dashSize:0.006, gapSize:0.004, depthTest:false, transparent:true, opacity:.95});
   const PATHS = Object.values(paths).map(pp=>{ const g=new THREE.BufferGeometry().setFromPoints(pp.pts); const l=new THREE.LineSegments(g,PATHMAT); l.computeLineDistances(); l.renderOrder=5; l.visible=false; l.frustumCulled=false; scene.add(l); return {l,step:pp.step,group:pp.group}; });
 
@@ -348,5 +374,21 @@ export function createViewer(cfg){
     requestAnimationFrame(tick);
   }
   camera.position.set(...cfg.cams[0]); controls.target.set(...cfg.tgts[0]);
+  // нажатие на деталь в 3D выделяет её карточку в списке (и наоборот, нажатие на карточку подсвечивает деталь)
+  parts.forEach(p=>{ p.mesh.userData.k = p.mk ? 'p:'+p.mk : null; });
+  IM.forEach(g=>{ if(g.hole) return; g.im.userData.k='h:'+g.type; if(g.imd) g.imd.userData.k='h:'+g.type; });
+  { const rc=new THREE.Raycaster(), ndc=new THREE.Vector2(); let down=null;
+    renderer.domElement.addEventListener('pointerdown',e=>{ down=[e.clientX,e.clientY]; });
+    renderer.domElement.addEventListener('pointerup',e=>{
+      if(!down || Math.hypot(e.clientX-down[0],e.clientY-down[1])>6) return; down=null;
+      const r=renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1);
+      rc.setFromCamera(ndc,camera);
+      const objs=[...parts.map(p=>p.mesh), ...IM.filter(g=>!g.hole).flatMap(g=>g.imd?[g.im,g.imd]:[g.im])].filter(o=>o.visible);
+      const hit=rc.intersectObjects(objs,false).find(h=>h.object.userData.k);
+      const k=hit?hit.object.userData.k:null;
+      const card=k && [...$('vparts').children].find(el=>el.dataset.k===k);
+      PIN = card && PIN!==k ? k : null; setFocus(PIN);
+      if(card) card.scrollIntoView({block:'nearest',behavior:'smooth'});
+    }); }
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ PIN=Q.get('focus'); setFocus(PIN); } requestAnimationFrame(tick);
 }
