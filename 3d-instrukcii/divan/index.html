@@ -21,7 +21,7 @@ const nz=g=>g.index?g.toNonIndexed():g;
 const strip=g=>{ g.deleteAttribute('uv'); return g; };
 // мягкий элемент: коробка со скруглением, простёжкой и утяжками. axis — ось лицевой стороны ('y' или 'z')
 function soft(w,h,d,r,o={}){
-  const s=o.seg||0.016, g0=new THREE.BoxGeometry(w,h,d,Math.ceil(w/s),Math.ceil(h/s),Math.ceil(d/s));
+  const s=o.seg||0.0115, g0=new THREE.BoxGeometry(w,h,d,Math.ceil(w/s),Math.ceil(h/s),Math.ceil(d/s));
   g0.deleteAttribute('uv'); g0.deleteAttribute('normal'); const g=mergeVertices(g0,1e-5), p=g.attributes.position;
   const hx=w/2-r, hy=h/2-r, hz=d/2-r, c=V(), n=V(), v=V();
   const cl=(x,m)=>Math.max(-m,Math.min(m,x));
@@ -29,14 +29,24 @@ function soft(w,h,d,r,o={}){
     v.fromBufferAttribute(p,i); c.set(cl(v.x,hx),cl(v.y,hy),cl(v.z,hz)); n.subVectors(v,c).normalize(); v.copy(c).addScaledVector(n,r);
     if(o.puff){ const f=(1-(v.x/(w/2))**2)*(1-((o.axis==='y'?v.z/(d/2):v.y/(h/2)))**2); const a=o.axis==='y'?n.y:n.z; v[o.axis]+=a*o.puff*Math.sqrt(Math.max(0,f)); }
     const a=o.axis==='y'?n.y:n.z, u=v.x, q=o.axis==='y'?v.z:v.y; let dent=0;
-    (o.lx||[]).forEach(x=>dent+=0.0035*Math.exp(-(((u-x)/0.008)**2)));
-    (o.lq||[]).forEach(y=>dent+=0.0035*Math.exp(-(((q-y)/0.008)**2)));
+    (o.lx||[]).forEach(x=>dent+=0.006*Math.exp(-(((u-x)/0.0125)**2)));
+    (o.lq||[]).forEach(y=>dent+=0.006*Math.exp(-(((q-y)/0.0125)**2)));
     (o.tuft||[]).forEach(([x,y])=>dent+=(o.deep||0.012)*Math.exp(-(((u-x)**2+(q-y)**2)/(0.035**2))));
     if(a>0.2||(o.both&&a<-0.2)) v[o.axis]-=Math.sign(a)*dent*Math.min(1,Math.abs(a));
     p.setXYZ(i,v.x,v.y,v.z);
   }
   g.computeVertexNormals(); return g;
 }
+// велюр: насыщенный цвет в тени и светлый ворс на скользящем свете, лёгкая неровность ворса
+const velour=(c,s)=>({color:c, metalness:0, roughness:1, envMapIntensity:.8, onBeforeCompile:sh=>{ sh.uniforms.uNap={value:new THREE.Color(s)};
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNap;').replace('#include <begin_vertex>','#include <begin_vertex>\nvNap=position;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vNap; uniform vec3 uNap;
+float nh(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
+float nn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(nh(i),nh(i+vec3(1,0,0)),f.x),mix(nh(i+vec3(0,1,0)),nh(i+vec3(1,1,0)),f.x),f.y),mix(mix(nh(i+vec3(0,0,1)),nh(i+vec3(1,0,1)),f.x),mix(nh(i+vec3(0,1,1)),nh(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+float nap=nn(vNap*9.)*.6+nn(vNap*34.)*.4; diffuseColor.rgb*=.86+.28*nap;
+totalEmissiveRadiance+=uNap*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.2)*(.35+.3*nap);`); }});
 const SCR='Крестовая отвёртка', DR=[['drill','Шуруповёрт']], drv=[['screwdriver',SCR]];
 
 createViewer({ detailFromBolt:true, detailDist:0.34,
@@ -75,8 +85,8 @@ createViewer({ detailFromBolt:true, detailDist:0.34,
     if(cur===7) return V(0,0,0.85); if(cur===8) return V(0,0,0.85*(1-e((t-0.6)/2)));
     if(cur===10) return V(0,0,0.5*e((t-0.8)/1.8)); return V(); },
   materials:{
-    base:{color:0x4a4d54, metalness:0, roughness:.95},
-    pillow:{color:0x50535b, metalness:0, roughness:.95},
+    base:velour(0x08382d, 0x3a8a74),
+    pillow:velour(0x0a4033, 0x409480),
     ldsp:{color:0xd8d4cb, metalness:0, roughness:.6},
     wood:{color:0xcf9f60, metalness:0, roughness:.75},
     ply:{color:0xd9c199, metalness:0, roughness:.8},
@@ -118,8 +128,8 @@ createViewer({ detailFromBolt:true, detailDist:0.34,
         joint(5,V(x+dx,Y1+0.030,ZB+0.0025),V(0,0,-1),{bolt:'screw:4x20',thru:0.002,boltName:'Саморез 4×20'},{detail:i===0&&k===1}); }); });
     // 7. сиденье и ролики
     const lx=[-0.656,-0.328,0,0.328,0.656];
-    const top=soft(2*SX-0.006,0.128,0.74,0.032,{axis:'y',puff:0.006,lx,lq:[-0.1,0.14],tuft:lx.flatMap(x=>[[x,-0.1],[x,0.14]]),deep:0.008}); top.translate(0,0.366,0.09);
-    const apr=soft(2*SX-0.006,0.33,0.10,0.03,{axis:'z',lx,lq:[0.03],tuft:lx.map(x=>[x,0.03]),deep:0.008}); apr.translate(0,0.225,0.41);
+    const top=soft(2*SX-0.006,0.128,0.74,0.032,{axis:'y',puff:0.006,lx,lq:[-0.1,0.14],tuft:lx.flatMap(x=>[[x,-0.1],[x,0.14]]),deep:0.014}); top.translate(0,0.366,0.09);
+    const apr=soft(2*SX-0.006,0.33,0.10,0.03,{axis:'z',lx,lq:[0.03],tuft:lx.map(x=>[x,0.03]),deep:0.014}); apr.translate(0,0.225,0.41);
     part(mergeGeometries([top,apr]),6,{mk:'10',label:true,group:'seat',move:V(0,0.5,0.2)});
     [-0.75,0.75].forEach((x,i)=>{ const z=0.41, pl=box(x-0.03,0.056,z-0.025,x+0.03,0.059,z+0.025), f1=box(x-0.016,0.018,z-0.012,x-0.013,0.057,z+0.012), f2=box(x+0.013,0.018,z-0.012,x+0.016,0.057,z+0.012);
       part(mergeGeometries([pl,f1,f2,rod(V(x-0.018,0.025,z),V(x+0.018,0.025,z),0.004,12),rod(V(x-0.011,0.025,z),V(x+0.011,0.025,z),0.025,36)].map(q=>strip(nz(q)))),6,{mk:'11',label:i===1,mat:'plastic',group:'seat',move:V(0,0,0.35)});
