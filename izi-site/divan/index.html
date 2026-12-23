@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D-инструкция: диван-еврокнижка | демо</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="../assets/viewer.css?v=121801">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import {createViewer, THREE, V, box, rod, mergeGeometries} from '../assets/viewer.js?v=121901';
+import {mergeVertices, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+/* Размеры из карточки товара: 219×92×75 см, сиденье 197 см, высота сиденья 43 см, подлокотник 11×55 см,
+   ящик 188×51×24 см, подушки 95×45×20 см, ножки 5 см (4 шт.).
+   Схемы сборки производителя нет: узлы восстановлены по фото, крепёж условный. */
+const SX=0.985, W=0.016, ZB=-0.30, ZF=0.24, Y0=0.06, Y1=0.30;
+const nz=g=>g.index?g.toNonIndexed():g;
+const strip=g=>{ g.deleteAttribute('uv'); return g; };
+// мягкий элемент: коробка со скруглением, простёжкой и утяжками. axis — ось лицевой стороны ('y' или 'z')
+function soft(w,h,d,r,o={}){
+  const s=o.seg||0.016, g0=new THREE.BoxGeometry(w,h,d,Math.ceil(w/s),Math.ceil(h/s),Math.ceil(d/s));
+  g0.deleteAttribute('uv'); g0.deleteAttribute('normal'); const g=mergeVertices(g0,1e-5), p=g.attributes.position;
+  const hx=w/2-r, hy=h/2-r, hz=d/2-r, c=V(), n=V(), v=V();
+  const cl=(x,m)=>Math.max(-m,Math.min(m,x));
+  for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i); c.set(cl(v.x,hx),cl(v.y,hy),cl(v.z,hz)); n.subVectors(v,c).normalize(); v.copy(c).addScaledVector(n,r);
+    if(o.puff){ const f=(1-(v.x/(w/2))**2)*(1-((o.axis==='y'?v.z/(d/2):v.y/(h/2)))**2); const a=o.axis==='y'?n.y:n.z; v[o.axis]+=a*o.puff*Math.sqrt(Math.max(0,f)); }
+    const a=o.axis==='y'?n.y:n.z, u=v.x, q=o.axis==='y'?v.z:v.y; let dent=0;
+    (o.lx||[]).forEach(x=>dent+=0.0035*Math.exp(-(((u-x)/0.008)**2)));
+    (o.lq||[]).forEach(y=>dent+=0.0035*Math.exp(-(((q-y)/0.008)**2)));
+    (o.tuft||[]).forEach(([x,y])=>dent+=(o.deep||0.012)*Math.exp(-(((u-x)**2+(q-y)**2)/(0.035**2))));
+    if(a>0.2||(o.both&&a<-0.2)) v[o.axis]-=Math.sign(a)*dent*Math.min(1,Math.abs(a));
+    p.setXYZ(i,v.x,v.y,v.z);
+  }
+  g.computeVertexNormals(); return g;
+}
+const SCR='Крестовая отвёртка', DR=[['drill','Шуруповёрт']], drv=[['screwdriver',SCR]];
+
+createViewer({ detailFromBolt:true, detailDist:0.34,
+  title:'Диван-еврокнижка', subtitle:'219 × 92 × 75 см, ящик для белья',
+  note:'Демо по фото и размерам из карточки товара. Крепёж уточним по схеме фабрики.',
+  introText:'Разложите детали и сверьте количество с карточками на каждом шаге. Если чего-то не хватает, это видно до начала сборки.',
+  tools:[['drill','Шуруповёрт'],['screwdriver',SCR],['wrench','Ключ 13 мм для M8'],['people','Помощник']],
+  steps:[
+    {title:'Каркас ящика', desc:'Поставьте боковые стенки 1 между передней и задней стенками 2. Стяните каждый угол двумя евровинтами.',
+     parts:[['1','Стенка ящика боковая',2],['2','Стенка ящика длинная',2]], hw:[['screw:7x50','Евровинт 7×50','×8']], tools:DR},
+    {title:'Дно', desc:'Вложите дно 3 и закрепите саморезами по периметру. Проверьте, что углы ящика прямые.',
+     parts:[['3','Дно ящика',1]], hw:[['screw:4x16','Саморез 4×16','×8']], tools:DR},
+    {title:'Брус', desc:'Прикрутите продольный брус 4 внутри ящика вровень с верхним краем. Между ним поставьте два поперечных бруса 5.',
+     parts:[['4','Брус продольный',2],['5','Брус поперечный',2]], hw:[['screw:4x40','Саморез 4×40','×8'],['screw:5x70','Саморез 5×70','×4']], tools:DR},
+    {title:'Ножки', rep:4, desc:'Вкрутите ножки 7 в низ боковин 6 до упора. На каждой боковине две ножки. Прямая сторона боковины смотрит внутрь дивана.',
+     parts:[['6','Боковина',2],['7','Ножка 5 см',4]], hw:[], tools:[]},
+    {title:'Боковины к ящику', rep:2, desc:'Приставьте боковину 6 к ящику и вкрутите болты изнутри ящика. Сначала наживите все три, потом затяните.',
+     parts:[], hw:[['hexbolt:M8x50','Болт M8×50','3 на боковину'],['washer:22x8','Шайба M8','3 на боковину']], tools:[['wrench','Ключ 13 мм'],['people','Помощник']]},
+    {title:'Спинка на петли', desc:'Поставьте спинку 8 сзади ящика. Одну створку петли 9 прикрутите к брусу ящика, вторую к спинке.',
+     parts:[['8','Спинка',1],['9','Петля',2]], hw:[['screw:4x20','Саморез 4×20','4 на петлю']], tools:drv},
+    {title:'Ролики к сиденью', rep:2, desc:'Прикрутите ролики 11 снизу к передней части сиденья 10. Колесо катится вперёд, по ходу раскладывания.',
+     parts:[['10','Сиденье',1],['11','Ролик',2]], hw:[['screw:4x16','Саморез 4×16','4 на ролик']], tools:drv},
+    {title:'Сиденье на ящик', desc:'Поставьте сиденье на передний брус ящика и задвиньте до спинки. Оно должно идти ровно, без перекоса.',
+     parts:[], hw:[], tools:[['people','Помощник']]},
+    {title:'Подушки', desc:'Поставьте две подушки 12 к спинке.',
+     parts:[['12','Подушка 95 × 45 см',2]], hw:[], tools:[]},
+    {title:'Проверка механизма', warranty:true, warrantyNote:'', shop:[['Позвать сборщика','услуга магазина'],['Пуф','в магазин'],['Стол','в магазин']], desc:'Отодвиньте диван от стены. Выкатите сиденье вперёд и опустите спинку на ящик: спальное место 197 × 140 см. Подтяните болты через две недели.',
+     parts:[], hw:[], tools:[['wrench','Ключ 13 мм']]}
+  ],
+  cams:[[2.7,1.75,3.6],[1.9,1.5,2.3],[1.9,1.7,2.2],[1.9,1.85,2.2],[2.6,1.0,2.7],[2.8,1.9,2.8],[2.3,1.8,3.1],[2.4,0.85,3.5],[2.6,1.7,3.5],[2.4,1.6,3.3],[3.1,1.9,3.7]],
+  tgts:[[0,0.35,0],[0,0.15,0],[0,0.15,0],[0,0.18,0],[0,0.25,0],[0,0.25,0],[0,0.35,-0.1],[0,0.25,0.4],[0,0.3,0.3],[0,0.4,0],[0,0.3,0.25]],
+  center:V(0,0,0), shadowRadius:2.2, fly:0.5, pull:0.06, minDist:0.12, maxDist:8, fovTall:56,
+  warrantyNote:'Напомним подтянуть болты и расскажем об уходе за велюром',
+  groupOffset:(g,cur,t)=>{ if(g!=='seat') return V();
+    const e=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+    if(cur===7) return V(0,0,0.85); if(cur===8) return V(0,0,0.85*(1-e((t-0.6)/2)));
+    if(cur===10) return V(0,0,0.5*e((t-0.8)/1.8)); return V(); },
+  materials:{
+    base:{color:0x4a4d54, metalness:0, roughness:.95},
+    pillow:{color:0x50535b, metalness:0, roughness:.95},
+    ldsp:{color:0xd8d4cb, metalness:0, roughness:.6},
+    wood:{color:0xcf9f60, metalness:0, roughness:.75},
+    ply:{color:0xd9c199, metalness:0, roughness:.8},
+    plastic:{color:0x1c1c1d, metalness:0, roughness:.5},
+    steel:{color:0xaeb4b9, metalness:.9, roughness:.35}
+  },
+  build(api){
+    const {part, joint} = api;
+    // 1. каркас ящика
+    [-1,1].forEach((s,i)=>part(box(Math.min(s*SX,s*(SX-W)),Y0,ZB+W,Math.max(s*SX,s*(SX-W)),Y1,ZF-W),0,{mk:'1',label:i===1,mat:'ldsp',move:V(s*0.4,0,0)}));
+    [[ZB,ZB+W,-1],[ZF-W,ZF,1]].forEach(([a,b,s],i)=>part(box(-SX,Y0,a,SX,Y1,b),0,{mk:'2',label:i===1,mat:'ldsp',move:V(0,0,s*0.4)}));
+    [-1,1].forEach(sx=>[[ZF,-1],[ZB,1]].forEach(([z,dz])=>[Y0+0.05,Y1-0.05].forEach((y,k)=>
+      joint(0,V(sx*(SX-W/2),y,z),V(0,0,dz),{bolt:'screw:7x50',thru:W,boltName:'Евровинт 7×50'},{detail:sx===1&&dz===-1&&k===1}))));
+    // 2. дно
+    part(box(-SX+W,Y0+0.004,ZB+W,SX-W,Y0+0.010,ZF-W),1,{mk:'3',label:true,mat:'ply',move:V(0,0.5,0)});
+    [-0.8,-0.27,0.27,0.8].forEach((x,k)=>[ZB+W+0.02,ZF-W-0.02].forEach((z,j)=>joint(1,V(x,Y0+0.010,z),V(0,-1,0),{bolt:'screw:4x16',thru:0.006,boltName:'Саморез 4×16'},{detail:k===3&&j===1})));
+    // 3. брус
+    const BH=0.035, BT=0.03;
+    [[ZB+W,1],[ZF-W-BT,-1]].forEach(([z,s],i)=>part(box(-SX+W,Y1-BH,z,SX-W,Y1,z+BT),2,{mk:'4',label:i===1,mat:'wood',move:V(0,0.4,0)}));
+    [-0.33,0.33].forEach((x,i)=>part(box(x-0.02,Y1-BH,ZB+W+BT,x+0.02,Y1,ZF-W-BT),2,{mk:'5',label:i===1,mat:'wood',move:V(0,0.6,0)}));
+    [[ZF,-1],[ZB,1]].forEach(([z,dz])=>{ [-0.85,-0.55,0.55,0.85].forEach((x,k)=>joint(2,V(x,Y1-BH/2,z),V(0,0,dz),{bolt:'screw:4x40',thru:W,boltName:'Саморез 4×40'}));
+      [-0.33,0.33].forEach((x,k)=>joint(2,V(x,Y1-BH/2,z),V(0,0,dz),{bolt:'screw:5x70',thru:W,boltName:'Саморез 5×70'},{detail:dz===-1&&k===1})); });
+    // 4. боковины и ножки
+    const AW=0.11, B=0.022, z0=-0.46+B, z1=0.46-B, y0=0.05+B, y1=0.55-B, R=0.10;
+    const as=new THREE.Shape(); as.moveTo(z0,y0); as.lineTo(z1,y0); as.lineTo(z1,y1-R); as.absarc(z1-R,y1-R,R,0,Math.PI/2,false); as.lineTo(z0+R,y1); as.absarc(z0+R,y1-R,R,Math.PI/2,Math.PI,false); as.closePath();
+    const LEG=[[-1,-0.38],[-1,0.38],[1,-0.38],[1,0.38]];
+    [-1,1].forEach((s,i)=>{ let g=new THREE.ExtrudeGeometry(as,{depth:AW-2*B,bevelEnabled:true,bevelSize:B,bevelThickness:B,bevelSegments:5,curveSegments:18});
+      g.deleteAttribute('uv'); g.rotateY(-Math.PI/2); g.translate(s*(SX+AW/2)+(AW-2*B)/2,0,0); g=toCreasedNormals(g,0.7);
+      part(g,3,{mk:'6',label:i===1,move:V(s*0.35,0.2,0)}); });
+    LEG.forEach(([s,z],k)=>{ const g=new THREE.CylinderGeometry(0.026,0.022,0.052,32); g.translate(s*(SX+AW/2),0.026,z); part(g,3,{mk:'7',label:k===3,mat:'plastic',move:V(s*0.35,-0.0,z>0?0.35:-0.35)}); });
+    // 5. болты изнутри ящика
+    [-1,1].forEach(s=>[[-0.2,0.2],[-0.03,0.14],[0.14,0.2]].forEach(([z,y],k)=>joint(4,V(s*(SX-W),y,z),V(s,0,0),{bolt:'hexbolt:M8x50',washerBolt:'22x8',thru:W,boltName:'Болт M8×50'},{detail:s===-1&&k===1})));
+    // 6. спинка и петли
+    const bk=soft(2*SX-0.006,0.66,0.155,0.035,{axis:'z',tuft:[]}); bk.translate(0,0.42,ZB-0.0785);
+    part(bk,5,{mk:'8',label:true,move:V(0,0.5,-0.3)});
+    [-0.72,0.72].forEach((x,i)=>{ const a=box(x-0.035,Y1,ZB+0.004,x+0.035,Y1+0.002,ZB+0.046), b=box(x-0.035,Y1+0.004,ZB+0.0005,x+0.035,Y1+0.046,ZB+0.0025), r=rod(V(x-0.035,Y1+0.003,ZB+0.004),V(x+0.035,Y1+0.003,ZB+0.004),0.004,16);
+      part(mergeGeometries([a,b,r].map(q=>strip(nz(q)))),5,{mk:'9',label:i===1,mat:'steel',move:V(0,0.3,0.25)});
+      [-0.022,0.022].forEach((dx,k)=>{ joint(5,V(x+dx,Y1+0.002,ZB+0.030),V(0,-1,0),{bolt:'screw:4x20',thru:0.002,boltName:'Саморез 4×20'});
+        joint(5,V(x+dx,Y1+0.030,ZB+0.0025),V(0,0,-1),{bolt:'screw:4x20',thru:0.002,boltName:'Саморез 4×20'},{detail:i===0&&k===1}); }); });
+    // 7. сиденье и ролики
+    const lx=[-0.656,-0.328,0,0.328,0.656];
+    const top=soft(2*SX-0.006,0.128,0.74,0.032,{axis:'y',puff:0.006,lx,lq:[-0.1,0.14],tuft:lx.flatMap(x=>[[x,-0.1],[x,0.14]]),deep:0.008}); top.translate(0,0.366,0.09);
+    const apr=soft(2*SX-0.006,0.33,0.10,0.03,{axis:'z',lx,lq:[0.03],tuft:lx.map(x=>[x,0.03]),deep:0.008}); apr.translate(0,0.225,0.41);
+    part(mergeGeometries([top,apr]),6,{mk:'10',label:true,group:'seat',move:V(0,0.5,0.2)});
+    [-0.75,0.75].forEach((x,i)=>{ const z=0.41, pl=box(x-0.03,0.056,z-0.025,x+0.03,0.059,z+0.025), f1=box(x-0.016,0.018,z-0.012,x-0.013,0.057,z+0.012), f2=box(x+0.013,0.018,z-0.012,x+0.016,0.057,z+0.012);
+      part(mergeGeometries([pl,f1,f2,rod(V(x-0.018,0.025,z),V(x+0.018,0.025,z),0.004,12),rod(V(x-0.011,0.025,z),V(x+0.011,0.025,z),0.025,36)].map(q=>strip(nz(q)))),6,{mk:'11',label:i===1,mat:'plastic',group:'seat',move:V(0,0,0.35)});
+      [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b],k)=>joint(6,V(x+a*0.022,0.056,z+b*0.018),V(0,1,0),{bolt:'screw:4x16',thru:0.003,boltName:'Саморез 4×16'},{group:'seat',detail:i===1&&k===3})); });
+    // 9. подушки
+    [-1,1].forEach((s,i)=>{ const g=soft(0.95,0.45,0.13,0.06,{axis:'z',both:true,puff:0.03,tuft:[[-0.2,0.02],[0.2,0.02],[0,0.02]],deep:0.015,lq:[0.02]}); g.rotateX(-0.2); g.translate(s*0.485,0.655,-0.165);
+      part(g,8,{mk:'12',label:i===1,mat:'pillow',move:V(0,0.45,0.2)}); });
+  }
+});
+</script>
+</body>
+</html>
