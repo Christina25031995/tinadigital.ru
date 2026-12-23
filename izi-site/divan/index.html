@@ -6,12 +6,12 @@
 <title>3D-инструкция: диван-еврокнижка | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=121801">
+<link rel="stylesheet" href="../assets/viewer.css?v=122401">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, box, rod, mergeGeometries} from '../assets/viewer.js?v=121901';
+import {createViewer, THREE, V, box, rod, mergeGeometries} from '../assets/viewer.js?v=122401';
 import {mergeVertices, toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 /* Размеры из карточки товара: 219×92×75 см, сиденье 197 см, высота сиденья 43 см, подлокотник 11×55 см,
    ящик 188×51×24 см, подушки 95×45×20 см, ножки 5 см (4 шт.).
@@ -49,7 +49,7 @@ float nap=nn(vNap*9.)*.6+nn(vNap*34.)*.4; diffuseColor.rgb*=.86+.28*nap;
 totalEmissiveRadiance+=uNap*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.2)*(.35+.3*nap);`); }});
 const SCR='Крестовая отвёртка', DR=[['drill','Шуруповёрт']], drv=[['screwdriver',SCR]];
 
-createViewer({ detailFromBolt:true, detailDist:0.34,
+createViewer({ register:true, detailFromBolt:true, detailDist:0.34,
   title:'Диван-еврокнижка', subtitle:'219 × 92 × 75 см, ящик для белья',
   note:'Демо по фото и размерам из карточки товара. Крепёж уточним по схеме фабрики.',
   introText:'Разложите детали и сверьте количество с карточками на каждом шаге. Если чего-то не хватает, это видно до начала сборки.',

@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
 <link rel="stylesheet" href="/assets/nav/mobile-nav.css">
-<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12191903">
+<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12240025">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TINA DIGITAL", "item": "https://tinadigital.ru/"}, {"@type": "ListItem", "position": 2, "name": "3D-инструкции по сборке", "item": "https://tinadigital.ru/3d-instrukcii/"}, {"@type": "ListItem", "position": 3, "name": "Кабинет", "item": "https://tinadigital.ru/3d-instrukcii/vhod/"}]}</script>
 </head>
 <body>
@@ -72,22 +72,23 @@
     <p class="note-reg">Как выглядят кабинеты с&nbsp;примером данных: <a class="link" href="/3d-instrukcii/kabinet/">покупателя</a> и&nbsp;<a class="link" href="/3d-instrukcii/brand/">производителя</a>.</p>
   </div>
   <script>(()=>{
-  if(!/izi-3d\.ru$/.test(location.hostname)&&!/^localhost|127\./.test(location.hostname)){location.replace('https://izi-3d.ru/vhod/'+location.hash);return;}
-  if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.replace('https://'+location.host+location.pathname+location.hash);return;}
+  if(!/izi-3d\.ru$/.test(location.hostname)&&!/^localhost|127\./.test(location.hostname)){location.replace('https://izi-3d.ru/vhod/'+location.search+location.hash);return;}
+  if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search+location.hash);return;}
   const API='/api/?a=',post=(a,d)=>fetch(API+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Izi':'1'},body:JSON.stringify(d)}).then(r=>r.json());
   const $=s=>document.querySelector(s),f=$('#regf'),lf=$('#logf');let role='buyer';
-  fetch(API+'me',{credentials:'same-origin'}).then(r=>r.json()).then(j=>{if(j.user)location.replace('/lk/')}).catch(()=>{});
+  fetch(API+'me',{credentials:'same-origin'}).then(r=>r.json()).then(j=>{if(j.user&&(j.user.role==='buyer'||!new URLSearchParams(location.search).has('p')))location.replace('/lk/'+location.search)}).catch(()=>{});
   const mode=m=>{document.querySelectorAll('.tabs2 button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#mReg').hidden=m!=='reg';$('#mLogin').hidden=m!=='login';};
   document.querySelectorAll('.tabs2 button').forEach(b=>b.onclick=()=>mode(b.dataset.m));
   const setRole=r=>{role=r;document.querySelectorAll('.who button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
     f.querySelectorAll('[data-for]').forEach(d=>{d.hidden=d.dataset.for!==r;d.querySelectorAll('[data-req]').forEach(i=>i.required=d.dataset.for===r)});};
   document.querySelectorAll('.who button').forEach(b=>b.onclick=()=>setRole(b.dataset.r));
+  const q=new URLSearchParams(location.search);if(q.get('sn'))f.serial.value=q.get('sn').slice(0,40);if(q.get('p'))f.product.value=q.get('p').slice(0,150);
   if(location.hash==='#login')mode('login');if(location.hash==='#brand')setRole('brand');
   f.addEventListener('submit',async e=>{e.preventDefault();const m=f.querySelector('.msg');if(!f.reportValidity())return;m.textContent='Создаём кабинет…';
     const d=Object.fromEntries(new FormData(f));d.role=role;d.agree=!!f.agree.checked;d.mail_ok=!!f.mail_ok.checked;
     try{const j=await post('register',d);if(!j.ok)throw j.error;if(window.tinaGoal)window.tinaGoal('reg_'+role);location.href='/lk/';}catch(x){m.textContent=typeof x==='string'?x:'Не получилось. Попробуйте ещё раз.';}});
   lf.addEventListener('submit',async e=>{e.preventDefault();const m=lf.querySelector('.msg');m.textContent='Входим…';
-    try{const j=await post('login',Object.fromEntries(new FormData(lf)));if(!j.ok)throw j.error;location.href='/lk/';}catch(x){m.textContent=typeof x==='string'?x:'Не получилось. Попробуйте ещё раз.';}});
+    try{const j=await post('login',Object.fromEntries(new FormData(lf)));if(!j.ok)throw j.error;location.href='/lk/'+location.search;}catch(x){m.textContent=typeof x==='string'?x:'Не получилось. Попробуйте ещё раз.';}});
   })();</script>
 </section>
 <style>

@@ -101,6 +101,9 @@ const FIX_ICON = {
 export function createViewer(cfg){
   const Q = new URLSearchParams(location.search);
   const FREEZE = Q.has('t') ? parseFloat(Q.get('t')) : null;
+  // серийный номер из QR (?sn=...): передаём дальше в регистрацию товара
+  const SN = (Q.get('sn')||'').replace(/[^A-Za-z0-9-]/g,'').slice(0,40);
+  const REG = (/^(localhost|127\.)/.test(location.hostname)?'':'https://izi-3d.ru')+'/vhod/?'+new URLSearchParams({...(SN?{sn:SN}:{}),p:cfg.title});
   const steps = [{intro:true, title:'Что понадобится', desc:cfg.introText, tools:cfg.tools, parts:[], hw:[]}, ...cfg.steps];
   const N = steps.length;
 
@@ -292,8 +295,9 @@ export function createViewer(cfg){
     $('vfix').innerHTML = tools ? `<div class="row">${tools}</div>${st.toolNote?`<p>${st.toolNote}</p>`:''}` : '';
     $('vfix').style.display = tools ? '' : 'none';
     const sh = (st.shop||[]).map(([nm,nt])=>`<a class="si" href="#" onclick="return false"><b>${nm}</b><span>${nt}</span></a>`).join('');
-    const wr = st.warranty ? `<form class="wr" onsubmit="this.innerHTML='<b>Гарантия активирована</b><span>Демо: данные никуда не отправляются</span>';return false"><b>Активируйте гарантию</b><span>${cfg.warrantyNote||'2 года вместо 1, напомним об уходе перед сезоном'}</span><div><input type="email" required placeholder="email"><button>OK</button></div><label><input type="checkbox" required> Согласен на обработку данных</label></form>` : '';
-    $('vshop').innerHTML = sh ? `<div class="sh"><i>Пригодится</i>${sh}</div>${wr}` : wr;
+    const wr = st.warranty && cfg.register ? `<div class="wr reg"><b>Зарегистрируйте товар</b><span>Если не хватит детали, закажете её в кабинете</span><a href="${REG}">Зарегистрировать</a></div>` : st.warranty ? `<form class="wr" onsubmit="this.innerHTML='<b>Гарантия активирована</b><span>Демо: данные никуда не отправляются</span>';return false"><b>Активируйте гарантию</b><span>${cfg.warrantyNote||'2 года вместо 1, напомним об уходе перед сезоном'}</span><div><input type="email" required placeholder="email"><button>OK</button></div><label><input type="checkbox" required> Согласен на обработку данных</label></form>` : '';
+    const shb = sh ? `<div class="sh"><i>Пригодится</i>${sh}</div>` : '';
+    $('vshop').innerHTML = cfg.register ? wr+shb : shb+wr;
     $('vshop').style.display = (sh||wr) ? '' : 'none';
     [...$('vscrub').children].forEach((el,i)=>{ el.className = i<cur?'done':(i===cur?'cur':''); });
     $('vprev').disabled = cur===0;
@@ -307,7 +311,7 @@ export function createViewer(cfg){
     if(FREEZE!==null){ const det = st.detail && FREEZE>=3.4; camera.position.copy(det?camDet:camOver); controls.target.copy(det?tgtDet:tgtOver); camAnim=null; }
     else setCamAnim(camOver,tgtOver,1);
     staticFasteners();
-    history.replaceState(null,'',`?step=${cur}${FREEZE!==null?'&t='+FREEZE:''}`);
+    history.replaceState(null,'',`?step=${cur}${FREEZE!==null?'&t='+FREEZE:''}${SN?'&sn='+SN:''}`);
   }
   let FOCUS=null, PIN=null, NOWK='';
   function setFocus(k){ FOCUS=k; [...$('vparts').children].forEach(el=>el.classList.toggle('sel', el.dataset.k===k)); applyFocus(); }

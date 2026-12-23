@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
 <link rel="stylesheet" href="/assets/nav/mobile-nav.css">
-<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12191903">
+<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12240025">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TINA DIGITAL", "item": "https://tinadigital.ru/"}, {"@type": "ListItem", "position": 2, "name": "3D-инструкции по сборке", "item": "https://tinadigital.ru/3d-instrukcii/"}, {"@type": "ListItem", "position": 3, "name": "Кабинет", "item": "https://tinadigital.ru/3d-instrukcii/vhod/"}]}</script>
 </head>
 <body>
@@ -37,8 +37,8 @@
     <div id="lkBody"><p class="note-reg">Загружаем…</p></div>
   </div>
   <script>(()=>{
-  if(!/izi-3d\.ru$/.test(location.hostname)&&!/^localhost|127\./.test(location.hostname)){location.replace('https://izi-3d.ru/lk/');return;}
-  if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.replace('https://'+location.host+location.pathname);return;}
+  if(!/izi-3d\.ru$/.test(location.hostname)&&!/^localhost|127\./.test(location.hostname)){location.replace('https://izi-3d.ru/lk/'+location.search);return;}
+  if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search);return;}
   const API='/api/?a=',B='/3d-instrukcii/';
   const get=a=>fetch(API+a,{credentials:'same-origin'}).then(r=>r.json());
   const post=(a,d)=>fetch(API+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Izi':'1'},body:JSON.stringify(d||{})}).then(r=>r.json());
@@ -52,7 +52,7 @@
   pf.addEventListener('submit',async e=>{e.preventDefault();const m=pf.querySelector('.msg');const j=await post('password',Object.fromEntries(new FormData(pf)));m.textContent=j.ok?'Пароль изменён.':(j.error||'Ошибка');if(j.ok)pf.reset();});
 
   async function load(){
-    const me=await get('me');if(!me.user){location.replace('/vhod/#login');return;}
+    const me=await get('me');if(!me.user){location.replace('/vhod/'+location.search+'#login');return;}
     const u=me.user;document.getElementById('lkWho').textContent=u.email+(u.company?' · '+u.company:'');
     if(u.role==='buyer')return buyer();if(u.role==='brand')return brand();if(u.role==='admin')return admin();
   }
@@ -77,6 +77,8 @@
     body.querySelectorAll('[data-req]').forEach(b=>b.onclick=()=>{const f=body.querySelector(`form[data-item="${b.dataset.req}"]`);f.hidden=!f.hidden;});
     body.querySelectorAll('form.rq').forEach(f=>form(f,d=>post('request',{...d,item:+f.dataset.item})));
     form($('#addf'),d=>post('add_item',d));
+    const q=new URLSearchParams(location.search),sn=(q.get('sn')||'').toUpperCase().replace(/[^A-Z0-9-]/g,''),pn=q.get('p')||'';
+    if((sn||pn)&&!j.items.some(i=>sn?i.serial===sn:(i.title||i.product_text)===pn)){const a=$('#addf');a.serial.value=sn;a.product.value=pn.slice(0,150);a.scrollIntoView({block:'center'});}
     $('#chkf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg');const r=await get('check&serial='+encodeURIComponent(f.serial.value));
       m.innerHTML=r.ok?(r.found?'<span class="bd ok">✓ Оригинал: '+E(r.product)+(r.brand?', '+E(r.brand):'')+'</span>':'<span class="bd warn">Такого номера нет в&nbsp;базе производителя</span>'):E(r.error);});
     $('#mailok').onchange=e=>post('mail_pref',{on:e.target.checked});
