@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .parts::-webkit-scrollbar{display:none}
 .pc{flex:none;width:96px;background:var(--card);border-radius:14px;padding:8px 8px 9px;box-shadow:0 10px 30px -18px rgba(0,0,0,.4),0 0 0 1px var(--line);text-align:center}
 .pc img{width:80px;height:66px;object-fit:contain;display:block;margin:0 auto 6px}
-.pc .mk{display:inline-block;font-weight:800;font-size:12px;color:#fff;background:var(--acc);border-radius:999px;padding:3px 8px}
+.pc .mk{display:inline-block;font-weight:800;font-size:12px;color:#fff;background:var(--ink);border-radius:999px;padding:3px 8px}
 .pc .q{font-size:12px;color:var(--mute);margin-left:4px;font-variant-numeric:tabular-nums}
 .pc .nm{font-size:11px;line-height:1.25;color:var(--mute);margin-top:5px;min-height:28px}
 .fix{flex:none;pointer-events:auto;background:var(--card);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px -18px rgba(0,0,0,.4),0 0 0 1px var(--line);max-width:330px}
@@ -86,7 +86,7 @@ body.embed .note,body.embed .hint{display:none}
 @media (max-width:760px){.shop{max-width:none}.shop .wr>span,.shop .wr label{display:none}}
 
 .pc{cursor:pointer;transition:box-shadow .2s, transform .2s}
-.pc.now,.pc.sel{box-shadow:0 0 0 2px var(--accent,#ff6b1a),0 10px 24px -14px rgba(255,107,26,.6);transform:translateY(-3px)}
+.pc.sel{box-shadow:0 0 0 2px var(--accent,#ff6b1a),0 10px 24px -14px rgba(255,107,26,.6);transform:translateY(-3px)}
 
 /* боковая панель, как в BILT: детали не закрывают модель */
 .rot{display:none}
@@ -129,3 +129,32 @@ body.side .note{max-width:min(300px,calc(100% - var(--sw) - 48px))}
 body.side .pc img{width:100%;max-width:80px} body.side .pc .nm{min-height:0} body.side .parts{gap:8px}
 .vrep{ position:fixed; z-index:5; right:clamp(16px,3vw,40px); bottom:clamp(90px,16vh,150px); width:clamp(64px,7vw,92px); height:clamp(64px,7vw,92px); border-radius:50%; background:#ff6b1a; color:#fff; display:grid; place-items:center; font-weight:700; font-size:clamp(24px,2.6vw,34px); line-height:1; letter-spacing:-.02em; box-shadow:0 6px 18px rgba(0,0,0,.15); pointer-events:none; }
 .vrep[hidden]{ display:none; }
+
+/* ракурсы */
+.views{position:fixed;right:20px;top:64px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.views button{background:var(--card);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;box-shadow:0 10px 30px -18px rgba(0,0,0,.4),0 0 0 1px var(--line);min-height:38px}
+.views button:hover{background:#fff} body.embed .views,body.embed .rate{display:none}
+/* оценка шага */
+.rate{position:fixed;right:20px;bottom:96px;z-index:6;width:min(300px,calc(100% - 40px));background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 18px 50px -20px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.rate[hidden]{display:none} .rate b{display:block;font-size:14.5px;line-height:1.3;padding-right:24px}
+.rate .x{position:absolute;right:6px;top:4px;width:36px;height:36px;font-size:20px;color:var(--mute)}
+.st5{display:flex;gap:2px;margin:6px 0 0 -6px} .st5 button{font-size:27px;line-height:1;width:44px;height:40px;color:#cfd3d1} .st5 button.on{color:var(--acc)} @media(hover:hover){.st5 button:hover{color:#f3a77c}}
+.rate form{display:flex;gap:6px;margin-top:8px} .rate input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px} .rate form button,.rate .rb{background:#111;color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600}
+.rate .rb{display:block;text-align:center;text-decoration:none;margin-top:10px}
+.bar .next.fin{background:#1f8a4c}
+.rot button{margin-top:10px;background:#111;color:#fff;border-radius:12px;padding:12px 18px;font-weight:600}
+@media (max-height:500px) and (orientation:landscape){ .views{top:8px;right:8px;gap:4px} .views button{padding:7px 11px;font-size:12px;min-height:34px} .rate{right:8px;bottom:60px;padding:10px 12px;width:260px} .st5 button{height:36px} }
+/* телефон вертикально: модель сверху, шаг и детали снизу */
+@media (max-width:820px) and (orientation:portrait){
+  body.side.port:not(.embed) .rot{display:none}
+  body.side.port{--sw:0px} body.side.port #stage{left:0;bottom:46%}
+  body.side.port .vside{top:54%;width:100%;padding:12px 12px 78px;border-right:0;border-top:1px solid var(--line);background:rgba(255,255,255,.9)}
+  body.side.port .bar{left:50%;width:calc(100% - 20px);bottom:10px} body.side.port .vtop{top:12px;left:14px}
+  body.side.port .parts{display:flex;overflow-x:auto} body.side.port .pc{width:92px;flex:none} body.side.port .pc .nm{display:block;font-size:11px}
+  body.side.port .views{top:10px;right:10px;flex-direction:row;gap:4px} body.side.port .views button{padding:7px 10px;font-size:12px;min-height:34px}
+  body.side.port .rate{left:12px;right:12px;width:auto;bottom:80px} body.side.port .vrep{bottom:48%;width:52px;height:52px;font-size:20px;right:12px}
+}
+/* название и место крепежа видно всегда, на любом экране */
+body.side .pc.hw{grid-column:1/-1;width:auto;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;text-align:left;min-height:0}
+body.side .pc.hw img{width:52px;height:43px;flex:none;margin:0} body.side .pc.hw .nm{display:block!important;font-size:12px;line-height:1.3;flex:1 1 calc(100% - 64px);margin:0} body.side .pc.hw .nm+.nm{flex-basis:100%;color:var(--mute);font-size:11.5px}
+body.side.port .pc.hw{width:210px}

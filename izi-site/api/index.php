@@ -10,6 +10,8 @@ const ADMIN_EMAIL = 'belovachristina@mail.ru';
 // bcrypt-хеш пароля админа (сам пароль в репозитории не хранится)
 const ADMIN_HASH = '$2y$12$BXoaupdV.iY7Zab7N48QweUDDoyPX/k2qkhf2/v0ypiBtQny.for.';
 const NOTIFY = 'belovachristina@mail.ru';
+// Версия оферты для производителей. Пустая строка: оферта ещё не опубликована, согласие не требуем.
+const OFFER = '';
 
 function out($d, int $code = 200) { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
 function err(string $m, int $code = 400) { out(['ok' => false, 'error' => $m], $code); }
@@ -39,7 +41,16 @@ function db(): PDO {
       status TEXT DEFAULT 'new', created TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, slug TEXT NOT NULL, sid TEXT NOT NULL, step INTEGER NOT NULL, total INTEGER NOT NULL, ms INTEGER DEFAULT 0, ts TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS ev_slug ON events(slug, sid);
+    CREATE TABLE IF NOT EXISTS ratings(slug TEXT NOT NULL, sid TEXT NOT NULL, step INTEGER NOT NULL, score INTEGER NOT NULL, comment TEXT DEFAULT '', ts TEXT NOT NULL, PRIMARY KEY(slug,sid,step));
+    CREATE TABLE IF NOT EXISTS clicks(id INTEGER PRIMARY KEY, slug TEXT NOT NULL, sid TEXT NOT NULL, step INTEGER NOT NULL, item TEXT NOT NULL, ts TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS attempts(ip TEXT NOT NULL, ts INTEGER NOT NULL);");
+  // новые поля к уже существующей базе
+  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT'], 'items' => ['bought TEXT'],
+          'products' => ['warranty_m INTEGER', 'care TEXT', 'docs TEXT', 'shop TEXT']];
+  foreach ($add as $tb => $cols) {
+    $have = array_column($p->query("PRAGMA table_info($tb)")->fetchAll(), 'name');
+    foreach ($cols as $c) if (!in_array(explode(' ', $c)[0], $have, true)) $p->exec("ALTER TABLE $tb ADD COLUMN $c DEFAULT " . (substr($c, -7) === 'INTEGER' ? '0' : "''"));
+  }
   return $p;
 }
 function now(): string { return date('c'); }
@@ -56,6 +67,23 @@ function notify(string $subj, string $text): void {
   @mail(NOTIFY, '=?UTF-8?B?' . base64_encode($subj) . '?=', $text, "From: izi <noreply@$host>\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit", "-fnoreply@$host");
 }
 
+function phone_ok(string $p): ?string { $d = preg_replace('/\D/', '', $p); if (strlen($d) === 11 && $d[0] === '8') $d[0] = '7'; if (strlen($d) === 10) $d = '7' . $d; return strlen($d) >= 11 && strlen($d) <= 15 ? '+' . $d : null; }
+function inn_ok(string $i): bool {
+  if (!preg_match('/^(\d{10}|\d{12})$/', $i) || !(int)$i) return false;
+  $c = function (array $k) use ($i) { $s = 0; foreach ($k as $n => $w) $s += $w * (int)$i[$n]; return $s % 11 % 10; };
+  if (strlen($i) === 10) return $c([2,4,10,3,5,9,4,6,8]) === (int)$i[9];
+  return $c([7,2,4,10,3,5,9,4,6,8]) === (int)$i[10] && $c([3,7,2,4,10,3,5,9,4,6,8]) === (int)$i[11];
+}
+function slug_norm($s): string { return preg_replace('/[^a-z0-9-]/', '', strtolower(s($s, 60))); }
+function date_ok($d): string { $d = s($d, 10); return preg_match('/^20\d\d-\d\d-\d\d$/', $d) && $d <= date('Y-m-d') ? $d : ''; }
+// Товар по номеру с наклейки, а если номера нет в базе, то по адресу инструкции, с которой пришёл покупатель.
+function product_for(string $serial, string $slug): ?int {
+  if ($serial !== '' && ($p = product_by_serial($serial))) return (int)$p['id'];
+  if ($slug === '') return null;
+  $q = db()->prepare('SELECT id FROM products WHERE slug=? ORDER BY brand_id IS NULL, id DESC'); $q->execute([$slug]);
+  $id = $q->fetchColumn(); return $id ? (int)$id : null;
+}
+
 $a = $_GET['a'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -67,6 +95,21 @@ if ($a === 'track') {
   if ($slug === '' || $sid === '' || $step < 0 || $total < 1 || $total > 400 || $step > $total) { http_response_code(204); exit; }
   db()->prepare('INSERT INTO events(slug,sid,step,total,ms,ts) VALUES(?,?,?,?,?,?)')->execute([$slug, $sid, $step, $total, $ms, now()]);
   http_response_code(204); exit;
+}
+
+// Оценка шага и переход к товару из инструкции: тоже анонимно.
+if ($a === 'rate' || $a === 'click') {
+  $b = body(); $slug = slug_norm($b['slug'] ?? ''); $sid = preg_replace('/[^a-z0-9]/', '', strtolower(s($b['sid'] ?? '', 40))); $step = (int)($b['step'] ?? 0);
+  http_response_code(204); if ($slug === '' || $sid === '' || $step < 1 || $step > 400) exit;
+  if ($a === 'rate') {
+    $score = (int)($b['score'] ?? 0); if ($score < 1 || $score > 5) exit;
+    db()->prepare("INSERT INTO ratings(slug,sid,step,score,comment,ts) VALUES(?,?,?,?,?,?) ON CONFLICT(slug,sid,step) DO UPDATE SET score=excluded.score, comment=CASE WHEN excluded.comment='' THEN ratings.comment ELSE excluded.comment END, ts=excluded.ts")
+      ->execute([$slug, $sid, $step, $score, s($b['comment'] ?? '', 300), now()]);
+  } else {
+    $item = s($b['item'] ?? '', 100); if ($item === '') exit;
+    db()->prepare('INSERT INTO clicks(slug,sid,step,item,ts) VALUES(?,?,?,?,?)')->execute([$slug, $sid, $step, $item, now()]);
+  }
+  exit;
 }
 
 // Дальше только с нашего сайта.
@@ -84,7 +127,7 @@ session_start();
 
 function me(): ?array {
   if (empty($_SESSION['uid'])) return null;
-  $q = db()->prepare('SELECT id,role,email,name,company,approved FROM users WHERE id=?'); $q->execute([$_SESSION['uid']]);
+  $q = db()->prepare('SELECT id,role,email,name,company,approved,phone,city,inn,offer_ver FROM users WHERE id=?'); $q->execute([$_SESSION['uid']]);
   return $q->fetch() ?: null;
 }
 function need(string $role): array {
@@ -129,18 +172,23 @@ try {
     $mailOk = !empty($b['mail_ok']) ? now() : null;
     if ($role === 'brand') {
       $company = s($b['company'] ?? '', 150); if ($company === '') err('Укажите компанию');
-      db()->prepare('INSERT INTO users(role,email,pass,name,company,phone,where_sell,note,approved,consent_pd,consent_mail,created) VALUES(?,?,?,?,?,?,?,?,0,?,?,?)')
-        ->execute(['brand', $email, password_hash($pass, PASSWORD_DEFAULT), s($b['name'] ?? '', 100), $company, s($b['phone'] ?? '', 40), s($b['where'] ?? ''), s($b['products'] ?? '', 500), now(), $mailOk, now()]);
+      $inn = preg_replace('/\D/', '', (string)($b['inn'] ?? '')); if (!inn_ok($inn)) err('Проверьте ИНН: 10 цифр у компании, 12 у ИП');
+      $phone = phone_ok((string)($b['phone'] ?? '')); if (!$phone) err('Проверьте номер телефона');
+      if (OFFER !== '' && empty($b['offer'])) err('Нужно согласие с офертой');
+      db()->prepare('INSERT INTO users(role,email,pass,name,company,phone,where_sell,note,approved,consent_pd,consent_mail,created,inn,offer_at,offer_ver,offer_ip) VALUES(?,?,?,?,?,?,?,?,0,?,?,?,?,?,?,?)')
+        ->execute(['brand', $email, password_hash($pass, PASSWORD_DEFAULT), s($b['name'] ?? '', 100), $company, $phone, s($b['where'] ?? ''), s($b['products'] ?? '', 500), now(), $mailOk, now(), $inn, OFFER !== '' ? now() : '', OFFER, OFFER !== '' ? ($_SERVER['REMOTE_ADDR'] ?? '') : '']);
       $id = (int)db()->lastInsertId();
-      notify("izi: регистрация производителя, $company", "Компания: $company\nИмя: " . s($b['name'] ?? '') . "\nEmail: $email\nТелефон: " . s($b['phone'] ?? '') . "\nГде продаёт: " . s($b['where'] ?? '') . "\nТовары: " . s($b['products'] ?? '', 500) . "\n\nОдобрить: https://izi-3d.ru/lk/");
+      notify("izi: регистрация производителя, $company", "Компания: $company\nИНН: $inn\nИмя: " . s($b['name'] ?? '') . "\nEmail: $email\nТелефон: $phone\nГде продаёт: " . s($b['where'] ?? '') . "\nТовары: " . s($b['products'] ?? '', 500) . "\n\nОдобрить: https://izi-3d.ru/lk/");
     } else {
-      db()->prepare('INSERT INTO users(role,email,pass,approved,consent_pd,consent_mail,created) VALUES(?,?,?,1,?,?,?)')
-        ->execute(['buyer', $email, password_hash($pass, PASSWORD_DEFAULT), now(), $mailOk, now()]);
+      $phone = phone_ok((string)($b['phone'] ?? '')); if (!$phone) err('Проверьте номер телефона');
+      $city = s($b['city'] ?? '', 80); if (mb_strlen($city) < 2) err('Укажите город');
+      db()->prepare('INSERT INTO users(role,email,pass,name,phone,city,approved,consent_pd,consent_mail,created) VALUES(?,?,?,?,?,?,1,?,?,?)')
+        ->execute(['buyer', $email, password_hash($pass, PASSWORD_DEFAULT), s($b['name'] ?? '', 100), $phone, $city, now(), $mailOk, now()]);
       $id = (int)db()->lastInsertId();
-      $serial = serial_norm(s($b['serial'] ?? '', 40)); $pt = s($b['product'] ?? '', 150);
+      $serial = serial_norm(s($b['serial'] ?? '', 40)); $pt = s($b['product'] ?? '', 150); $slug = slug_norm($b['slug'] ?? '');
       if ($serial !== '' || $pt !== '') {
-        $p = $serial !== '' ? product_by_serial($serial) : null;
-        db()->prepare('INSERT INTO items(user_id,product_id,product_text,serial,created) VALUES(?,?,?,?,?)')->execute([$id, $p['id'] ?? null, $pt, $serial, now()]);
+        $pid = product_for($serial, $slug);
+        db()->prepare('INSERT INTO items(user_id,product_id,product_text,serial,created) VALUES(?,?,?,?,?)')->execute([$id, $pid, $pt, $serial, now()]);
       }
     }
     login_user($id); out(['ok' => true, 'role' => $role]);
@@ -174,7 +222,7 @@ try {
   // ---------- покупатель ----------
   case 'buyer':
     $u = need('buyer');
-    $q = db()->prepare('SELECT i.id,i.product_text,i.serial,i.created,p.title,p.slug,b.company FROM items i LEFT JOIN products p ON p.id=i.product_id LEFT JOIN users b ON b.id=p.brand_id WHERE i.user_id=? ORDER BY i.id DESC');
+    $q = db()->prepare('SELECT i.id,i.product_text,i.serial,i.created,i.bought,p.title,p.slug,p.warranty_m,p.care,p.docs,p.shop,b.company,(SELECT COUNT(*) FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id) verified FROM items i LEFT JOIN products p ON p.id=i.product_id LEFT JOIN users b ON b.id=p.brand_id WHERE i.user_id=? ORDER BY i.id DESC');
     $q->execute([$u['id']]); $items = $q->fetchAll();
     $r = db()->prepare('SELECT r.id,r.part,r.qty,r.status,r.created,COALESCE(p.title,i.product_text) product FROM requests r JOIN items i ON i.id=r.item_id LEFT JOIN products p ON p.id=i.product_id WHERE i.user_id=? ORDER BY r.id DESC');
     $r->execute([$u['id']]);
@@ -186,9 +234,14 @@ try {
     $u = need('buyer'); $b = body();
     $serial = serial_norm(s($b['serial'] ?? '', 40)); $pt = s($b['product'] ?? '', 150);
     if ($serial === '' && $pt === '') err('Укажите товар или серийный номер');
-    $p = $serial !== '' ? product_by_serial($serial) : null;
-    db()->prepare('INSERT INTO items(user_id,product_id,product_text,serial,created) VALUES(?,?,?,?,?)')->execute([$u['id'], $p['id'] ?? null, $pt, $serial, now()]);
-    out(['ok' => true, 'found' => (bool)$p]);
+    $pid = product_for($serial, slug_norm($b['slug'] ?? ''));
+    db()->prepare('INSERT INTO items(user_id,product_id,product_text,serial,created) VALUES(?,?,?,?,?)')->execute([$u['id'], $pid, $pt, $serial, now()]);
+    out(['ok' => true, 'found' => (bool)$pid]);
+
+  case 'warranty':
+    if ($method !== 'POST') err('Только POST', 405);
+    $u = need('buyer'); $b = body(); $d = date_ok($b['bought'] ?? ''); if ($d === '') err('Укажите дату покупки');
+    db()->prepare('UPDATE items SET bought=? WHERE id=? AND user_id=?')->execute([$d, (int)($b['item'] ?? 0), $u['id']]); out(['ok' => true]);
 
   case 'request':
     if ($method !== 'POST') err('Только POST', 405);
@@ -198,7 +251,7 @@ try {
     $part = s($b['part'] ?? '', 150); if ($part === '') err('Какая деталь нужна?');
     $qty = max(1, min(99, (int)($b['qty'] ?? 1)));
     db()->prepare('INSERT INTO requests(item_id,part,qty,created) VALUES(?,?,?,?)')->execute([$it['id'], $part, $qty, now()]);
-    notify('izi: заявка на деталь', "Товар: {$it['t']}\nДеталь: $part × $qty\nПокупатель: {$u['email']}");
+    notify('izi: заявка на деталь', "Товар: {$it['t']}\nДеталь: $part × $qty\nПокупатель: {$u['email']}, {$u['phone']}, {$u['city']}");
     out(['ok' => true]);
 
   case 'mail_pref':
@@ -208,56 +261,84 @@ try {
 
   // ---------- производитель ----------
   case 'brand':
-    $u = need('brand');
-    if (!(int)$u['approved']) out(['ok' => true, 'user' => $u, 'pending' => true]);
-    $q = db()->prepare('SELECT id,title,slug FROM products WHERE brand_id=? ORDER BY id'); $q->execute([$u['id']]); $products = $q->fetchAll();
+    // Производитель видит свои товары, админ видит все вместе с демо.
+    $u = need('any'); if ($u['role'] === 'buyer') err('Нет доступа', 403);
+    $days = (int)($_GET['days'] ?? 30); if (!in_array($days, [7, 30, 90, 365], true)) $days = 30;
+    $from = date('Y-m-d', time() - 86400 * ($days - 1));
+    $pending = $u['role'] === 'brand' && !(int)$u['approved'];
+    if ($u['role'] === 'admin') $products = db()->query('SELECT id,title,slug FROM products ORDER BY id')->fetchAll();
+    else { $q = db()->prepare('SELECT id,title,slug FROM products WHERE brand_id=? ORDER BY id'); $q->execute([$u['id']]); $products = $pending ? [] : $q->fetchAll(); }
+    $daily = []; $comments = []; $clicks = []; $seen = [];
     foreach ($products as &$p) {
-      $p['opens'] = 0; $p['finished'] = 0; $p['steps'] = [];
+      $p += ['opens' => 0, 'finished' => 0, 'total_s' => 0, 'steps' => []];
       if ($p['slug'] === '') continue;
-      $e = db()->prepare("SELECT sid, MAX(step) mx, MAX(total) total FROM events WHERE slug=? AND ts >= ? GROUP BY sid");
-      $e->execute([$p['slug'], date('c', time() - 86400 * 90)]); $rows = $e->fetchAll();
+      $sl = $p['slug'];
+      $e = db()->prepare('SELECT sid, MAX(step) mx, MAX(total) total, MIN(ts) ts FROM events WHERE slug=? AND ts >= ? GROUP BY sid'); $e->execute([$sl, $from]); $rows = $e->fetchAll();
       $p['opens'] = count($rows); $total = 0; foreach ($rows as $r) $total = max($total, (int)$r['total']);
       $p['finished'] = count(array_filter($rows, fn($r) => (int)$r['mx'] >= (int)$r['total']));
+      $first = !isset($seen[$sl]); $seen[$sl] = 1;
+      if ($first) foreach ($rows as $r) { $d = substr($r['ts'], 0, 10); $daily[$d] = ($daily[$d] ?? 0) + 1; }
       $reach = array_fill(1, max(1, $total), 0);
       foreach ($rows as $r) for ($i = 1; $i <= min((int)$r['mx'], $total); $i++) $reach[$i]++;
-      $t = db()->prepare("SELECT step, ms FROM events WHERE slug=? AND ms > 0 AND ms < 1800000 AND ts >= ?");
-      $t->execute([$p['slug'], date('c', time() - 86400 * 90)]); $times = [];
-      foreach ($t->fetchAll() as $r) $times[(int)$r['step']][] = (int)$r['ms'];
+      $x = db()->prepare('SELECT step, ms FROM events WHERE slug=? AND ms > 0 AND ms < 1800000 AND ts >= ?'); $x->execute([$sl, $from]); $times = [];
+      foreach ($x->fetchAll() as $r) $times[(int)$r['step']][] = (int)$r['ms'];
+      $x = db()->prepare('SELECT step, AVG(score) a, COUNT(*) n FROM ratings WHERE slug=? AND ts >= ? GROUP BY step'); $x->execute([$sl, $from]); $rate = [];
+      foreach ($x->fetchAll() as $r) $rate[(int)$r['step']] = $r;
       for ($i = 1; $i <= $total; $i++) {
-        $m = $times[$i] ?? []; sort($m); $med = $m ? $m[intdiv(count($m), 2)] : 0;
-        $p['steps'][] = ['step' => $i, 'reached' => $reach[$i] ?? 0, 'median_s' => (int)round($med / 1000)];
+        $m = $times[$i] ?? []; sort($m); $med = (int)round(($m ? $m[intdiv(count($m), 2)] : 0) / 1000); $p['total_s'] += $med;
+        $p['steps'][] = ['step' => $i, 'reached' => $reach[$i] ?? 0, 'median_s' => $med, 'score' => isset($rate[$i]) ? round((float)$rate[$i]['a'], 1) : null, 'votes' => (int)($rate[$i]['n'] ?? 0)];
       }
+      if (!$first) continue;
+      $x = db()->prepare("SELECT step,score,comment,ts FROM ratings WHERE slug=? AND ts >= ? AND comment<>'' ORDER BY ts DESC LIMIT 100"); $x->execute([$sl, $from]);
+      foreach ($x->fetchAll() as $r) $comments[] = $r + ['product' => $p['title'], 'slug' => $sl];
+      $x = db()->prepare('SELECT item, step, COUNT(*) n FROM clicks WHERE slug=? AND ts >= ? GROUP BY item, step ORDER BY n DESC'); $x->execute([$sl, $from]);
+      foreach ($x->fetchAll() as $r) $clicks[] = $r + ['product' => $p['title']];
     }
-    unset($p);
+    unset($p); usort($comments, fn($x, $y) => strcmp($y['ts'], $x['ts']));
     $ids = array_column($products, 'id') ?: [0]; $in = implode(',', array_map('intval', $ids));
-    $buyers = db()->query("SELECT u.email, COALESCE(p.title,'') product, i.serial, i.created, u.consent_mail FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.product_id IN ($in) ORDER BY i.id DESC LIMIT 500")->fetchAll();
+    $buyers = db()->query("SELECT u.email, u.name, u.phone, u.city, p.title product, i.serial, i.created, i.bought, p.warranty_m, u.consent_mail FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.product_id IN ($in) ORDER BY i.id DESC LIMIT 500")->fetchAll();
     foreach ($buyers as &$x) { $x['mail_ok'] = (bool)$x['consent_mail']; unset($x['consent_mail']); } unset($x);
-    $reqs = db()->query("SELECT r.id,r.part,r.qty,r.status,r.created,p.title product,u.email FROM requests r JOIN items i ON i.id=r.item_id JOIN products p ON p.id=i.product_id JOIN users u ON u.id=i.user_id WHERE i.product_id IN ($in) ORDER BY r.id DESC LIMIT 300")->fetchAll();
+    $reqs = db()->query("SELECT r.id,r.part,r.qty,r.status,r.created,p.title product,u.email,u.phone,u.city FROM requests r JOIN items i ON i.id=r.item_id JOIN products p ON p.id=i.product_id JOIN users u ON u.id=i.user_id WHERE i.product_id IN ($in) ORDER BY r.id DESC LIMIT 300")->fetchAll();
     $serials = db()->query("SELECT COUNT(*) FROM serials WHERE product_id IN ($in)")->fetchColumn();
-    out(['ok' => true, 'user' => $u, 'products' => $products, 'buyers' => $buyers, 'requests' => $reqs, 'serials' => (int)$serials]);
+    // подозрительные номера: нет в базе или зарегистрирован больше одного раза
+    $auth = db()->query("SELECT i.serial, i.created, u.city, p.title product, 'unknown' kind FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.product_id IN ($in) AND i.serial<>'' AND NOT EXISTS(SELECT 1 FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id)
+      UNION ALL SELECT i.serial, MAX(i.created), '', p.title, 'repeat' FROM items i JOIN products p ON p.id=i.product_id WHERE i.product_id IN ($in) AND i.serial<>'' GROUP BY i.serial, i.product_id HAVING COUNT(DISTINCT i.user_id) > 1")->fetchAll();
+    ksort($daily);
+    out(['ok' => true, 'user' => $u, 'pending' => $pending, 'days' => $days, 'from' => $from, 'offer' => OFFER, 'products' => $products, 'daily' => (object)$daily, 'buyers' => $buyers, 'requests' => $reqs, 'serials' => (int)$serials, 'comments' => $comments, 'clicks' => $clicks, 'auth' => $auth]);
+
+  case 'company':
+    // Дозаполнение для тех, кто зарегистрировался до появления ИНН и оферты.
+    if ($method !== 'POST') err('Только POST', 405);
+    $u = need('brand'); $b = body(); $inn = preg_replace('/\D/', '', (string)($b['inn'] ?? '')); if (!inn_ok($inn)) err('Проверьте ИНН: 10 цифр у компании, 12 у ИП');
+    if (OFFER !== '' && empty($b['offer'])) err('Нужно согласие с офертой');
+    db()->prepare('UPDATE users SET inn=?, offer_at=?, offer_ver=?, offer_ip=? WHERE id=?')->execute([$inn, OFFER !== '' ? now() : '', OFFER, OFFER !== '' ? ($_SERVER['REMOTE_ADDR'] ?? '') : '', $u['id']]); out(['ok' => true]);
 
   case 'req_status':
     if ($method !== 'POST') err('Только POST', 405);
-    $u = need('brand'); if (!(int)$u['approved']) err('Кабинет ещё не открыт', 403); $b = body();
+    $u = need('any'); if ($u['role'] !== 'admin' && ($u['role'] !== 'brand' || !(int)$u['approved'])) err('Кабинет ещё не открыт', 403); $b = body();
     $st = in_array($b['status'] ?? '', ['new', 'sent', 'done'], true) ? $b['status'] : 'sent';
-    $q = db()->prepare('UPDATE requests SET status=? WHERE id=? AND item_id IN (SELECT i.id FROM items i JOIN products p ON p.id=i.product_id WHERE p.brand_id=?)');
-    $q->execute([$st, (int)($b['id'] ?? 0), $u['id']]); out(['ok' => true]);
+    $q = db()->prepare('UPDATE requests SET status=? WHERE id=? AND item_id IN (SELECT i.id FROM items i JOIN products p ON p.id=i.product_id WHERE p.brand_id=? OR ?)');
+    $q->execute([$st, (int)($b['id'] ?? 0), $u['id'], $u['role'] === 'admin' ? 1 : 0]); out(['ok' => true]);
 
   case 'export':
     $u = need('brand'); if (!(int)$u['approved']) err('Кабинет ещё не открыт', 403);
     header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="izi-pokupateli.csv"');
-    $q = db()->prepare('SELECT u.email, p.title, i.serial, i.created, CASE WHEN u.consent_mail IS NULL THEN "нет" ELSE "да" END FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE p.brand_id=?');
+    $q = db()->prepare('SELECT u.email, u.phone, u.city, p.title, i.serial, i.created, i.bought, CASE WHEN u.consent_mail IS NULL THEN "нет" ELSE "да" END FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE p.brand_id=?');
     $q->execute([$u['id']]); $f = fopen('php://output', 'w'); fwrite($f, "\xEF\xBB\xBF");
-    fputcsv($f, ['email', 'товар', 'серийный номер', 'дата', 'согласие на рассылки'], ';');
-    foreach ($q->fetchAll(PDO::FETCH_NUM) as $row) fputcsv($f, $row, ';'); exit;
+    fputcsv($f, ['email', 'телефон', 'город', 'товар', 'серийный номер', 'дата регистрации', 'дата покупки', 'согласие на рассылки'], ';');
+    foreach ($q->fetchAll(PDO::FETCH_NUM) as $row) fputcsv($f, array_map(fn($c) => preg_match('/^[=+\-@]\D/', (string)$c) ? "'" . $c : $c, $row), ';'); exit;
 
   // ---------- админ ----------
   case 'admin':
     need('admin');
-    $brands = db()->query("SELECT id,email,name,company,phone,where_sell,note,approved,created FROM users WHERE role='brand' ORDER BY approved, id DESC")->fetchAll();
-    $products = db()->query("SELECT p.id,p.title,p.slug,p.brand_id,u.company,(SELECT COUNT(*) FROM serials s WHERE s.product_id=p.id) serials FROM products p LEFT JOIN users u ON u.id=p.brand_id ORDER BY p.id DESC")->fetchAll();
+    $brands = db()->query("SELECT id,email,name,company,phone,where_sell,note,approved,created,inn,offer_at,offer_ver FROM users WHERE role='brand' ORDER BY approved, id DESC")->fetchAll();
+    $products = db()->query("SELECT p.id,p.title,p.slug,p.brand_id,p.warranty_m,p.care,p.docs,p.shop,u.company,(SELECT COUNT(*) FROM serials s WHERE s.product_id=p.id) serials FROM products p LEFT JOIN users u ON u.id=p.brand_id ORDER BY p.id DESC")->fetchAll();
     $counts = db()->query("SELECT (SELECT COUNT(*) FROM users WHERE role='buyer') buyers, (SELECT COUNT(*) FROM requests) requests, (SELECT COUNT(DISTINCT sid) FROM events) opens")->fetch();
-    out(['ok' => true, 'brands' => $brands, 'products' => $products, 'counts' => $counts]);
+    $buyers = db()->query("SELECT id,email,name,phone,city,created,(SELECT COUNT(*) FROM items i WHERE i.user_id=users.id) items FROM users WHERE role='buyer' ORDER BY id DESC LIMIT 300")->fetchAll();
+    // заявки с формы «Пилот» пишет send.php
+    $leads = []; $lf = dirname(__DIR__) . '/.leads.log';
+    if (is_file($lf)) foreach (array_slice(array_reverse(file($lf, FILE_IGNORE_NEW_LINES)), 0, 100) as $l) { $c = explode("\t", $l) + array_fill(0, 6, ''); $leads[] = ['ts' => $c[0], 'kind' => $c[1], 'company' => $c[2], 'product' => $c[3], 'contact' => $c[4], 'name' => $c[5]]; }
+    out(['ok' => true, 'user' => me(), 'brands' => $brands, 'products' => $products, 'counts' => $counts, 'buyers' => $buyers, 'leads' => $leads]);
 
   case 'approve':
     if ($method !== 'POST') err('Только POST', 405);
@@ -269,7 +350,10 @@ try {
     need('admin'); $b = body();
     $title = s($b['title'] ?? '', 150); if ($title === '') err('Название товара');
     $slug = preg_replace('/[^a-z0-9-]/', '', strtolower(s($b['slug'] ?? '', 60)));
-    db()->prepare('INSERT INTO products(brand_id,slug,title,created) VALUES(?,?,?,?)')->execute([(int)($b['brand'] ?? 0) ?: null, $slug, $title, now()]);
+    $ml = fn($k) => mb_substr(trim(str_replace("\r", '', (string)($b[$k] ?? ''))), 0, 2000);
+    $v = [(int)($b['brand'] ?? 0) ?: null, $slug, $title, max(0, min(240, (int)($b['warranty_m'] ?? 0))), $ml('care'), $ml('docs'), $ml('shop')];
+    if ((int)($b['id'] ?? 0)) db()->prepare('UPDATE products SET brand_id=?,slug=?,title=?,warranty_m=?,care=?,docs=?,shop=? WHERE id=?')->execute([...$v, (int)$b['id']]);
+    else db()->prepare('INSERT INTO products(brand_id,slug,title,warranty_m,care,docs,shop,created) VALUES(?,?,?,?,?,?,?,?)')->execute([...$v, now()]);
     out(['ok' => true]);
 
   case 'serials':

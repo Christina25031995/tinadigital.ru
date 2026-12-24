@@ -7,12 +7,12 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: каркас теплицы-арки 3 × 4 м по шагам, с винтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://izi-3d.ru/teplica/">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=121723404">
+<link rel="stylesheet" href="../assets/viewer.css?v=122412">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box} from '../assets/viewer.js?v=121901';
+import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, flangeTab, mergeGeometries} from '../assets/viewer.js?v=122412';
 
 /* Размеры из инструкции: ширина по осям 2988 мм, шаг дуг 1000 мм, высота 2,1 м, стойка 0,92 м, профиль 60 × 21 мм */
 const W=1.494, H0=0.92, R=1.18, ZS=[0,1,2,3,4], DX=0.433, tA=Math.PI/3, tB=2*Math.PI/3;
@@ -22,8 +22,10 @@ const TAN=t=>V(-W*Math.sin(t), R*Math.cos(t), 0).normalize();
 const tAtY=y=>Math.asin(Math.min(1,(y-H0)/R));
 // омега-профиль 60 × 21
 const HAT = thickShape([v2(-0.030,0),v2(-0.020,0),v2(-0.012,-0.021),v2(0.012,-0.021),v2(0.020,0),v2(0.030,0)], 0.0016);
+// дуга строится вдоль кривой: гребень профиля должен смотреть внутрь, полки наружу
+const HATC = thickShape([v2(-0.030,0),v2(-0.020,0),v2(-0.012,0.021),v2(0.012,0.021),v2(0.020,0),v2(0.030,0)], 0.0016);
 const HATS = thickShape([v2(-0.022,0),v2(-0.014,0),v2(-0.008,-0.016),v2(0.008,-0.016),v2(0.014,0),v2(0.022,0)], 0.0016);
-class Arc extends THREE.Curve{ constructor(t0,t1,z){ super(); Object.assign(this,{t0,t1,z}); } getPoint(u,o=new THREE.Vector3()){ return o.copy(P(this.t0+(this.t1-this.t0)*u,this.z)); } }
+class Arc extends THREE.Curve{ constructor(t0,t1,z,off=0){ super(); Object.assign(this,{t0,t1,z,off}); } getPoint(u,o=new THREE.Vector3()){ const t=this.t0+(this.t1-this.t0)*u; return o.copy(P(t,this.z)).addScaledVector(NRM(t),this.off); } }
 
 const M4 = {bolt:'bolt:M4x10', nut:'nut:M4', thru:0.004, boltName:'Винт M4×10', nutName:'Гайка M4'};
 const HW = q => [['bolt:M4x10','Винт M4×10',q],['nut:M4','Гайка M4',q]];
@@ -43,23 +45,23 @@ createViewer({
     {title:'Дверные проёмы', desc:'Нарастите стойки проёма до дуги и закрепите стяжки торцов. Второй торец собирается так же.',
      parts:[['9-2','Стойка проёма верхняя правая',2],['9-3','Стойка проёма верхняя левая',2],['10','Стяжка дверного проёма',4],['8','Стяжка торцевая нижняя',4],['11','Стяжка торца правая',2],['11-1','Стяжка торца левая',2]], hw:HW('4 на стык стоек, 2 на стяжку'), tools:T_BASE},
     {title:'Средние дуги', desc:'Соберите три средние дуги и усильте каждую стяжкой, подкосами и раскосами.',
-     parts:[['4Н','Дуга нижняя',6],['4В','Дуга верхняя',3],['17','Стяжка верхняя',3],['18','Подкос верхний',6],['19','Подкос нижний',6],['20','Раскос',6],['21','Укос',6]], hw:HW('4 на стык дуг, 6 на узел'), tools:T_BASE},
+     parts:[['4Н','Дуга нижняя',6],['4В','Дуга верхняя',3],['17','Стяжка верхняя',3],['18','Подкос верхний',6],['19','Подкос нижний',6],['20','Раскос',6],['21','Укос',6]], hw:HW('4 на стык дуг, остальные на раскосы'), tools:T_BASE},
     {title:'Прогоны', desc:'Поставьте дуги через 1 метр и соедините их прогонами: четыре линии по бокам и три по верху.',
-     parts:[['2','Прогон',16],['2В','Прогон верхний',12]], hw:HW('2 на крепление'), tools:[...T_BASE,['ladder','Стремянка'],['people','Помощник']]},
+     parts:[['2','Прогон',16],['2В','Прогон верхний',12]], hw:HW('2 на конец'), tools:[...T_BASE,['ladder','Стремянка'],['people','Помощник']]},
     {title:'Усилители торцов', desc:'Соедините верхние прогоны со стойками дверных проёмов усилителями 31, по два на торец.',
      parts:[['31','Усилитель торцевой',4]], hw:HW('1 на конец'), tools:[...T_BASE,['ladder','Стремянка']]},
     {title:'Установка и проверка', desc:'Вкопайте опоры или закрепите их на фундаменте уголками. Диагонали L1 и L2 должны быть равны, дуги выставьте по уровню.',
      parts:[], hw:[], tools:[['shovel','Лопата'],['tape','Рулетка'],['level','Уровень']]},
     {title:'Поликарбонат на дуги', shop:[['Запасные термошайбы','в магазин'],['Торцевая лента для поликарбоната','в магазин']], desc:'Положите листы 2,1 м каналами вдоль дуги, внахлёст на одну волну. Прикрутите саморезами с термошайбами к каждой дуге, не пережимая лист.',
-     parts:[['П1','Лист поликарбоната 2,1 × 6 м',2]], hw:[['screw:5.5x25','Саморез с термошайбой','×45']], tools:[['drill','Шуруповёрт, бита PH2'],['ladder','Стремянка'],['people','Помощник']]},
-    {title:'Торцы', desc:'Приложите лист к торцу, обведите дугу маркером и вырежьте с запасом 2 см. Вырежьте проём под дверь и форточку, прикрутите лист к торцевой дуге и стойкам.',
-     parts:[['П2','Торцевой лист',2]], hw:[['screw:5.5x25','Саморез с термошайбой','×24']], tools:[['knife','Строительный нож'],['drill','Шуруповёрт, бита PH2']]},
+     parts:[['П1','Лист поликарбоната 2,1 × 6 м',2]], hw:[['screw:5.5x25','Саморез 5,5×25','×45, через лист в дугу или стойку'],['washer:25x6','Термошайба','×45, под головку самореза']], tools:[['drill','Шуруповёрт, бита PH2'],['ladder','Стремянка'],['people','Помощник']]},
+    {title:'Торцы', desc:'Приложите лист к торцу, обведите дугу маркером и вырежьте с запасом 2 см. Вырежьте проём под дверь и форточку, прикрутите лист к стойкам проёма и стяжкам.',
+     parts:[['П2','Торцевой лист',2]], hw:[['screw:5.5x25','Саморез 5,5×25','×24, через лист в стойку или стяжку'],['washer:25x6','Термошайба','×24, под головку самореза']], tools:[['knife','Строительный нож'],['drill','Шуруповёрт, бита PH2']]},
     {title:'Двери и форточки', shop:[['Автомат проветривания форточки','в магазин'],['Капельный полив','в магазин'],['Оцинкованные грядки','в магазин'],['Шпалера для огурцов и томатов','в магазин']], warranty:true, desc:'Навесьте двери 22 на петли к стойке проёма, форточки 23 к стяжке торца. Прикрутите ручки и проверьте, что двери закрываются без перекоса.',
      parts:[['22','Дверь в сборе',2],['23','Форточка',2]], hw:[['bolt:M4x10','Винт M4×10','×16'],['nut:M4','Гайка M4','×16']], tools:T_BASE}
   ],
   cams:[[6.2,4.6,8.4],[5.6,3.0,6.8],[4.4,2.6,-3.4],[2.6,2.2,-3.6],[6.0,3.4,6.4],[6.4,4.2,7.6],[2.6,2.8,-3.0],[6.0,6.2,8.4],[6.6,5.0,7.8],[3.6,2.6,-4.6],[2.8,2.0,-3.8]],
   tgts:[[0,1,2],[0,0.4,2],[0,1.1,0.3],[0,1.2,0],[0,1.1,2],[0,1,2],[0,1.6,0.4],[0,0.4,2],[0,1.2,2],[0,1.1,0],[0,1.0,0]],
-  center:V(0,0,2), shadowRadius:4.2, fly:1.3, pull:0.06, detailDist:0.55, minDist:0.15, maxDist:16, fovTall:55,
+  thin:true, center:V(0,0,2), shadowRadius:4.2, fly:1.3, pull:0.06, detailDist:0.55, minDist:0.15, maxDist:16, fovTall:55,
   materials:{
     base:{color:0xc3c9cc, metalness:.85, roughness:.34},
     foot:{color:0xb7bdc0, metalness:.85, roughness:.4},
@@ -70,6 +72,12 @@ createViewer({
   },
   build(api){
     const {part, joint} = api;
+    // полки профиля, где стоит крепёж: стойки и дуги ±25 мм от оси, прогоны и раскосы ±18 мм
+    const FL=0.025, FS=0.018, LAP=0.0018, EPL=0.0315, OV=0.045, xy=(p,z)=>V(p.x,p.y,z);
+    const raw=g=>g.index?g.toNonIndexed():g;
+    const strut=(s,a,b,z,dz,up,ta,tb,o)=>{ const sg=Math.sign(dz), G=[raw(profileBar(HATS,xy(a,z+dz),xy(b,z+dz),up))];
+      [[a,ta],[b,tb]].forEach(([p,n])=>{ if(n) G.push(flangeTab(p,n,z+sg*0.0205,z+dz+sg*0.0012)); }); return part(mergeGeometries(G),s,o); };
+    const tabBolt=(s,p,n,z,sg,o={})=>joint(s,xy(p,z+sg*FL).addScaledVector(n,0.008),n.clone().negate(),M4,{detail:o.detail});
     const bar=(a,b,s,mk,label,up,shape=HAT)=>part(profileBar(shape,a,b,up),s,{mk,label});
     // 1. стойки, опоры
     ZS.forEach((z,i)=>[1,-1].forEach((sx,j)=>{
@@ -77,72 +85,75 @@ createViewer({
       bar(V(sx*W,0.02,z),V(sx*W,H0+0.08,z),0,'1',first,V(sx,0,0));
       part(box(sx*W-0.03,0,z-0.07, sx*W+0.03,0.004,z+0.07),0,{mk:'3',label:first,mat:'foot'});
       part(box(sx*W-0.002+sx*0.004,0.004,z-0.07, sx*W+0.002+sx*0.004,0.05,z+0.07),0,{mat:'foot'});
-      [0.016,-0.016].forEach((dz,k)=>joint(0,V(sx*W+sx*0.012,0.03,z+dz),V(-sx,0,0),M4,{detail:first&&k===0,view:V(1.1,0.45,1)}));
+      [FL,-FL].forEach((dz,k)=>joint(0,V(sx*W+sx*0.012,0.03,z+dz),V(-sx,0,0),M4,{detail:first&&k===0,view:V(1.1,0.45,1)}));
     }));
-    [0,4].forEach((z,i)=>[1,-1].forEach((sx,j)=>{
-      bar(V(sx*DX,0.02,z),V(sx*DX,1.58,z),0,'9-1',i===0&&j===0,V(0,0,z?1:-1));
-      part(box(sx*DX-0.03,0,z-0.07, sx*DX+0.03,0.004,z+0.07),0,{mat:'foot'});
-      [0.016,-0.016].forEach(dx=>joint(0,V(sx*DX+dx,0.03,z+(z?0.012:-0.012)),V(0,0,z?-1:1),M4));
+    [0,4].forEach((z,i)=>[1,-1].forEach((sx,j)=>{ const fz=z?1:-1, zp=z+fz*EPL;
+      bar(V(sx*DX,0.02,zp),V(sx*DX,1.58,zp),0,'9-1',i===0&&j===0,V(0,0,fz));
+      part(box(sx*DX-0.07,0,zp-0.03, sx*DX+0.07,0.004,zp+0.03),0,{mk:'3',mat:'foot'});
+      part(box(sx*DX-0.07,0.004,zp+fz*0.0044-0.002, sx*DX+0.07,0.05,zp+fz*0.0044+0.002),0,{mat:'foot'});
+      [FL,-FL].forEach(dx=>joint(0,V(sx*DX+dx,0.03,zp+fz*0.012),V(0,0,-fz),M4));
     }));
     // дуги + стыки
     const arch=(z,s,lab,names)=>{
-      [[0,tA],[tA,tB],[tB,Math.PI]].forEach(([a,b],k)=>part(profileCurve(HAT,new Arc(a,b,z),40),s,{mk:names[k],label:lab}));
+      [[0,tA+OV],[tA-OV,tB+OV],[tB-OV,Math.PI]].forEach(([a,b],k)=>part(profileCurve(HATC,new Arc(a,b,z,k===1?LAP:0),40),s,{mk:names[k],label:lab}));
       [tA,tB].forEach((t,k)=>{ const n=NRM(t), tg=TAN(t);
-        [[0.02,0.018],[0.02,-0.018],[-0.02,0.018],[-0.02,-0.018]].forEach(([a,c])=>joint(s,P(t,z).addScaledVector(n,0.004).addScaledVector(tg,a).add(V(0,0,c)),n.clone().negate(),M4)); });
-      [1,-1].forEach(sx=>[[0.03,0.016],[0.03,-0.016],[0.065,0.016],[0.065,-0.016]].forEach(([dy,dz],k)=>
+        [[0.02,FL],[0.02,-FL],[-0.02,FL],[-0.02,-FL]].forEach(([a,c])=>joint(s,P(t,z).addScaledVector(n,0.004).addScaledVector(tg,a).add(V(0,0,c)),n.clone().negate(),M4)); });
+      [1,-1].forEach(sx=>[[0.03,FL],[0.03,-FL],[0.065,FL],[0.065,-FL]].forEach(([dy,dz],k)=>
         joint(s,V(sx*W+sx*0.012,H0+dy,z+dz),V(-sx,0,0),M4,{detail:lab&&sx===1&&k===0,view:V(1,0.35,-0.9)})));
     };
     arch(0,1,true,['4НК','4ВК','4НК-1']); arch(4,1,false,['4НК','4ВК','4НК-1']);
     // 3. проёмы, стяжки
     const yTop=H0+R*Math.sqrt(1-(DX/W)**2), x115=W*Math.cos(tAtY(1.15));
-    [0,4].forEach((z,i)=>{ const L=i===0, fz=z?1:-1, zz=z+fz*0.012;
-      bar(V(DX,1.5,z),V(DX,yTop,z),2,'9-2',L,V(0,0,fz)); bar(V(-DX,1.5,z),V(-DX,yTop,z),2,'9-3',L,V(0,0,fz));
-      [[DX,1],[-DX,-1]].forEach(([x,sx],k)=>[[0.016,1.52],[-0.016,1.52],[0.016,1.56],[-0.016,1.56]].forEach(([dx,y],m)=>joint(2,V(x+dx,y,zz),V(0,0,-fz),M4,{detail:L&&k===0&&m===0,view:V(0.5,0.15,-1)})));
-      const tie=(a,b,mk,lab)=>{ bar(a,b,2,mk,lab,V(0,0,fz),HATS); [a,b].forEach(p=>{ const d=V().subVectors(b,a).normalize(); const q=p.equals(a)?0.03:-0.03; joint(2,p.clone().addScaledVector(d,q).add(V(0,0.008,fz*0.02)),V(0,0,-fz),M4); joint(2,p.clone().addScaledVector(d,q).add(V(0,-0.008,fz*0.02)),V(0,0,-fz),M4); }); };
-      tie(V(-DX,1.85,z),V(DX,1.85,z),'10',L); tie(V(-DX,0.12,z),V(DX,0.12,z),'10',false);
-      tie(V(W,0.12,z),V(DX,0.12,z),'8',L); tie(V(-W,0.12,z),V(-DX,0.12,z),'8',false);
-      tie(V(x115,1.15,z),V(DX,1.15,z),'11',L); tie(V(-x115,1.15,z),V(-DX,1.15,z),'11-1',L);
+    [0,4].forEach((z,i)=>{ const L=i===0, fz=z?1:-1, zp=z+fz*EPL, up=V(0,0,fz), dn=V(0,0,-fz);
+      bar(V(DX,1.5,zp+fz*LAP),V(DX,yTop,zp+fz*LAP),2,'9-2',L,up); bar(V(-DX,1.5,zp+fz*LAP),V(-DX,yTop,zp+fz*LAP),2,'9-3',L,up);
+      [DX,-DX].forEach((x,k)=>[[FL,1.52],[-FL,1.52],[FL,1.56],[-FL,1.56]].forEach(([dx,y],m)=>joint(2,V(x+dx,y,zp+fz*0.01),dn,M4,{detail:L&&k===0&&m===0,view:V(0.5,0.15,-1)})));
+      // стяжка проёма 10 между стойками, стяжки 8 и 11 от угловой стойки или дуги к стойке проёма
+      [[1.85,2*LAP],[0.12,LAP]].forEach(([y,d0],k)=>{ strut(2,V(-DX+0.012,y,0),V(DX-0.012,y,0),z,fz*(EPL+d0),dn,null,null,{mk:'10',label:L&&k===0}); [1,-1].forEach(s=>joint(2,V(s*(DX-FL),y+FS,zp+fz*(d0+0.008)),dn,M4)); });
+      const t8=(sx,y,p,n,mk,lab)=>{ strut(2,p,V(sx*(DX+0.012),y,0),z,fz*(EPL+LAP),dn,n,null,{mk,label:lab}); tabBolt(2,p,n,z,fz); joint(2,V(sx*(DX+FL),y+FS,zp+fz*(LAP+0.008)),dn,M4); };
+      const ta=tAtY(1.15);
+      [1,-1].forEach((s,j)=>{ t8(s,0.12,V(s*W,0.12,0),V(s,0,0),'8',L&&j===0); const tt=s>0?ta:Math.PI-ta; t8(s,1.15,P(tt),NRM(tt),j?'11-1':'11',L); });
     });
     // 4. средние дуги, подкосы
-    const x105=W*Math.cos(tAtY(1.05)), p21=P(Math.PI/2-0.25);
-    [1,2,3].forEach((z,i)=>{ const L=i===0;
+    const x105=W*Math.cos(tAtY(1.05)), U=V(0,0,-1), ext=(a,b)=>a.clone().addScaledVector(V().subVectors(a,b).normalize(),0.02);
+    [1,2,3].forEach((z,i)=>{ const L=i===0, node=(p,d)=>joint(3,xy(p,z+EPL-0.004),V(0,0,1),M4,{detail:d});
       arch(z,3,L,['4Н','4В','4Н']);
-      const br=(a,b,mk,lab,det)=>{ bar(a,b,3,mk,lab,V(0,0,-1),HATS); const d=V().subVectors(b,a).normalize();
-        [a,b].forEach((p,e)=>{ const q=e?-0.025:0.025; joint(3,p.clone().addScaledVector(d,q).add(V(0,0,-0.012)),V(0,0,1),M4,{detail:det&&e===1,view:V(0.3,0.25,-1),dist:0.75}); }); };
-      br(V(-0.7,1.96,z),V(0.7,1.96,z),'17',L,false);
-      [1,-1].forEach((s,j)=>{ const lab=L&&j===0;
-        br(V(s*0.7,1.96,z),V(s*1.2,1.05,z),'18',lab,false);
-        br(V(s*1.2,1.05,z),V(s*W,0.16,z),'19',lab,false);
-        br(V(s*1.2,1.05,z),V(s*x105,1.05,z),'20',lab,lab);
-        br(V(s*0.72,1.955,z),V(s*p21.x,p21.y,z),'21',lab,false);
+      strut(3,V(-0.72,1.96,0),V(0.72,1.96,0),z,EPL,U,null,null,{mk:'17',label:L});
+      [1,-1].forEach((s,j)=>{ const lab=L&&j===0, A=V(s*0.7,1.96,0), B=V(s*1.2,1.05,0), C=V(s*W,0.16,0), D=V(s*x105,1.05,0), sx=V(s,0,0), td=s>0?tAtY(1.05):Math.PI-tAtY(1.05), t1=s>0?Math.PI/2-0.25:Math.PI/2+0.25, Q=P(t1);
+        strut(3,ext(A,B),ext(B,A),z,EPL+LAP,U,null,null,{mk:'18',label:lab}); node(A);
+        strut(3,ext(B,C),C,z,EPL,U,null,sx,{mk:'19',label:lab}); tabBolt(3,C,sx,z,1);
+        strut(3,ext(B,D),D,z,EPL+2*LAP,U,null,NRM(td),{mk:'20',label:lab}); tabBolt(3,D,NRM(td),z,1); node(B);
+        strut(3,ext(A,Q),Q,z,EPL+2*LAP,U,null,NRM(t1),{mk:'21',label:lab}); tabBolt(3,Q,NRM(t1),z,1);
       });
     });
     // 5. прогоны
     const lineAt=t=>({p:P(t), n:NRM(t)});
     const lines=[{p:V(W,0.3,0),n:V(1,0,0)},{p:V(-W,0.3,0),n:V(-1,0,0)},lineAt(0.55),lineAt(Math.PI-0.55)];
-    const top=[lineAt(Math.PI/2),lineAt(Math.PI/2-0.5),lineAt(Math.PI/2+0.5)];
+    const top=[lineAt(Math.PI/2),lineAt(Math.PI/2-0.42),lineAt(Math.PI/2+0.42)];
     [[lines,'2'],[top,'2В']].forEach(([ls,mk])=>ls.forEach((l,i)=>[0,1,2,3].forEach(k=>{
-      const off=l.n.clone().multiplyScalar(0.02);
+      const off=l.n.clone().multiplyScalar(mk==='2В'?2*LAP:LAP), side=V(-l.n.y,l.n.x,0);
       const a=V(l.p.x,l.p.y,ZS[k]-0.03).add(off), b=V(l.p.x,l.p.y,ZS[k+1]+0.03).add(off);
       part(profileBar(HATS,a,b,l.n.clone().negate()),4,{mk,label:i===0&&k===1});
-      [ZS[k]+0.018,ZS[k+1]-0.018].forEach((zz,e)=>joint(4,V(l.p.x,l.p.y,zz).addScaledVector(l.n,0.026),l.n.clone().negate(),{...M4,thru:0.026},{detail:mk==='2'&&i===0&&k===1&&e===0,view:V(1,0.45,0.6),dist:0.9}));
+      [ZS[k]+FL,ZS[k+1]-FL].forEach((zz,e)=>[FS,-FS].forEach((q,m)=>joint(4,V(l.p.x,l.p.y,zz).addScaledVector(l.n,0.012).addScaledVector(side,q),l.n.clone().negate(),M4,{detail:mk==='2'&&i===0&&k===1&&e===0&&m===0,view:V(1,0.45,0.6),dist:0.6})));
     })));
     // 6. усилители
-    const tl=P(Math.PI/2-0.5);
-    [[0,0.42],[4,3.58]].forEach(([z,zi],i)=>[1,-1].forEach((s,j)=>{
-      const a=V(s*tl.x*0.97,tl.y-0.02,zi), b=V(s*DX,1.62,z+(z?-0.02:0.02));
-      part(profileBar(new THREE.Shape([v2(-0.006,-0.002),v2(0.006,-0.002),v2(0.006,0.002),v2(-0.006,0.002)]),a,b,V(0,1,0)),5,{mk:'31',label:i===0&&j===0});
-      joint(5,a.clone().add(V(0,0.008,0)),V(0,-1,0),M4,{detail:i===0&&j===0,view:V(-0.2,-0.35,1),dist:0.8});
-      joint(5,b.clone().add(V(0,0,z?0.006:-0.006)),V(0,0,z?-1:1),M4);
+    // плоские концы: верхний прижат к полке прогона, нижний к полке стойки проёма
+    [[0,0.42],[4,3.58]].forEach(([z,zi],i)=>[1,-1].forEach((s,j)=>{ const fz=z?1:-1, zp=z+fz*(EPL+LAP);
+      const tt=s>0?Math.PI/2-0.42:Math.PI/2+0.42, n=NRM(tt), side=V(-n.y,n.x,0).multiplyScalar(s*0.018), top=P(tt).add(side), x=s*(DX+FL), q=2*LAP;
+      const pad=flangeTab(top.clone().addScaledVector(n,q),n,zi-0.02,zi+0.02), low=raw(box(x-0.009,1.60,zp-fz*0.0026-(fz>0?0:0.0016),x+0.009,1.645,zp-fz*0.001-(fz>0?0.0:0.0016)+(fz>0?0:0.0016)));
+      const a=xy(top.clone().addScaledVector(n,q-0.0018),zi+fz*0.018), b=V(x,1.64,zp-fz*0.002);
+      const mid=raw(profileBar(new THREE.Shape([v2(-0.008,-0.0008),v2(0.008,-0.0008),v2(0.008,0.0008),v2(-0.008,0.0008)]),a,b,V(0,1,0)));
+      part(mergeGeometries([pad,low,mid]),5,{mk:'31',label:i===0&&j===0});
+      joint(5,xy(top.clone().addScaledVector(n,q+0.008),zi),n.clone().negate(),M4,{detail:i===0&&j===0,dist:0.5});
+      joint(5,V(x,1.615,zp+fz*0.008),V(0,0,-fz),M4);
     }));
     // 7. диагонали на земле
     const dm=new THREE.LineDashedMaterial({color:0xff6b1a,dashSize:.16,gapSize:.09,transparent:true});
     [[V(W,0.01,0),V(-W,0.01,4)],[V(-W,0.01,0),V(W,0.01,4)]].forEach(([a,b])=>{
       const g=new THREE.BufferGeometry().setFromPoints([a,b]); const l=new THREE.Line(g,dm); l.computeLineDistances();
-      const p=part(box(0,0,2,0.001,0.001,2.001),6,{move:V(0,0.0001,0)}); p.mesh.add(l); });
+      const p=part(box(0,0,2,0.001,0.001,2.001),6,{only:true,move:V(0,0.0001,0)}); p.mesh.add(l); });
 
     // 8. поликарбонат на дуги
-    const OFF=0.05;
+    const OFF=0.021;
     const sheet=(z0,z1)=>{ const g=new THREE.BufferGeometry(), pos=[], idx=[], n=64;
       for(let i=0;i<=n;i++){ const t=Math.PI*i/n, p=P(t).addScaledVector(NRM(t),OFF); pos.push(p.x,p.y,z0, p.x,p.y,z1); }
       const ex=(x,y)=>pos.push(x,y,z0, x,y,z1);
@@ -155,33 +166,38 @@ createViewer({
       [1,-1].forEach(sx=>part(side(sx,z0,z1),7,{mat:'pc',move:V(0,1.2,0)}));
     });
     let first=true;
-    [0,1,2,3,4].forEach(z=>{ for(let t=0.15;t<Math.PI-0.1;t+=0.36){ const n=NRM(t);
-      joint(7,P(t,z).addScaledVector(n,OFF+0.004),n.clone().negate(),SCR,{detail:first&&z===1,view:V(1,0.6,0.5),dist:0.5}); first=false; }
-      [1,-1].forEach(sx=>joint(7,V(sx*(W+OFF+0.004),0.5,z),V(-sx,0,0),SCR)); });
+    [0,1,2,3,4].forEach(z=>{ const zf=z+(z===4?-FL:FL); for(let k=0;k<7;k++){ const t=0.2+k*(Math.PI-0.4)/6+(k===3?0.06:0), n=NRM(t);
+      joint(7,P(t,zf).addScaledVector(n,OFF+0.004),n.clone().negate(),SCR,{detail:z===1&&k===1,view:V(1,0.6,0.5),dist:0.5}); first=false; }
+      [1,-1].forEach(sx=>joint(7,V(sx*(W+OFF+0.004),0.5,zf),V(-sx,0,0),SCR)); });
     // 9. торцы с проёмами
-    const DH=1.84, VX0=0.72, VX1=1.08, VY0=1.18, VY1=1.52;
-    [0,4].forEach((z,i)=>{ const fz=z?1:-1, zz=z+fz*0.03;
+    const DH=1.84, VX0=0.72, VX1=1.08, VY0=1.16, VY1=1.52;
+    [0,4].forEach((z,i)=>{ const fz=z?1:-1, zz=z+fz*0.053;
       const sh=new THREE.Shape(); sh.moveTo(W+OFF,0.02); for(let k=0;k<=48;k++){ const p=P(Math.PI*k/48).addScaledVector(NRM(Math.PI*k/48),OFF); sh.lineTo(p.x,p.y); } sh.lineTo(-W-OFF,0.02); sh.lineTo(-DX,0.02); sh.lineTo(-DX,DH); sh.lineTo(DX,DH); sh.lineTo(DX,0.02); sh.closePath();
       const hv=new THREE.Path(); hv.moveTo(VX0,VY0); hv.lineTo(VX1,VY0); hv.lineTo(VX1,VY1); hv.lineTo(VX0,VY1); hv.closePath(); sh.holes.push(hv);
       const g=new THREE.ShapeGeometry(sh,48); g.translate(0,0,zz);
       part(g,8,{mk:'П2',label:i===0,mat:'pcE',move:V(0,0,fz*1.2)});
-      [[0.9,0.4],[-0.9,0.4],[1.2,0.9],[-1.2,0.9],[0.6,2.0],[-0.6,2.0],[0,2.08],[DX,1.2],[-DX,1.2],[DX,0.4],[-DX,0.4],[0.3,DH+0.01]].forEach(([x,y],k)=>joint(8,V(x,y,zz+fz*0.004),V(0,0,-fz),SCR,{detail:i===0&&k===0,view:V(0.6,0.3,-1),dist:0.5}));
+      // саморезы: в полки стоек проёма и в стяжки, лист лежит на них
+      [1,-1].forEach((s,m)=>[[DX+FL,0.3],[DX+FL,0.7],[DX+FL,1.35],[0.95,0.12],[0.62,1.15],[1.25,1.15]].forEach(([x,y],k)=>joint(8,V(s*x,y,zz+fz*0.004),V(0,0,-fz),SCR,{detail:i===0&&m===0&&k===1,view:V(0.6,0.3,-1),dist:0.5})));
     });
     // 10. двери и форточки
     const frame=(x0,y0,x1,y1,z,fz,t=0.022)=>[box(x0,y0,z-0.01,x1,y0+t,z+0.01),box(x0,y1-t,z-0.01,x1,y1,z+0.01),box(x0,y0,z-0.01,x0+t,y1,z+0.01),box(x1-t,y0,z-0.01,x1,y1,z+0.01),box(x0,(y0+y1)/2-t/2,z-0.01,x1,(y0+y1)/2+t/2,z+0.01)];
     const hinge=(geo,hx,hz,a)=>{ geo.translate(-hx,0,-hz); geo.rotateY(a); geo.translate(hx,0,hz); return geo; };
-    [0,4].forEach((z,i)=>{ const fz=z?1:-1, zz=z+fz*0.05, open=fz*-0.5;
+    [0,4].forEach((z,i)=>{ const fz=z?1:-1, zz=z+fz*0.066, zp=z+fz*(EPL+0.0008), open=fz*-0.5;
       const x0=-DX+0.012, x1=DX-0.012;
-      const fr=frame(x0,0.06,x1,DH-0.01,zz,fz); fr.forEach((g,k)=>part(hinge(g,x0,zz,open),9,{mk:k===0?'22':null,label:i===0&&k===0,mat:'door',move:V(0,0,fz*0.9)}));
+      const fr=frame(x0,0.06,x1,DH-0.01,zz,fz); part(hinge(mergeGeometries(fr.map(raw)),x0,zz,open),9,{mk:'22',label:i===0,mat:'door',move:V(0,0,fz*0.9)});
       const pnl=box(x0+0.02,0.08,zz-0.002,x1-0.02,DH-0.03,zz+0.002); part(hinge(pnl,x0,zz,open),9,{mat:'pc',move:V(0,0,fz*0.9)});
-      [0.35,1.55].forEach(y=>part(hinge(box(x0-0.012,y,zz-0.012,x0+0.025,y+0.09,zz+0.012),x0,zz,open),9,{mat:'handle',move:V(0,0,fz*0.9)}));
       part(hinge(box(x1-0.07,0.95,zz+fz*0.012-0.006,x1-0.05,1.1,zz+fz*0.012+0.03*fz),x0,zz,open),9,{mat:'handle',move:V(0,0,fz*0.9)});
       // форточка
       const vfr=frame(VX0-0.01,VY0-0.01,VX1+0.01,VY1+0.01,zz,fz,0.018); vfr.pop();
-      const vo=(g)=>{ g.translate(0,-VY1,-zz); g.rotateX(fz*0.35); g.translate(0,VY1,zz); return g; };
-      vfr.forEach((g,k)=>part(vo(g),9,{mk:k===0?'23':null,label:i===0&&k===0,mat:'door',move:V(0,0,fz*0.9)}));
+      const vo=(g)=>{ g.translate(0,-VY0,-zz); g.rotateX(fz*0.35); g.translate(0,VY0,zz); return g; };
+      part(vo(mergeGeometries(vfr.map(raw))),9,{mk:'23',label:i===0,mat:'door',move:V(0,0,fz*0.9)});
       part(vo(box(VX0+0.01,VY0+0.01,zz-0.002,VX1-0.01,VY1-0.01,zz+0.002)),9,{mat:'pc',move:V(0,0,fz*0.9)});
-      [0.4,1.4].forEach((y,k)=>joint(9,V(-DX+fz*0,y,z+fz*0.03),V(0,0,-fz),M4,{detail:i===0&&k===0,view:V(-0.8,0.3,-1),dist:0.5}));
+      // петли: дверь к открытой полке стойки проёма, форточка к верхней полке стяжки торца
+      const hb=(x0,y0,z0,x1,y1,z1)=>raw(box(Math.min(x0,x1),y0,Math.min(z0,z1),Math.max(x0,x1),y1,Math.max(z0,z1)));
+      [0.35,1.45].forEach((y,k)=>{ part(mergeGeometries([hb(-DX+0.019,y,zp,-DX+0.033,y+0.09,zp+fz*0.002),hb(-DX+0.031,y,zp,-DX+0.033,y+0.09,zz-fz*0.008)]),9,{mat:'handle',move:V(0,0,fz*0.9)});
+        [0.02,0.07].forEach((dy,m)=>joint(9,V(-DX+FL,y+dy,zp+fz*0.006),V(0,0,-fz),M4,{detail:i===0&&k===1&&m===1,dist:0.4})); });
+      const zt=zp+fz*LAP; [0.8,1.0].forEach(x=>{ part(mergeGeometries([hb(x-0.02,1.163,zt,x+0.02,1.174,zt+fz*0.002),hb(x-0.02,1.172,zt,x+0.02,1.174,zz)]),9,{mat:'handle',move:V(0,0,fz*0.9)});
+        [-0.01,0.01].forEach(dx=>joint(9,V(x+dx,1.15+FS,zt+fz*0.006),V(0,0,-fz),M4)); });
     });
   }
 });

@@ -44,6 +44,10 @@ function threaded(d, L, tip=false){
   else { pts.push(new THREE.Vector2(r*0.86,-L+0.0003)); pts.push(new THREE.Vector2(r*0.6,-L)); pts.push(new THREE.Vector2(0.0001,-L)); }
   return new THREE.LatheGeometry(pts, 28);
 }
+// отогнутая лапка на конце раскоса: лежит на полке профиля с внутренней стороны. p — точка на профиле, n — наружная нормаль (в плоскости XY), z0..z1 — ширина лапки
+export function flangeTab(p,n,z0,z1){ const g=box(-0.018,-0.0026,Math.min(z0,z1),0.018,-0.001,Math.max(z0,z1)), x=V(n.y,-n.x,0); g.applyMatrix4(new THREE.Matrix4().makeBasis(x,n,V(0,0,-1)).multiply(new THREE.Matrix4().makeScale(1,1,-1)).setPosition(p.x,p.y,0)); return g.toNonIndexed(); }
+// шпилька с резьбой, торчит вверх из точки (x,y,z)
+export function stud(x,y,z,r,len){ const g=threaded(r*2,len); g.rotateX(Math.PI); g.translate(x,y,z); return g; }
 function panHead(d){ const R=d*0.95, h=d*0.42;
   const pts=[new THREE.Vector2(0.0001,0),new THREE.Vector2(R,0),new THREE.Vector2(R,h*0.45),new THREE.Vector2(R*0.8,h*0.9),new THREE.Vector2(R*0.35,h),new THREE.Vector2(0.0001,h)];
   const g=new THREE.LatheGeometry(pts,40);
@@ -103,7 +107,9 @@ export function createViewer(cfg){
   const FREEZE = Q.has('t') ? parseFloat(Q.get('t')) : null;
   // серийный номер из QR (?sn=...): передаём дальше в регистрацию товара
   const SN = (Q.get('sn')||'').replace(/[^A-Za-z0-9-]/g,'').slice(0,40);
-  const REG = (/^(localhost|127\.)/.test(location.hostname)?'':'https://izi-3d.ru')+'/vhod/?'+new URLSearchParams({...(SN?{sn:SN}:{}),p:cfg.title});
+  const LOCAL = /^(localhost|127\.)/.test(location.hostname), HOST = LOCAL?'':'https://izi-3d.ru';
+  const TSLUG = (location.pathname.split('/').filter(Boolean).pop()||'').toLowerCase();
+  const REG = HOST+'/vhod/?'+new URLSearchParams({...(SN?{sn:SN}:{}),p:cfg.title,i:TSLUG});
   const steps = [{intro:true, title:'Что понадобится', desc:cfg.introText, tools:cfg.tools, parts:[], hw:[]}, ...cfg.steps];
   const N = steps.length;
 
@@ -113,8 +119,10 @@ export function createViewer(cfg){
   <div class="note">${cfg.note}</div>
   <aside class="vside"><section class="card"><div class="num"><b id="vn"></b><span id="vof"></span></div><div><h2 id="vt"></h2><p id="vd"></p></div></section>
   <section class="tray"><div class="parts" id="vparts"></div><div class="fix" id="vfix"></div><div class="shop" id="vshop"></div></section></aside>
-  <div class="rot"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="30" rx="3"/><path d="M8 30a16 16 0 0 0 16 12M8 30l-2 5M8 30l5 1"/></svg><b>Поверните телефон</b><span>Инструкция открывается горизонтально, чтобы детали не закрывали модель</span></div>
-  <div class="hint">Крутите модель пальцем или мышью</div>
+  <div class="rot"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="30" rx="3"/><path d="M8 30a16 16 0 0 0 16 12M8 30l-2 5M8 30l5 1"/></svg><b>Поверните телефон</b><span>Горизонтально модель крупнее</span><button type="button" id="vport">Смотреть вертикально</button></div>
+  <div class="views" role="group" aria-label="Ракурс"><button type="button" data-v="top">Сверху</button><button type="button" data-v="bottom">Снизу</button><button type="button" data-v="home">Вернуть вид</button></div>
+  <div class="rate" id="vrate" hidden></div>
+  <div class="hint">Крутите модель в любую сторону. Двойное нажатие приближает место.</div>
   <nav class="bar">
     <button id="vprev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button id="vplay" class="play on" aria-label="Повтор"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
@@ -148,17 +156,17 @@ export function createViewer(cfg){
   const camera = new THREE.PerspectiveCamera(35,1,0.005,100);
   const controls = new OrbitControls(camera, renderer.domElement);
   if(Q.has('embed')){ controls.enableZoom=false; document.body.classList.add('embed'); document.querySelector('.vtop a').target='_top'; }
-  controls.enableDamping = true; controls.maxPolarAngle = Math.PI*0.495; controls.minDistance = cfg.minDist||0.2; controls.maxDistance = cfg.maxDist||12;
-  let userCam = false; controls.addEventListener('start', ()=>{ userCam = true; });
+  controls.enableDamping = true; controls.minPolarAngle = 0.02; controls.maxPolarAngle = Math.PI-0.02; controls.zoomSpeed = 0.8; controls.minDistance = cfg.minDist||0.2; controls.maxDistance = cfg.maxDist||12;
+  let userCam = false; controls.addEventListener('start', ()=>{ userCam = true; camAnim = null; controls.autoRotate = false; });
 
   // материалы
   const ACC = new THREE.Color(0xff6b1a);
-  const MAT = {}, HI = {};
-  for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); HI[k]=MAT[k]; }
+  const MAT = {}, SEL = {};
+  for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); SEL[k]=new THREE.MeshStandardMaterial(p); SEL[k].emissive=ACC.clone(); SEL[k].emissiveIntensity=.22; }
   const FMAT = new THREE.MeshStandardMaterial({color:0xd4d8db, metalness:1, roughness:.28});
   const FDARK = new THREE.MeshStandardMaterial({color:0x222222, metalness:.5, roughness:.6});
   const FHOLE = new THREE.MeshBasicMaterial({color:0x0b0b0b}); const FRIM = new THREE.MeshStandardMaterial({color:0xb8bec3, metalness:.9, roughness:.3});
-  const EDGE = new THREE.LineBasicMaterial({color:0xff6b1a, transparent:true, opacity:.9}); const FHI = FMAT.clone(); FHI.emissive=ACC.clone(); FHI.emissiveIntensity=0;
+  const EDGE = new THREE.LineBasicMaterial({color:0xff6b1a, transparent:true, opacity:.9}); const FHI = FMAT.clone(); FHI.emissive=ACC.clone(); FHI.emissiveIntensity=.75;
 
   const parts=[], fast=[], labels=[];
   const paths = {};
@@ -167,7 +175,7 @@ export function createViewer(cfg){
     part(geo, step, o={}){ // step: индекс в cfg.steps (0..)
       const s = step+1, mesh = new THREE.Mesh(geo, MAT[o.mat||'base']); mesh.castShadow=true; mesh.receiveShadow=true; mesh.visible=false; scene.add(mesh);
       geo.computeBoundingBox(); const c=V(); geo.boundingBox.getCenter(c);
-      const p={mesh, step:s, center:c, mk:o.mk||null, mat:o.mat||'base', move:o.move||null, group:o.group||null, label:null};
+      const p={mesh, step:s, center:c, mk:o.mk||null, mat:o.mat||'base', move:o.move||null, group:o.group||null, label:null, screw:o.screw||null, delay:o.delay||0, view:o.view||null, main:!!o.label, only:!!o.only};
       if(o.label && o.mk){ const d=document.createElement('div'); d.className='lbl'; d.textContent=o.mk; p.label=new CSS2DObject(d); p.label.visible=false; scene.add(p.label); }
       parts.push(p); return p;
     },
@@ -179,23 +187,22 @@ export function createViewer(cfg){
       const s=step+1;
       const q=new THREE.Quaternion().setFromUnitVectors(V(0,-1,0), dir);
       const out={};
-      if(spec.washerBolt){ fast.push({step:s,type:'washer:'+spec.washerBolt,pos:pos.clone().addScaledVector(dir,-0.0008),q,from:dir.clone().multiplyScalar(-0.05),order:0,group:o.group}); }
-      if(spec.bolt){ const off=spec.washerBolt?0.0016:0; out.bolt=pos.clone().addScaledVector(dir,-off); fast.push({step:s,type:spec.bolt,pos:out.bolt,q,from:dir.clone().multiplyScalar(-(cfg.pull||0.07)),order:0,spin:true,group:o.group}); }
+      if(spec.washerBolt){ fast.push({step:s,type:'washer:'+spec.washerBolt,pos:pos.clone().addScaledVector(dir,-0.0008),lab:!!o.detail,q,from:dir.clone().multiplyScalar(-0.05),order:0,group:o.group}); }
+      if(spec.bolt){ const off=spec.washerBolt?0.0016:0; out.bolt=pos.clone().addScaledVector(dir,-off); fast.push({step:s,type:spec.bolt,pos:out.bolt,lab:!!o.detail,q,from:dir.clone().multiplyScalar(-(cfg.pull||0.07)),order:0,spin:true,group:o.group}); }
       const thru = spec.thru ?? 0.003;
       { const L=(cfg.pull||0.07); const k=s+'|'+(o.group||''); (paths[k] ||= {step:s,group:o.group,pts:[]}).pts.push(pos.clone().addScaledVector(dir,-L*0.9), pos.clone().addScaledVector(dir,thru+L*0.9)); }
       if(cfg.holes!==false){ const hd=ftype(spec.bolt||spec.nut).d||0.005; const hk='hole:'+Math.round(hd*1.15*10000);
         fast.push({step:s,type:hk,pos:pos.clone().addScaledVector(dir,-0.0004),q,from:V(),order:-9,group:o.group,hole:true});
         fast.push({step:s,type:hk,pos:pos.clone().addScaledVector(dir,thru+0.0004),q,from:V(),order:-9,group:o.group,hole:true}); }
+      if(spec.washerMid){ fast.push({step:s,type:'washer:'+spec.washerMid[0],pos:pos.clone().addScaledVector(dir,spec.washerMid[1]),q,from:dir.clone().multiplyScalar(-0.03),order:0,group:o.group}); }
       if(spec.washerNut){ fast.push({step:s,type:'washer:'+spec.washerNut,pos:pos.clone().addScaledVector(dir,thru+0.0008),q,from:dir.clone().multiplyScalar(0.05),order:1,group:o.group}); }
-      if(spec.nut){ out.nut=pos.clone().addScaledVector(dir,thru+(spec.washerNut?0.0016:0)+ftype(spec.nut).d*0.4); fast.push({step:s,type:spec.nut,pos:out.nut,q,from:dir.clone().multiplyScalar(cfg.pull||0.07),order:1,spin:true,group:o.group}); }
+      if(spec.nut){ out.nut=pos.clone().addScaledVector(dir,thru+(spec.washerNut?0.0016:0)+ftype(spec.nut).d*0.4); fast.push({step:s,type:spec.nut,pos:out.nut,lab:!!o.detail,q,from:dir.clone().multiplyScalar(cfg.pull||0.07),order:1,spin:true,group:o.group}); }
       if(o.detail){
         const st=steps[s]; st.detail={tgt:pos.clone().addScaledVector(dir,thru/2), bdir:dir.clone(), thru, view:o.view||null, dist:o.dist||cfg.detailDist||0.35, group:o.group};
-        const mk=(txt,at)=>{ const d=document.createElement('div'); d.className='lbl'; d.textContent=txt; const L=new CSS2DObject(d); L.position.copy(at); L.visible=false; scene.add(L); labels.push({L,step:s,group:o.group,base:at.clone()}); };
-        if(spec.bolt) mk(spec.boltName||spec.bolt, pos.clone().addScaledVector(dir,-(o.lab||0.05)));
-        if(spec.nut) mk(spec.nutName||spec.nut, pos.clone().addScaledVector(dir,thru+(o.lab||0.05)));
       }
       return out;
   }
+  const hwName = (s,type) => ((steps[s].hw||[]).find(h=>h[0]===type)||[])[1] || null;
   const JOINTS=[];
   cfg.build(api);
   // Прилипание: луч снаружи вдоль оси винта находит лицевую поверхность (под головку/шайбу) и обратную (под гайку).
@@ -212,8 +219,10 @@ export function createViewer(cfg){
       const ent=hits.find(d=>d>=R-0.012 && d<=R+0.04);
       if(ent===undefined){ if(Q.has('dbg')) (window.__snap ||= []).push({step:step+1, miss:true, hits:hits.map(d=>+((d-R)*1000).toFixed(1))}); realJoint(step,pos,dir,spec,o); return; }
       // гайка: внешняя поверхность рядом с задуманным выходом винта; если её нет, выход как в модели
-      const tgt=Math.max(R+thru, ent+0.0004);
-      const ext=hits.filter(d=>d>ent+0.0004 && d>=tgt-0.01 && d<=tgt+0.01).pop();
+      // гайка не может стоять дальше, чем достаёт болт: берём последнюю поверхность в пределах его длины
+      const bl=spec.bolt&&spec.nut ? ftype(spec.bolt).len : 0, reach=bl ? ent+bl-ftype(spec.nut).d*0.8-(spec.washerNut?0.0016:0) : 1e9;
+      const tgt=Math.min(Math.max(R+thru, ent+0.0004), reach);
+      const ext=hits.filter(d=>d>ent+0.0004 && d>=tgt-0.01 && d<=Math.min(tgt+0.01,reach+0.0005)).pop();
       const p2=pos.clone().addScaledVector(dir,ent-R-EPS);
       const t2=(ext!==undefined ? ext : tgt)-ent+EPS*2;
       if(Q.has('dbg')) (window.__snap ||= []).push({step:step+1, move:+((ent-R)*1000).toFixed(1), thru0:thru*1000, thru:+(t2*1000).toFixed(1)});
@@ -221,7 +230,7 @@ export function createViewer(cfg){
     });
     sides.forEach((sd,m)=>m.side=sd);
   })();
-  const PATHMAT = new THREE.LineDashedMaterial({color:0xff6b1a, dashSize:0.006, gapSize:0.004, depthTest:false, transparent:true, opacity:.95});
+  const PATHMAT = new THREE.LineDashedMaterial({color:0x5b6166, dashSize:0.006, gapSize:0.004, depthTest:false, transparent:true, opacity:.8});
   const PATHS = Object.values(paths).map(pp=>{ const g=new THREE.BufferGeometry().setFromPoints(pp.pts); const l=new THREE.LineSegments(g,PATHMAT); l.computeLineDistances(); l.renderOrder=5; l.visible=false; l.frustumCulled=false; scene.add(l); return {l,step:pp.step,group:pp.group}; });
 
   // крепёж → InstancedMesh по шагу и типу
@@ -234,12 +243,17 @@ export function createViewer(cfg){
     const imd = T.dark ? new THREE.InstancedMesh(T.dark, isH?FRIM:FDARK, list.length) : null; if(imd){ imd.frustumCulled=false; scene.add(imd); }
     list.forEach((f,i)=>{ f.delay = (i%24)*0.035 + f.order*0.35; });
     IM.push({step:+s, type, list, im, imd, hole:isH});
+    // подпись одна на вид крепежа, текст из карточки: перепутать нельзя
+    if(!isH){ const f=list.find(x=>x.lab)||list[0], d=document.createElement('div'); d.className='lbl'; d.textContent=hwName(+s,type)||type; const L=new CSS2DObject(d); L.visible=false; scene.add(L); labels.push({L,step:+s,group:f.group,base:f.pos.clone().addScaledVector(V(0,1,0).applyQuaternion(f.q),(T.kind==='nut'?-1:1)*(0.02+(cfg.pull||0.07)*.3)).add(T.kind==='washer'?V(0,0.032,0):V()),type}); }
   }
+  { const c={}; parts.forEach(p=>{ c[p.step]=(c[p.step]??-1)+1; p.i0=Math.min(c[p.step]*0.05,1.2); }); }
+  // границы модели: дальше них точку вращения не утащить
+  const BB=new THREE.Box3(); parts.forEach(p=>BB.union(p.mesh.geometry.boundingBox)); BB.expandByScalar(BB.getSize(V()).length()*.12);
   const M4=new THREE.Matrix4(), SC=V(1,1,1), TMPQ=new THREE.Quaternion();
-  function placeFast(g, f, i, k, off){
-    const pos=f.pos.clone().addScaledVector(f.from,1-k).add(off);
+  function placeFast(g, f, i, k, gm){
+    const pos=f.pos.clone().addScaledVector(f.from,1-k);
     TMPQ.copy(f.q); if(f.spin && k<1){ TMPQ.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),(1-k)*Math.PI*6)); }
-    M4.compose(pos,TMPQ,SC); g.im.setMatrixAt(i,M4); if(g.imd) g.imd.setMatrixAt(i,M4);
+    M4.compose(pos,TMPQ,SC); if(gm) M4.premultiply(gm); g.im.setMatrixAt(i,M4); if(g.imd) g.imd.setMatrixAt(i,M4);
   }
 
   // миниатюры
@@ -264,71 +278,128 @@ export function createViewer(cfg){
   let cur=0, t0=performance.now(), playing=true;
   const camOver=V(), tgtOver=V(), camDet=V(), tgtDet=V();
   let camAnim=null;
-  function setCamAnim(toP, toT, dur=1){ camAnim={fp:camera.position.clone(), ft:controls.target.clone(), tp:toP.clone(), tt:toT.clone(), s:performance.now(), d:dur*1000}; }
+  const sph = (p,c) => new THREE.Spherical().setFromVector3(V().subVectors(p,c));
+  function setCamAnim(toP, toT, dur=1){ const a=sph(camera.position,controls.target), b=sph(toP,toT); let dt=b.theta-a.theta; dt-=Math.round(dt/(Math.PI*2))*Math.PI*2;
+    camAnim={a,b,dt,ft:controls.target.clone(),tt:toT.clone(),s:performance.now(),d:dur*1000}; }
+  function stepCam(now){ if(!camAnim) return; const k=ease2((now-camAnim.s)/camAnim.d), {a,b,dt}=camAnim;
+    controls.target.lerpVectors(camAnim.ft,camAnim.tt,k);
+    camera.position.setFromSpherical(new THREE.Spherical(a.radius+(b.radius-a.radius)*k, Math.min(Math.PI-.02,Math.max(.02,a.phi+(b.phi-a.phi)*k)), a.theta+dt*k)).add(controls.target);
+    if(k>=1) camAnim=null; }
+  const seen=new THREE.Raycaster();
+  function blocked(from,dir,dist){ seen.set(from,dir); seen.far=dist; return seen.intersectObjects(parts.filter(p=>p.mesh.visible).map(p=>p.mesh),false).length>0; }
+  // камера смотрит со стороны головки: если винт заходит снизу, то и ракурс снизу
+  function headView(at,head,dist){ const flat=Math.abs(head.y)>0.9, side=V().crossVectors(head,flat?V(1,0,0):V(0,1,0)).normalize(), up=flat?V(0,0,1):V(0,1,0), o=V().subVectors(camOver,tgtOver);
+    const s0=Math.sign(o.dot(side))||1, u0=Math.sign(o.dot(up))||1, from=at.clone().addScaledVector(head,0.007), C=[];
+    [[.85,.5],[.4,.3],[.12,.08]].forEach(([a,b])=>[[s0,u0],[-s0,u0],[s0,-u0],[-s0,-u0]].forEach(([x,y])=>C.push(head.clone().addScaledVector(side,a*x).addScaledVector(up,b*y).normalize())));
+    return C.find(d=>!blocked(from,d,dist)) || C[0]; }
+  // на вертикальном экране угол обзора шире: подъезжаем ближе, чтобы крепёж был того же размера
+  const near=d=>Math.max(cfg.minDist||.1, d*Math.min(1,Math.tan(17.5*Math.PI/180)/Math.tan(camera.fov*Math.PI/360)));
   function detailCam(st){
-    const d=st.detail; tgtDet.copy(d.tgt); if(cfg.groupOffset) tgtDet.add(cfg.groupOffset(d.group,cur,1e9));
-    let dir = d.view ? d.view.clone().normalize() : V().subVectors(camOver,tgtOver).normalize();
-    if(cfg.detailFromBolt){ const b=d.bdir.clone().negate(); const side=V().crossVectors(b, Math.abs(b.y)>0.9?V(1,0,0):V(0,1,0)).normalize(); const up=Math.abs(b.y)>0.9?V(0,0,1):V(0,1,0);
-      dir=b.multiplyScalar(1).addScaledVector(side,0.85).addScaledVector(up,0.5).normalize();
-      tgtDet.addScaledVector(d.bdir,-d.thru/2); }
-    camDet.copy(tgtDet).addScaledVector(dir, cfg.detailFromBolt ? Math.max(d.dist,cfg.detailDist||0.3) : d.dist);
+    const d=st.detail; tgtDet.copy(d.tgt); let bd=d.bdir.clone(); const g=groupMat(d.group,cur,1e9); if(g){ tgtDet.applyMatrix4(g); bd.transformDirection(g); }
+    const dist=near(Math.max(d.dist,cfg.detailFromBolt?(cfg.detailDist||0.3):0));
+    parts.forEach(p=>p.mesh.updateMatrixWorld(true));
+    const dir = d.view ? d.view.clone().normalize() : headView(tgtDet.clone().addScaledVector(bd,-d.thru/2),bd.clone().negate(),dist);
+    if(!d.view) tgtDet.addScaledVector(bd,-d.thru/2);
+    camDet.copy(tgtDet).addScaledVector(dir,dist);
+  }
+  function fitDist(r){ const f=camera.fov*Math.PI/360, h=Math.atan(Math.tan(f)*camera.aspect); return Math.max(cfg.minDist||0.2, r/Math.sin(Math.min(f,h))*1.12); }
+  // выбор детали или крепежа: всегда одинаково подсвечиваем и показываем крупно
+  function focusCam(k){
+    if(k[0]==='h'){ const g=IM.find(x=>x.step===cur&&x.type===k.slice(2)); if(!g) return; const v=V().subVectors(camOver,tgtOver).normalize(), dist=near((cfg.detailDist||0.3)*.8);
+      const L=g.list.map(f=>{ const gm=groupMat(f.group,cur,1e9), at=f.pos.clone(), head=V(0,1,0).applyQuaternion(f.q); if(gm){ at.applyMatrix4(gm); head.transformDirection(gm); } return {at,head,s:head.dot(v)}; }).sort((a,b)=>b.s-a.s);
+      const best=L[0], d=headView(best.at,best.head,dist); return setCamAnim(best.at.clone().addScaledVector(d,dist),best.at,.8); }
+    const ps=parts.filter(p=>p.mk===k.slice(2)&&p.mesh.visible), now=ps.filter(p=>p.step===cur), use=now.length?now:ps; if(!use.length) return;
+    const bx=p=>{ p.mesh.updateMatrixWorld(true); return new THREE.Box3().copy(p.mesh.geometry.boundingBox).applyMatrix4(p.mesh.matrixWorld); }, one=use.find(p=>p.main)||use[0];
+    let b=new THREE.Box3(); use.forEach(p=>b.union(bx(p))); const r1=bx(one).getSize(V()).length()/2; let r=b.getSize(V()).length()/2; if(r>r1*3){ b=bx(one); r=r1*1.6; }
+    const c=b.getCenter(V()), dir=(one.view?one.view.clone():V().subVectors(camOver,tgtOver)).normalize(); setCamAnim(c.clone().addScaledVector(dir,fitDist(r)),c,.8);
   }
   // Анонимный счётчик шагов для кабинета производителя: без cookie, случайный номер сессии вкладки.
-  const TRK = !Q.has('embed') && FREEZE===null && !/^(localhost|127\.)/.test(location.hostname);
+  const TRK = !Q.has('embed') && FREEZE===null && (!LOCAL || location.port==='8766');
   const TSID = Math.random().toString(36).slice(2,12)+Date.now().toString(36);
-  const TSLUG = (location.pathname.split('/').filter(Boolean).pop()||'').toLowerCase();
+  const beacon = (a,d) => { if(!TRK||!navigator.sendBeacon) return; try{ navigator.sendBeacon(HOST+'/api/?a='+a, JSON.stringify({slug:TSLUG,sid:TSID,...d})); }catch(e){} };
   let tPrev=-1, tAt=0;
-  function track(step, ms){ if(!TRK||!navigator.sendBeacon) return; try{ navigator.sendBeacon('https://izi-3d.ru/api/?a=track', JSON.stringify({slug:TSLUG,sid:TSID,step,total:N-1,ms})); }catch(e){} }
+  function track(step, ms){ beacon('track',{step,total:N-1,ms}); }
+  // оценка шага: появляется после шага, сборке не мешает, сама уходит
+  const RATED=new Set(); let rateT=0;
+  function askRate(s,last){
+    const el=$('vrate'); clearTimeout(rateT); if(Q.has('embed')||FREEZE!==null||s<1||RATED.has(s)&&!last){ el.hidden=true; return; }
+    const hide=()=>{ el.hidden=true; }, reg = last&&cfg.register ? `<a class="rb" href="${REG}">Зарегистрировать товар</a>` : '';
+    el.innerHTML=`<button type="button" class="x" aria-label="Закрыть">×</button><b>${last?'Готово, всё собрано! ':''}Шаг ${s} был понятен?</b><div class="st5">${[1,2,3,4,5].map(i=>`<button type="button" data-n="${i}" aria-label="Оценка ${i} из 5">★</button>`).join('')}</div>${reg}`;
+    el.hidden=false; el.querySelector('.x').onclick=hide; if(!last) rateT=setTimeout(hide,12000);
+    el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.n; RATED.add(s); beacon('rate',{step:s,score:n}); clearTimeout(rateT);
+      el.querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',+x.dataset.n<=n));
+      if(n>3){ el.querySelector('b').textContent='Спасибо!'; if(!last) rateT=setTimeout(hide,1400); return; }
+      el.querySelector('.st5').insertAdjacentHTML('afterend','<form><input name="c" maxlength="300" placeholder="Что было непонятно?"><button>Отправить</button></form>'); el.querySelector('b').textContent='Поможете нам исправить?';
+      el.querySelector('form').onsubmit=e=>{ e.preventDefault(); beacon('rate',{step:s,score:n,comment:e.target.c.value}); el.querySelector('form').remove(); el.querySelector('b').textContent='Спасибо, исправим!'; if(!last) rateT=setTimeout(hide,1400); }; });
+  }
   function go(n){
     cur=(n+N)%N; const st=steps[cur];
-    if(cur!==tPrev){ const now=performance.now(); if(tPrev>0 && cur===tPrev+1) track(tPrev, Math.round(now-tAt)); if(cur>0) track(cur, 0); tPrev=cur; tAt=now; }
+    if(cur!==tPrev){ const now=performance.now(); if(tPrev>0 && cur===tPrev+1){ track(tPrev, Math.round(now-tAt)); askRate(tPrev); } else $('vrate').hidden=true; if(cur>0) track(cur, 0); tPrev=cur; tAt=now; }
     $('vn').textContent = st.intro ? '0' : cur; $('vof').textContent = 'из '+(N-1);
     $('vt').textContent = st.title; $('vrep').hidden=!st.rep; $('vrep').textContent=st.rep?('×'+st.rep):''; $('vd').textContent = st.desc||'';
-    FOCUS=null; PIN=null; NOWK='';
+    FOCUS=null; PIN=null;
     const P = (st.parts||[]).map(([mk,nm,q])=>`<div class="pc" data-k="p:${mk}">${thumbs['p:'+mk]?`<img src="${thumbs['p:'+mk]}" alt="">`:''}<span class="mk">${mk}</span>${q?`<span class="q">×${q}</span>`:''}<div class="nm">${nm}</div></div>`);
-    const H = (st.hw||[]).map(([type,nm,q])=>`<div class="pc" data-k="h:${type}">${thumbs['h:'+type]?`<img src="${thumbs['h:'+type]}" alt="">`:''}<div class="nm" style="color:var(--ink);font-weight:600">${nm}</div>${q?`<div class="nm">${q}</div>`:''}</div>`);
+    const H = (st.hw||[]).map(([type,nm,q])=>`<div class="pc hw" data-k="h:${type}">${thumbs['h:'+type]?`<img src="${thumbs['h:'+type]}" alt="">`:''}<div class="nm" style="color:var(--ink);font-weight:600">${nm}</div>${q?`<div class="nm">${q}</div>`:''}</div>`);
     $('vparts').innerHTML = P.join('')+H.join('');
     [...$('vparts').children].forEach(el=>{ const k=el.dataset.k;
-      el.onmouseenter=()=>{ if(!PIN) setFocus(k); }; el.onmouseleave=()=>{ if(!PIN) setFocus(null); };
-      el.onclick=()=>{ PIN = PIN===k ? null : k; setFocus(PIN||null); if(PIN){ userCam=false; setCamAnim(camOver,tgtOver,0.8); } }; });
+      el.onclick=()=>select(PIN===k?null:k); });
     const tools = (st.tools||[]).map(([ic,txt])=>`<div class="f">${ICON[ic]||''}<span>${txt}</span></div>`).join('');
     $('vfix').innerHTML = tools ? `<div class="row">${tools}</div>${st.toolNote?`<p>${st.toolNote}</p>`:''}` : '';
     $('vfix').style.display = tools ? '' : 'none';
-    const sh = (st.shop||[]).map(([nm,nt])=>`<a class="si" href="#" onclick="return false"><b>${nm}</b><span>${nt}</span></a>`).join('');
+    const sh = (st.shop||[]).map(([nm,nt])=>`<a class="si" href="#" data-shop="${nm}"><b>${nm}</b><span>${nt}</span></a>`).join('');
     const wr = st.warranty && cfg.register ? `<div class="wr reg"><b>Зарегистрируйте товар</b><span>Если не хватит детали, закажете её в кабинете</span><a href="${REG}">Зарегистрировать</a></div>` : st.warranty ? `<form class="wr" onsubmit="this.innerHTML='<b>Гарантия активирована</b><span>Демо: данные никуда не отправляются</span>';return false"><b>Активируйте гарантию</b><span>${cfg.warrantyNote||'2 года вместо 1, напомним об уходе перед сезоном'}</span><div><input type="email" required placeholder="email"><button>OK</button></div><label><input type="checkbox" required> Согласен на обработку данных</label></form>` : '';
     const shb = sh ? `<div class="sh"><i>Пригодится</i>${sh}</div>` : '';
     $('vshop').innerHTML = cfg.register ? wr+shb : shb+wr;
+    $('vshop').querySelectorAll('[data-shop]').forEach(a=>a.onclick=e=>{ e.preventDefault(); beacon('click',{step:cur,item:a.dataset.shop}); });
     $('vshop').style.display = (sh||wr) ? '' : 'none';
     [...$('vscrub').children].forEach((el,i)=>{ el.className = i<cur?'done':(i===cur?'cur':''); });
     $('vprev').disabled = cur===0;
     camOver.set(...cfg.cams[cur]); tgtOver.set(...cfg.tgts[cur]);
+    parts.forEach(p=>{ p.mesh.visible = p.only ? p.step===cur : st.intro || p.step<=cur; place(p,1e9); if(p.label) p.label.visible=false; });
     if(st.detail) detailCam(st);
-    parts.forEach(p=>{ const on=!st.intro && p.step===cur; if(on && !p.edge){ p.edge=new THREE.LineSegments(new THREE.EdgesGeometry(p.mesh.geometry,35), EDGE); p.mesh.add(p.edge); } });
     applyFocus();
-    parts.forEach(p=>{ p.mesh.visible = st.intro || p.step<=cur; p.mesh.material = (!st.intro && p.step===cur) ? HI[p.mat] : MAT[p.mat]; if(p.label) p.label.visible=false; });
     controls.autoRotate = !!st.intro && FREEZE===null; controls.autoRotateSpeed = 0.8;
-    userCam=false; t0=performance.now();
+    userCam=false; phase='parts'; play(true); $('vnext').classList.toggle('fin',cur===N-1&&!Q.has('embed'));
     if(FREEZE!==null){ const det = st.detail && FREEZE>=3.4; camera.position.copy(det?camDet:camOver); controls.target.copy(det?tgtDet:tgtOver); camAnim=null; }
     else setCamAnim(camOver,tgtOver,1);
     staticFasteners();
     history.replaceState(null,'',`?step=${cur}${FREEZE!==null?'&t='+FREEZE:''}${SN?'&sn='+SN:''}`);
   }
-  let FOCUS=null, PIN=null, NOWK='';
+  let FOCUS=null, PIN=null;
   function setFocus(k){ FOCUS=k; [...$('vparts').children].forEach(el=>el.classList.toggle('sel', el.dataset.k===k)); applyFocus(); }
-  function applyFocus(){ const st=steps[cur];
-    parts.forEach(p=>{ if(!p.edge) return; p.edge.visible = !st.intro && p.step===cur && (!FOCUS || FOCUS==='p:'+p.mk); });
-    IM.forEach(g=>{ if(g.step!==cur || g.hole) return; const on = FOCUS==='h:'+g.type; g.im.material = on?FHI:FMAT; });
-    FHI.emissiveIntensity = FOCUS && FOCUS[0]==='h' ? .6 : 0; }
+  function select(k){ PIN=k; setFocus(k); if(k){ play(false); userCam=false; focusCam(k); } else { userCam=false; setCamAnim(camOver,tgtOver,.8); } }
+  function applyFocus(){
+    parts.forEach(p=>{ const on=!!FOCUS && FOCUS==='p:'+p.mk; if(on && !p.edge){ p.edge=new THREE.LineSegments(new THREE.EdgesGeometry(p.mesh.geometry,35), EDGE); p.mesh.add(p.edge); }
+      if(p.edge) p.edge.visible=on; p.mesh.material=on?SEL[p.mat]:MAT[p.mat]; });
+    IM.forEach(g=>{ if(!g.hole) g.im.material = g.step===cur && FOCUS==='h:'+g.type ? FHI : FMAT; }); }
   function staticFasteners(){
     const st=steps[cur];
-    IM.forEach(g=>{ const vis = st.intro || g.step<cur; g.im.visible = vis || g.step===cur; if(g.imd) g.imd.visible=g.im.visible; if(!g.hole) g.im.material = (!st.intro && g.step===cur)?FHI:FMAT;
-      if(vis){ g.list.forEach((f,i)=>placeFast(g,f,i,1,groupOffset(f))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
+    IM.forEach(g=>{ const vis = st.intro || g.step<cur; g.im.visible = vis || g.step===cur; if(g.imd) g.imd.visible=g.im.visible; 
+      if(vis){ g.list.forEach((f,i)=>placeFast(g,f,i,1,groupMat(f.group,st.intro?N:cur,1e9))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
   }
-  const groupOffset = f => cfg.groupOffset ? cfg.groupOffset(f.group, steps[cur].intro?N:cur, 1e9) : V();
-  $('vnext').onclick=()=>go(cur+1); $('vprev').onclick=()=>go(cur-1);
-  $('vplay').onclick=()=>{ playing=!playing; $('vplay').classList.toggle('on',playing); if(playing){ t0=performance.now(); setCamAnim(camOver,tgtOver,0.8); userCam=false; } };
+  // сдвиг и поворот подвижного узла (сиденье, спинка, боковина) одной матрицей
+  function groupMat(group,c,t){ if(!group) return null; const o=cfg.groupOffset?cfg.groupOffset(group,c,t):null, r=cfg.groupTurn?cfg.groupTurn(group,c,t):null; if(!o&&!r) return null;
+    const m=new THREE.Matrix4(); if(r) m.makeTranslation(r.pivot.x,r.pivot.y,r.pivot.z).multiply(new THREE.Matrix4().makeRotationAxis(r.axis,r.angle)).multiply(new THREE.Matrix4().makeTranslation(-r.pivot.x,-r.pivot.y,-r.pivot.z));
+    if(o) m.premultiply(new THREE.Matrix4().makeTranslation(o.x,o.y,o.z)); return m; }
+  const PM=new THREE.Matrix4();
+  function place(p,t){ const st=steps[cur], g=groupMat(p.group,st.intro?N:cur,t); PM.identity(); let done=true;
+    if(!st.intro && p.step===cur){ const k=ease((t-0.3-(p.i0||0)-p.delay)/0.9); done=k>=1;
+      const from = p.move ? p.move.clone() : V(Math.sign(p.center.x-(cfg.center?cfg.center.x:0))*(cfg.fly||0.5)*0.5, (cfg.fly||0.5), 0);
+      if(p.screw){ // подвести к месту, потом вкручивать вокруг оси
+        const s=ease2((t-1.2-(p.i0||0)-p.delay)/2.2); done=s>=1; const a=p.screw.axis, c=p.screw.at||p.center;
+        PM.makeTranslation(c.x,c.y,c.z).multiply(new THREE.Matrix4().makeRotationAxis(a,(1-s)*Math.PI*2*(p.screw.turns||4))).multiply(new THREE.Matrix4().makeTranslation(-c.x,-c.y,-c.z));
+        PM.premultiply(new THREE.Matrix4().makeTranslation(...from.multiplyScalar(1-k).addScaledVector(a,-(p.screw.len||0.03)*(1-s)).toArray()));
+      } else PM.makeTranslation(...from.multiplyScalar(1-k).toArray()); }
+    if(g) PM.premultiply(g); PM.decompose(p.mesh.position,p.mesh.quaternion,p.mesh.scale);
+    if(p.label){ p.label.visible=!st.intro && p.step===cur && done; p.label.position.copy(p.center).applyMatrix4(PM); } }
+  function play(on){ playing=on; $('vplay').classList.toggle('on',on); t0=performance.now(); }
+  $('vnext').onclick=()=>{ if(cur===N-1&&!Q.has('embed')&&FREEZE===null) askRate(cur,true); else go(cur+1); }; $('vprev').onclick=()=>go(cur-1);
+  $('vplay').onclick=()=>{ PIN=null; setFocus(null); userCam=false; phase='parts'; play(true); setCamAnim(camOver,tgtOver,0.8); };
+  $('vport').onclick=()=>{ document.body.classList.add('port'); resize(); };
+  document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; controls.autoRotate=false; if(v==='home'){ PIN=null; setFocus(null); play(false); userCam=false; return setCamAnim(camOver,tgtOver,.8); }
+    userCam=true; play(false); const c=controls.target.clone(), s=sph(camera.position,c); s.phi = v==='top'?.03:Math.PI-.03; setCamAnim(V().setFromSpherical(s).add(c),c,.8); });
   [...$('vscrub').children].forEach((el,i)=>el.onclick=()=>go(i));
-  addEventListener('keydown',e=>{ if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1); });
+  addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.key==='ArrowRight') $('vnext').click(); if(e.key==='ArrowLeft') go(cur-1); });
 
   function resize(){ const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight; renderer.setSize(w,h); labelR.setSize(w,h); camera.aspect=w/h; camera.fov = w<h ? (cfg.fovTall||50) : 35; camera.updateProjectionMatrix(); }
   addEventListener('resize',resize); resize();
@@ -338,42 +409,31 @@ export function createViewer(cfg){
   let phase='parts';
   function tick(now){
     const st=steps[cur];
-    let t = FREEZE!==null ? FREEZE : (now-t0)/1000;
     const hasDet = !!st.detail && !st.intro;
-    const L = st.intro ? 1e9 : (hasDet ? 8.6 : 5);
-    if(playing && FREEZE===null && t>L){ t0=now; t=0; if(!userCam) setCamAnim(camOver,tgtOver,1); }
-    if(FREEZE===null && hasDet && !userCam){
-      if(t>=2.5 && phase!=='det'){ phase='det'; setCamAnim(camDet,tgtDet,1.1); }
-      if(t<2.5) phase='parts';
+    const L = st.intro ? 1e9 : st.dur || (hasDet ? 8 : 5);
+    let t = FREEZE!==null ? FREEZE : playing ? (now-t0)/1000 : st.intro ? (now-t0)/1000 : 1e6;
+    // анимация идёт один раз и останавливается: дальше камерой управляет только человек
+    if(playing && FREEZE===null && !st.intro){
+      if(t>L){ play(false); t=1e6; if(!userCam && hasDet) setCamAnim(camOver,tgtOver,1.2); }
+      else if(hasDet && !userCam && t>=(st.detail.at||2.5) && phase!=='det'){ phase='det'; setCamAnim(camDet,tgtDet,1.2); }
     }
-    if(camAnim && !userCam){ const k=ease2((now-camAnim.s)/camAnim.d); camera.position.lerpVectors(camAnim.fp,camAnim.tp,k); controls.target.lerpVectors(camAnim.ft,camAnim.tt,k); if(k>=1) camAnim=null; }
+    stepCam(now);
     // детали
-    let i=0; const NOW=new Set();
-    parts.forEach(p=>{
-      if(!p.mesh.visible) return;
-      let pos = cfg.groupOffset ? cfg.groupOffset(p.group, st.intro?N:cur, t) : V();
-      if(!st.intro && p.step===cur){
-        const k=ease((t-0.3-Math.min(i++*0.05,1.2))/0.9);
-        const from = p.move ? p.move.clone() : V(Math.sign(p.center.x-(cfg.center?cfg.center.x:0))*(cfg.fly||0.5)*0.5, (cfg.fly||0.5), 0);
-        pos.addScaledVector(from,1-k);
-        if(k>0 && k<1 && p.mk) NOW.add('p:'+p.mk);
-        if(p.label) { p.label.visible = k>=1; }
-      }
-      p.mesh.position.copy(pos); if(p.label) p.label.position.copy(p.center).add(pos);
-    });
+    parts.forEach(p=>{ if(p.mesh.visible) place(p,t); });
     // крепёж текущего шага
     IM.forEach(g=>{
       if(st.intro){ return; }
       if(g.step!==cur) return;
-      const base = 2.9;
-      g.list.forEach((f,i)=>{ const k=ease((t-base-f.delay)/0.7); if(k>0&&k<1) NOW.add('h:'+g.type); placeFast(g,f,i,k, cfg.groupOffset?cfg.groupOffset(f.group,cur,t):V()); });
+      const base = st.hwAt || 2.9;
+      g.list.forEach((f,i)=>placeFast(g,f,i,ease((t-base-f.delay)/0.7),groupMat(f.group,cur,t)));
       g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true;
     });
-    if(cfg.groupOffset && !st.intro) IM.forEach(g=>{ if(g.step<cur && g.list.some(f=>f.group)){ g.list.forEach((f,i)=>placeFast(g,f,i,1,cfg.groupOffset(f.group,cur,t))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
-    const nk=[...NOW].join(','); if(nk!==NOWK){ NOWK=nk; [...$('vparts').children].forEach(el=>el.classList.toggle('now', NOW.has(el.dataset.k))); }
-    PATHS.forEach(P=>{ P.l.visible = !st.intro && P.step===cur && t>2.3 && t<7.5; if(P.l.visible && cfg.groupOffset) P.l.position.copy(cfg.groupOffset(P.group,cur,t)); });
-    labels.forEach(l=>{ l.L.visible = !st.intro && l.step===cur && t>3.6; if(l.L.visible && cfg.groupOffset) l.L.position.copy(l.base).add(cfg.groupOffset(l.group,cur,t)); });
-    const pulse = 0.08+0.07*Math.sin(now/260); Object.values(HI).forEach(m=>m.emissiveIntensity=pulse);
+    if((cfg.groupOffset||cfg.groupTurn) && !st.intro) IM.forEach(g=>{ if(g.step<cur && g.list.some(f=>f.group)){ g.list.forEach((f,i)=>placeFast(g,f,i,1,groupMat(f.group,cur,t))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
+    PATHS.forEach(P=>{ P.l.visible = !st.intro && P.step===cur && t>2.3 && t<7.5; if(P.l.visible){ const m=groupMat(P.group,cur,t); P.l.matrixAutoUpdate=false; P.l.matrix.copy(m||new THREE.Matrix4()); P.l.matrixWorldNeedsUpdate=true; } });
+    labels.forEach(l=>{ l.L.visible = !st.intro && l.step===cur && t>3.6; if(l.L.visible){ const m=groupMat(l.group,cur,t); l.L.position.copy(l.base); if(m) l.L.position.applyMatrix4(m); } });
+    { // подписи крепежа не наезжают друг на друга
+      const w=stage.clientWidth, h=stage.clientHeight, seenL=[]; labels.forEach(l=>{ if(!l.L.visible) return; const p=l.L.position.clone().project(camera), x=(p.x+1)*w/2; let y=(1-p.y)*h/2, d=0; for(const q of seenL) if(Math.abs(q[0]-x)<130&&Math.abs(q[1]-y-d)<26) d=(y+d>=q[1]?q[1]+27:q[1]-27)-y; seenL.push([x,y+d]); l.L.element.style.marginTop=d?(2*d)+'px':''; }); }
+    if(userCam){ const c=controls.target.clone().clamp(BB.min,BB.max).sub(controls.target); if(c.lengthSq()>1e-10){ controls.target.add(c); camera.position.add(c); } }
     controls.update(); renderer.render(scene,camera); labelR.render(scene,camera);
     requestAnimationFrame(tick);
   }
@@ -381,7 +441,7 @@ export function createViewer(cfg){
   // нажатие на деталь в 3D выделяет её карточку в списке (и наоборот, нажатие на карточку подсвечивает деталь)
   parts.forEach(p=>{ p.mesh.userData.k = p.mk ? 'p:'+p.mk : null; });
   IM.forEach(g=>{ if(g.hole) return; g.im.userData.k='h:'+g.type; if(g.imd) g.imd.userData.k='h:'+g.type; });
-  { const rc=new THREE.Raycaster(), ndc=new THREE.Vector2(); let down=null;
+  { const rc=new THREE.Raycaster(), ndc=new THREE.Vector2(); let down=null, tap=0, tapT=0;
     renderer.domElement.addEventListener('pointerdown',e=>{ down=[e.clientX,e.clientY]; });
     renderer.domElement.addEventListener('pointerup',e=>{
       if(!down || Math.hypot(e.clientX-down[0],e.clientY-down[1])>6) return; down=null;
@@ -391,8 +451,13 @@ export function createViewer(cfg){
       const hit=rc.intersectObjects(objs,false).find(h=>h.object.userData.k);
       const k=hit?hit.object.userData.k:null;
       const card=k && [...$('vparts').children].find(el=>el.dataset.k===k);
-      PIN = card && PIN!==k ? k : null; setFocus(PIN);
+      const now=performance.now();
+      if(e.timeStamp-tap<320 && hit){ tap=0; PIN=null; setFocus(null); play(false); userCam=true; const d=Math.max(cfg.minDist||.2,camera.position.distanceTo(hit.point)*.45); return setCamAnim(hit.point.clone().addScaledVector(V().subVectors(camera.position,hit.point).normalize(),d),hit.point,.5); }
+      tap=e.timeStamp; clearTimeout(tapT); if(!card){ if(PIN) tapT=setTimeout(()=>{ PIN=null; setFocus(null); },330); return; } tapT=setTimeout(()=>select(PIN===k?null:k),330);
       if(card) card.scrollIntoView({block:'nearest',behavior:'smooth'});
     }); }
-  go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ PIN=Q.get('focus'); setFocus(PIN); } requestAnimationFrame(tick);
+  go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
+  if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N};
+  if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
+  requestAnimationFrame(tick);
 }

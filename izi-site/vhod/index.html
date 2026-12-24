@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
 <link rel="stylesheet" href="/assets/nav/mobile-nav.css">
-<link rel="stylesheet" href="/assets/site.css?v=12240025">
+<link rel="stylesheet" href="/assets/site.css?v=12241357">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TINA DIGITAL", "item": "https://tinadigital.ru/"}, {"@type": "ListItem", "position": 2, "name": "3D-инструкции по сборке", "item": "https://izi-3d.ru/"}, {"@type": "ListItem", "position": 3, "name": "Кабинет", "item": "https://izi-3d.ru/vhod/"}]}</script>
 </head>
 <body>
@@ -43,17 +43,20 @@
         <div data-for="brand" hidden>
           <input name="company" placeholder="Компания" autocomplete="organization" data-req>
           <input name="name" placeholder="Как к&nbsp;вам обращаться" autocomplete="name">
-          <input name="phone" placeholder="Телефон" autocomplete="tel">
+          <input name="inn" inputmode="numeric" placeholder="ИНН" data-req>
+          <input name="phone" type="tel" placeholder="Телефон" autocomplete="tel" data-req>
           <input name="where" placeholder="Где продаёте: сайт, WB, Ozon, дилеры">
           <input name="products" placeholder="Какие товары, сколько моделей" class="wide">
         </div>
         <input name="email" type="email" placeholder="Email" autocomplete="email" required>
         <input name="password" type="password" placeholder="Пароль, от&nbsp;8&nbsp;символов" autocomplete="new-password" minlength="8" required>
         <div data-for="buyer">
-          <input name="serial" placeholder="Серийный номер с&nbsp;наклейки у&nbsp;QR, если есть">
-          <input name="product" placeholder="Товар, например «теплица‑арка 3×4»">
+          <input name="phone" type="tel" placeholder="Телефон" autocomplete="tel" data-req required>
+          <input name="city" placeholder="Город" autocomplete="address-level2" data-req required>
+          <p class="note-reg wide" id="fromqr" hidden></p>
         </div>
-        <label class="ag"><input type="checkbox" name="agree" required><span>Согласен на&nbsp;обработку данных по&nbsp;<a href="https://tinadigital.ru/privacy/" target="_blank" rel="noopener">политике</a></span></label>
+        <label class="ag"><input type="checkbox" name="agree" required><span>Согласен на&nbsp;обработку данных по&nbsp;<a href="https://tinadigital.ru/privacy/" target="_blank" rel="noopener">политике</a><span data-for="buyer"> и&nbsp;на&nbsp;передачу их&nbsp;производителю моего товара</span></span></label>
+        
         <label class="ag" data-for="buyer"><input type="checkbox" name="mail_ok"><span>Согласен получать письма об&nbsp;уходе, запчастях и&nbsp;аксессуарах</span></label>
         <input name="site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="btn" type="submit">Зарегистрироваться <i aria-hidden="true">→</i></button>
@@ -80,18 +83,21 @@
   const mode=m=>{document.querySelectorAll('.tabs2 button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#mReg').hidden=m!=='reg';$('#mLogin').hidden=m!=='login';};
   document.querySelectorAll('.tabs2 button').forEach(b=>b.onclick=()=>mode(b.dataset.m));
   const setRole=r=>{role=r;document.querySelectorAll('.who button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
-    f.querySelectorAll('[data-for]').forEach(d=>{d.hidden=d.dataset.for!==r;d.querySelectorAll('[data-req]').forEach(i=>i.required=d.dataset.for===r)});};
+    f.querySelectorAll('[data-for]').forEach(d=>{d.hidden=d.dataset.for!==r;d.querySelectorAll('[data-req]').forEach(i=>i.required=d.dataset.for===r);d.querySelectorAll('input').forEach(i=>i.disabled=d.dataset.for!==r)});};
   document.querySelectorAll('.who button').forEach(b=>b.onclick=()=>setRole(b.dataset.r));
-  const q=new URLSearchParams(location.search);if(q.get('sn'))f.serial.value=q.get('sn').slice(0,40);if(q.get('p'))f.product.value=q.get('p').slice(0,150);
+  const q=new URLSearchParams(location.search),sn=(q.get('sn')||'').slice(0,40),pn=(q.get('p')||'').slice(0,150);
+  if(pn){const n=$('#fromqr');n.hidden=false;n.textContent='Добавим в кабинет: '+pn+(sn?', номер '+sn:'');document.querySelectorAll('#cta').forEach(x=>x.remove());}
+  setRole(role);
   if(location.hash==='#login')mode('login');if(location.hash==='#brand')setRole('brand');
   f.addEventListener('submit',async e=>{e.preventDefault();const m=f.querySelector('.msg');if(!f.reportValidity())return;m.textContent='Создаём кабинет…';
-    const d=Object.fromEntries(new FormData(f));d.role=role;d.agree=!!f.agree.checked;d.mail_ok=!!f.mail_ok.checked;
+    const d=Object.fromEntries(new FormData(f));d.role=role;if(role==='buyer'){d.serial=sn;d.product=pn;d.slug=q.get('i')||'';}d.offer=!!(f.offer&&f.offer.checked);d.agree=!!f.agree.checked;d.mail_ok=!!f.mail_ok.checked;
     try{const j=await post('register',d);if(!j.ok)throw j.error;if(window.tinaGoal)window.tinaGoal('reg_'+role);location.href='/lk/';}catch(x){m.textContent=typeof x==='string'?x:'Не получилось. Попробуйте ещё раз.';}});
   lf.addEventListener('submit',async e=>{e.preventDefault();const m=lf.querySelector('.msg');m.textContent='Входим…';
     try{const j=await post('login',Object.fromEntries(new FormData(lf)));if(!j.ok)throw j.error;location.href='/lk/'+location.search;}catch(x){m.textContent=typeof x==='string'?x:'Не получилось. Попробуйте ещё раз.';}});
   })();</script>
 </section>
 <style>
+@media(max-width:760px){.mn-dock{display:none!important}}
 .tabs2{display:flex;gap:6px;margin:clamp(12px,2vh,20px) 0}.tabs2 button,.b2{border:1.5px solid #e2ddd5;background:#fff;border-radius:99px;padding:9px 18px;font:inherit;font-size:15px;cursor:pointer;color:#141414;text-decoration:none;display:inline-block}
 .tabs2 button.on{border-color:#141414;background:#141414;color:#fff}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:clamp(14px,2.5vh,24px) 0 clamp(12px,2vh,20px);max-width:820px}

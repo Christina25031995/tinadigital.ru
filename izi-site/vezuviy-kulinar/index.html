@@ -6,12 +6,12 @@
 <title>3D-инструкция: мангал «Кулинар 3» | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=121801">
+<link rel="stylesheet" href="../assets/viewer.css?v=122412">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=121901';
+import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122412';
 /* По схеме сборки «Кулинар 3»: корпус на четырёх ножках (две с колёсами), две боковые полки, нижняя полка,
    крышка на «ушках», две заслонки, термометр, ручка. Размеров в схеме нет, пропорции по рисунку. */
 const BX=0.40, BZ=0.16, Y0=0.60, Y1=0.80, T=0.002, LT=Y1+0.13, TOPZ=BZ*0.55;
@@ -45,7 +45,7 @@ createViewer({ detailFromBolt:true, detailDist:0.26,
      parts:[['К','Крышка',1]], hw:[['bolt:M8x20','Винт M8×20, поз. 15','×2'],['nut:M8','Гайка колпачковая M8, поз. 16','×2']], tools:[['wrench','Ключ 13 мм'],['people','Помощник']]},
     {title:'Заслонки', rep:2, desc:'Закрепите заслонку 17 на фигурном отверстии крышки болтом 10 с шайбами 12 и декоративной гайкой 11. Заслонка должна поворачиваться.',
      parts:[['17','Заслонка на крышку',2]], hw:[['bolt:M6x16','Болт M6×16, поз. 10','×2'],['washer:12x6','Шайба M6, поз. 12','×6'],['nut:M6','Гайка колпачковая M6, поз. 11','×2']], tools:[['screwdriver','Крестовая отвёртка']]},
-    {title:'Термометр', desc:'Вставьте термометр 14 в центральное отверстие крышки и зафиксируйте гайкой изнутри.',
+    {title:'Термометр', noHw:true, desc:'Вставьте термометр 14 в центральное отверстие крышки и зафиксируйте гайкой изнутри.',
      parts:[['14','Термометр 360',1]], hw:[], tools:[]},
     {title:'Ручка', desc:'Прикрутите ручку 18 к крышке винтами 13 с гайками 2.',
      parts:[['18','Ручка',1]], hw:[['bolt:M5x10','Винт M5×10, поз. 13','×2'],['nut:M5','Гайка M5, поз. 2','×2']], tools:T1},
@@ -84,7 +84,7 @@ createViewer({ detailFromBolt:true, detailDist:0.26,
     const ends=[-1,1].map(sx=>{ const g=plate(ew); g.rotateY(-Math.PI/2); g.translate(sx*BX+(sx>0?T:0),0,0); return nz(g); });
     const bottom=box(-BX,Y0,-BZ,BX,Y0+T,BZ);
     const rim=[box(-BX-0.012,Y1-T,BZ,BX+0.012,Y1,BZ+0.012),box(-BX-0.012,Y1-T,-BZ-0.012,BX+0.012,Y1,-BZ),box(-BX-0.012,Y1-T,-BZ,-BX,Y1,BZ),box(BX,Y1-T,-BZ,BX+0.012,Y1,BZ)].map(nz);
-    const ears=[-0.28,0.28].map(x=>nz(box(x-0.012,Y1-0.04,-BZ-0.004,x+0.012,Y1+0.012,-BZ-T)));
+    const ears=[-0.28,0.28].map(x=>nz(box(x-0.002,Y1-0.04,-BZ-0.026,x,Y1+0.004,-BZ)));
     part(mergeGeometries([nz(front),nz(back),...ends,nz(bottom),...rim,...ears]),1,{move:V(0,0.45,0)});
     [-1,1].forEach((sz,i)=>leg(-1,sz,0.0,1,'3',i===1));
     [-1,1].forEach(sz=>part(box(-BX-0.03,0,sz*(BZ+T)-0.004,-BX+0.006,0.012,sz*(BZ+T)+0.004).translate(0,0,-sz*0.012),1,{mat:'plastic'}));
@@ -113,16 +113,16 @@ createViewer({ detailFromBolt:true, detailDist:0.26,
     // 6. крышка
     const ls=new THREE.Shape([v2(BZ+0.012,Y1),v2(TOPZ,LT),v2(-TOPZ,LT),v2(-BZ-0.012,Y1)]);
     const lid=new THREE.ExtrudeGeometry(ls,{depth:2*BX+0.02,bevelEnabled:false}); lid.rotateY(Math.PI/2); lid.translate(-BX-0.01,0,0);
-    const lears=[-0.28,0.28].map(x=>nz(box(x+0.012,Y1-0.035,-BZ-0.016,x+0.036,Y1+0.01,-BZ-0.004)));
+    const lears=[-0.28,0.28].map(x=>nz(box(x+0.0002,Y1-0.036,-BZ-0.026,x+0.0022,Y1+0.004,-BZ-0.002)));
     part(mergeGeometries([nz(lid),...lears]),5,{mk:'К',label:true,move:V(0,0.4,0)});
-    [-0.28,0.28].forEach((x,k)=>joint(5,V(x+0.04,Y1-0.012,-BZ-0.01),V(-1,0,0),{bolt:'bolt:M8x20',nut:'nut:M8',thru:0.05,boltName:'Винт M8×20, поз. 15',nutName:'Гайка колпачковая M8, поз. 16'},{}));
+    [-0.28,0.28].forEach((x,k)=>joint(5,V(x+0.005,Y1-0.018,-BZ-0.014),V(-1,0,0),{bolt:'bolt:M8x20',nut:'nut:M8',thru:0.005,boltName:'Винт M8×20, поз. 15',nutName:'Гайка колпачковая M8, поз. 16'},{detail:k===1}));
     // 7. заслонки
     [-0.24,0.24].forEach((x,k)=>{
       const d=new THREE.Shape(); d.absarc(0,0,0.05,0,Math.PI*2,false); [0,1,2,3].forEach(i=>{ const a=i*Math.PI/2+0.4; d.holes.push(slot(Math.cos(a)*0.028,Math.sin(a)*0.028,0.014,0.014)); });
-      const dg=plate(d,0.0025); dg.rotateX(-Math.PI/2); dg.translate(x,LT+0.0005,0);
-      const tab=box(x+0.04,LT+0.001,-0.008,x+0.07,LT+0.003,0.008);
+      const dg=plate(d,0.0025); dg.rotateX(-Math.PI/2); dg.translate(x,LT+0.0021,0);
+      const tab=box(x+0.04,LT+0.0026,-0.008,x+0.07,LT+0.0046,0.008);
       part(mergeGeometries([nz(dg),nz(tab)]),6,{mk:'17',label:k===1,mat:'cap',move:V(0,0.25,0)});
-      joint(6,V(x,LT+0.003,0),V(0,-1,0),{bolt:'bolt:M6x16',nut:'nut:M6',washerBolt:'12x6',washerNut:'12x6',thru:0.0045,boltName:'Болт M6×16, поз. 10',nutName:'Гайка колпачковая M6, поз. 11'},{detail:k===1});
+      joint(6,V(x,LT+0.0046,0),V(0,-1,0),{bolt:'bolt:M6x16',nut:'nut:M6',washerBolt:'12x6',washerMid:['12x6',0.0036],washerNut:'12x6',thru:0.0046,boltName:'Болт M6×16, поз. 10',nutName:'Гайка колпачковая M6, поз. 11'},{detail:k===1});
     });
     // 8. термометр на переднем скате
     const fa=V(0,Y1,BZ+0.012), fb=V(0,LT,TOPZ), nrm=V(0,BZ+0.012-TOPZ,LT-Y1).normalize();

@@ -7,15 +7,15 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: угольный гриль на колёсах по шагам, с болтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/gril/">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=121723404">
+<link rel="stylesheet" href="../assets/viewer.css?v=122412">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=121901';
+import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122412';
 
 /* Габариты с сайта производителя 1120 × 950 × 690 мм, сталь 2 мм; пропорции деталей по чертежу инструкции */
-const LX=0.35, LZ=0.21, LEGTOP=0.66;          // опоры шасси
+const LX=0.3745, LZ=0.2345, LEGTOP=0.66;          // опоры шасси
 const FX=0.37, FZ=0.23, FB=0.62, FH=0.27, T=0.002;
 const ASIDE=V(0,-0.5,-1.1);                   // жаровня собирается рядом, потом встаёт на шасси
 
@@ -59,7 +59,7 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
     {title:'Сборка шасси', desc:'Соедините опоры шасси 14 и 15 с нижней полкой 16.',
      parts:[['14','Опора шасси'],['15','Опора шасси'],['16','Полка нижняя']], hw:[['bolt:M6x12','Болт A, M6×12','2 на опору'],['nut:M6','Гайка F, M6','2 на опору']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
     {title:'Колёса', desc:'Проденьте болт B через колесо 17 и опору, с обеих сторон колеса шайба D, затяните гайкой E и наденьте колпачок 18. Гриль удобно положить на бок.',
-     parts:[['17','Колесо',2],['18','Колпачок колеса',2]], hw:[['hexbolt:M10x140','Болт B, M10×140','×2'],['washer:20x10','Шайба D, M10','×2'],['nut:M10','Гайка E, M10','×2']], tools:[['wrench','Ключ 16–17 мм']]},
+     parts:[['17','Колесо',2],['18','Колпачок колеса',2]], hw:[['hexbolt:M10x140','Болт B, M10×140','×2'],['washer:20x10','Шайба D, M10','×4, с двух сторон колеса'],['nut:M10','Гайка E, M10','×2']], tools:[['wrench','Ключ 16–17 мм']]},
     {title:'Дно и боковые стенки', desc:'Уложите деталь 2 поверх детали 1 и скрепите болтами. Прикрепите боковые стенки 3 и 4.',
      parts:[['1','Дно, деталь 1'],['2','Дно, деталь 2'],['3','Левая боковая стенка'],['4','Правая боковая стенка']], hw:[['bolt:M6x12','Болт A, M6×12',''],['nut:M6','Гайка F, M6','']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
     {title:'Задняя стенка', desc:'Поставьте заднюю стенку 5 между боковыми стенками.',
@@ -68,12 +68,12 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
      parts:[['6','Направляющая'],['7','Направляющая'],['8','Зольник']], hw:[['bolt:M6x12','Болт A, M6×12',''],['nut:M6','Гайка F, M6','']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
     {title:'Жаровня на шасси', desc:'Поставьте собранную жаровню на опоры шасси и закрепите шестью болтами.',
      parts:[], hw:[['bolt:M6x12','Болт A, M6×12','×6'],['nut:M6','Гайка F, M6','×6']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм'],['people','Помощник']]},
-    {title:'Полка с ручкой', desc:'Прикрутите ручку 13 к полке 12 саморезами C, затем полку к опорам со стороны, противоположной колёсам, четырьмя болтами.',
+    {title:'Полка с ручкой', desc:'Прикрутите ручку 13 к переднему борту полки 12 саморезами C изнутри, затем полку к опорам со стороны, противоположной колёсам, четырьмя болтами.',
      parts:[['12','Полка'],['13','Ручка для полки']], hw:[['screw:3.9x13','Саморез C, 3,9×13','×2'],['bolt:M6x12','Болт A, M6×12','×4'],['nut:M6','Гайка F, M6','×4']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
-    {title:'Решётки', desc:'Вставьте решётку для розжига дров 9, установите раму 10 и вложите в неё решётку для гриля 11.',
+    {title:'Решётки', noHw:true, desc:'Вставьте решётку для розжига дров 9, установите раму 10 и вложите в неё решётку для гриля 11.',
      parts:[['9','Решётка для розжига'],['10','Рама для гриля'],['11','Решётка для гриля']], hw:[], tools:[]},
     {title:'Крышка', shop:[['Чехол для гриля','в магазин'],['Щётка для решётки','в магазин'],['Совок для золы','в магазин']], warranty:true, desc:'Наденьте крышку 24 на петли задней стенки и закрепите четырьмя болтами. Вставьте термометр 25 в отверстие на крышке и прикрутите ручку 26 двумя болтами изнутри.',
-     parts:[['24','Крышка'],['25','Термометр'],['26','Ручка крышки']], hw:[['bolt:M6x12','Болт A, M6×12','×6'],['nut:M6','Гайка F, M6','×6']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]}
+     parts:[['24','Крышка'],['25','Термометр'],['26','Ручка крышки']], hw:[['bolt:M6x12','Болт A, M6×12','×6, 4 на петли и 2 на ручку'],['nut:M6','Гайка F, M6','×6']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]}
   ],
   cams:[[1.7,1.35,2.0],[1.5,1.0,1.8],[-1.9,0.7,1.2],[1.5,1.5,0.2],[1.3,1.4,0.3],[1.5,0.6,0.3],[1.8,1.3,1.9],[1.9,1.3,1.3],[1.2,1.8,1.6],[1.7,1.5,1.7]],
   tgts:[[0,0.5,0],[0,0.35,0],[-0.3,0.15,0],[0,0.25,-0.95],[0,0.3,-1.0],[0,0.1,-1.0],[0,0.5,-0.2],[0.25,0.6,0],[0,0.75,0],[0,0.85,-0.05]],
@@ -120,7 +120,8 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
     // 3. дно и стенки (жаровня, группа fb)
     const b1=plate(bottom()); b1.rotateX(-Math.PI/2); b1.translate(0,FB,0);
     const lip=box(-FX,FB-0.03,FZ-T,FX,FB+0.03,FZ);
-    part(mergeGeometries([b1.toNonIndexed(),lip.toNonIndexed()]),2,{mk:'1',label:true,group:'fb'});
+    const bend=[-1,1].map(s=>box(Math.min(s*FX,s*(FX-T)),FB,-FZ,Math.max(s*FX,s*(FX-T)),FB+0.035,FZ).toNonIndexed());
+    part(mergeGeometries([b1.toNonIndexed(),lip.toNonIndexed(),...bend]),2,{mk:'1',label:true,group:'fb'});
     const ridge=new THREE.Shape([v2(-0.05,0),v2(0,0.03),v2(0.05,0),v2(0.047,0),v2(0,0.027),v2(-0.047,0)]);
     const rg=new THREE.ExtrudeGeometry(ridge,{depth:2*FX-0.04,bevelEnabled:false}); rg.rotateY(Math.PI/2); rg.translate(-FX+0.02,FB+T,0.02);
     const p2=new THREE.Shape(); p2.moveTo(-FX+0.02,-0.03); p2.lineTo(FX-0.02,-0.03); p2.lineTo(FX-0.02,0.07); p2.lineTo(-FX+0.02,0.07);
@@ -128,14 +129,15 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
     const p2g=plate(p2); p2g.rotateX(-Math.PI/2); p2g.translate(0,FB+T,0);
     part(mergeGeometries([rg.toNonIndexed(),p2g.toNonIndexed()]),2,{mk:'2',label:true,group:'fb'});
     [-1,1].forEach((sx,i)=>{ const g=plate(sideWall()); g.rotateY(-Math.PI/2); g.translate(sx*FX+(sx>0?T:0),FB,0); part(g,2,{mk:sx<0?'3':'4',label:true,group:'fb',move:V(sx*0.4,0.2,0)}); });
-    [[-0.25,0.05],[0.25,0.05],[-0.25,-0.0],[0.25,-0.0]].forEach(([x,z])=>joint(2,V(x,FB+0.032,z+0.02),V(0,-1,0),{...A,thru:0.034},{group:'fb'}));
-    [-1,1].forEach(sx=>[-FZ+0.02,0,FZ-0.02].forEach((z,k)=>joint(2,V(sx*(FX+0.003),FB+0.02,z),V(-sx,0,0),{...A,thru:0.03},{group:'fb',detail:sx===1&&k===2,view:V(1,0.35,0.5)})));
+    [-0.29,-0.1,0.1,0.29].forEach(x=>joint(2,V(x,FB+2*T+0.003,-0.06),V(0,-1,0),{...A,thru:0.004},{group:'fb'}));
+    [-1,1].forEach(sx=>[-FZ+0.07,0.02,FZ-0.07].forEach((z,k)=>joint(2,V(sx*(FX+0.003),FB+0.02,z),V(-sx,0,0),{...A,thru:0.004},{group:'fb',detail:sx===1&&k===2})));
     // 4. задняя стенка
     const bw=new THREE.Shape(); bw.moveTo(-FX,0); bw.lineTo(FX,0); bw.lineTo(FX,FH+0.04); bw.quadraticCurveTo(0,FH+0.1,-FX,FH+0.04); bw.lineTo(-FX,0);
     const bwg=plate(bw); bwg.translate(0,FB,-FZ-T);
     const ribs=[0.1,0.18].map(y=>{ const r=new THREE.Shape([v2(0,0),v2(0.012,0.006),v2(0.012,0.024),v2(0,0.03),v2(0,0.028),v2(0.01,0.023),v2(0.01,0.007),v2(0,0.002)]); const g=new THREE.ExtrudeGeometry(r,{depth:2*FX-0.01,bevelEnabled:false}); g.rotateY(Math.PI/2); g.rotateX(0); g.translate(-FX+0.005,FB+y,-FZ); return g.toNonIndexed(); });
-    part(mergeGeometries([bwg.toNonIndexed(),...ribs]),3,{mk:'5',label:true,group:'fb',move:V(0,0.25,-0.4)});
-    [-1,1].forEach(sx=>[0.05,0.13,0.21].forEach((y,k)=>joint(3,V(sx*(FX+0.003),FB+y,-FZ+0.012),V(-sx,0,0),{...A,thru:0.02},{group:'fb',detail:sx===1&&k===1,view:V(0.25,0.7,1),dist:0.75})));
+    const wb=[-1,1].map(s=>box(Math.min(s*FX,s*(FX-T)),FB+0.036,-FZ,Math.max(s*FX,s*(FX-T)),FB+0.25,-FZ+0.026).toNonIndexed());
+    part(mergeGeometries([bwg.toNonIndexed(),...ribs,...wb]),3,{mk:'5',label:true,group:'fb',move:V(0,0.25,-0.4)});
+    [-1,1].forEach(sx=>[0.06,0.13,0.21].forEach((y,k)=>joint(3,V(sx*(FX+0.003),FB+y,-FZ+0.014),V(-sx,0,0),{...A,thru:0.004},{group:'fb',detail:sx===1&&k===1,view:V(0.25,0.7,1),dist:0.75})));
     // 5. направляющие, зольник
     [[-1,'6'],[1,'7']].forEach(([sx,mk])=>{ part(angle(V(sx*0.285,FB-0.0,-FZ+0.01),V(sx*0.285,FB-0.0,FZ-0.01),0.028,V(0,-1,0),V(-sx,0,0)),4,{mk,label:true,group:'fb'});
       [-0.12,0.12].forEach((z,k)=>joint(4,V(sx*0.27,FB+T+0.004,z),V(0,-1,0),{...A,thru:0.008},{group:'fb',detail:sx===1&&k===1,view:V(0.8,0.55,0.9)})); });
@@ -144,18 +146,19 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
     ap.push(rod(V(-0.06,FB-0.05,FZ-0.006),V(-0.06,FB-0.05,FZ+0.025),0.003), rod(V(0.06,FB-0.05,FZ-0.006),V(0.06,FB-0.05,FZ+0.025),0.003), rod(V(-0.063,FB-0.05,FZ+0.025),V(0.063,FB-0.05,FZ+0.025),0.003));
     part(mergeGeometries(ap.map(g=>g.toNonIndexed())),4,{mk:'8',label:true,group:'fb',move:V(0,0,0.5)});
     // 6. жаровня на шасси: крепёж
-    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz],k)=>joint(5,V(sx*(LX+0.003)+sx*0.025,FB+0.02,sz*(LZ-0.012)),V(-sx,0,0),{...A,thru:0.03},{detail:k===0,view:V(1,0.3,0.6)}));
-    [-1,1].forEach(sx=>joint(5,V(sx*(LX-0.012),FB+0.04,-FZ-0.004),V(0,0,1),{...A,thru:0.012}));
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz],k)=>joint(5,V(sx*(LX+0.003),FB+0.027,sz*(LZ-0.021)),V(-sx,0,0),{...A,thru:0.006},{detail:k===0,view:V(1,0.3,0.6)}));
+    [-1,1].forEach(sx=>joint(5,V(sx*(LX-0.024),FB+0.027,-LZ-0.003),V(0,0,1),{...A,thru:0.006}));
     // 7. полка и ручка
-    const SX0=LX+0.035, SX1=0.64;
-    const br=[-1,1].map(sz=>{ const s=new THREE.Shape([v2(0,0),v2(0.27,0.0),v2(0.27,0.012),v2(0,0.12)]); [0.03,0.07,0.11].forEach((x,k)=>s.holes.push(hole(x,0.035+(k===1?0.01:0),0.013-k*0.002))); const g=plate(s); g.translate(SX0,LEGTOP-0.12+0.002,sz*LZ-T/2); return g.toNonIndexed(); });
-    const sl=[-0.14,0,0.14].flatMap(z=>[box(SX0,LEGTOP,z-0.066,SX1,LEGTOP+0.002,z+0.066),box(SX0,LEGTOP-0.018,z-0.066,SX1,LEGTOP,z-0.064),box(SX0,LEGTOP-0.018,z+0.064,SX1,LEGTOP,z+0.066)].map(g=>g.toNonIndexed()));
-    const mount=box(SX0-T,LEGTOP-0.12,-LZ+0.01,SX0,LEGTOP,LZ-0.01).toNonIndexed();
-    part(mergeGeometries([...br,...sl,mount]),6,{mk:'12',label:true});
-    const hd=box(SX1+0.02,LEGTOP-0.012,-LZ+0.005,SX1+0.045,LEGTOP+0.012,LZ-0.005);
+    const SH=LEGTOP-0.03, SX0=LX+0.0045, SX1=0.64;
+    const br=[-1,1].map(sz=>{ const s=new THREE.Shape([v2(0,0),v2(0.27,0.0),v2(0.27,0.012),v2(0,0.12)]); [0.03,0.07,0.11].forEach((x,k)=>s.holes.push(hole(x,0.035+(k===1?0.01:0),0.013-k*0.002))); const g=plate(s); g.translate(SX0,SH-0.12+0.002,sz*LZ-T/2); return g.toNonIndexed(); });
+    const sl=[-0.14,0,0.14].flatMap(z=>[box(SX0,SH,z-0.066,SX1,SH+0.002,z+0.066),box(SX0,SH-0.018,z-0.066,SX1,SH,z-0.064),box(SX0,SH-0.018,z+0.064,SX1,SH,z+0.066)].map(g=>g.toNonIndexed()));
+    const mount=box(SX0-T,SH-0.12,-LZ+0.01,SX0,SH,LZ-0.01).toNonIndexed();
+    const lip7=box(SX1-T,SH-0.028,-LZ+0.004,SX1,SH,LZ-0.004).toNonIndexed();
+    part(mergeGeometries([...br,...sl,mount,lip7]),6,{mk:'12',label:true});
+    const hd=box(SX1+0.0005,SH-0.026,-LZ+0.005,SX1+0.025,SH-0.002,LZ-0.005);
     part(hd,6,{mk:'13',label:true,move:V(0.3,0,0)});
-    [-1,1].forEach(sz=>joint(6,V(SX1+0.047,LEGTOP,sz*(LZ-0.03)),V(-1,0,0),{bolt:'screw:3.9x13',thru:0.02,boltName:'Саморез C, 3,9×13'},{}));
-    [-1,1].forEach((sz,j)=>[0.03,0.08].forEach((dy,k)=>joint(6,V(SX0+0.003,LEGTOP-dy,sz*(LZ-0.012)),V(-1,0,0),{...A,thru:0.03},{detail:j===1&&k===0,view:V(0.5,0.35,1.1),dist:0.5})));
+    [-1,1].forEach(sz=>joint(6,V(SX1-T-0.003,SH-0.014,sz*(LZ-0.03)),V(1,0,0),{bolt:'screw:3.9x13',thru:0.002,boltName:'Саморез C, 3,9×13'},{}));
+    [-1,1].forEach((sz,j)=>[0.03,0.08].forEach((dy,k)=>joint(6,V(SX0+0.003,SH-dy,sz*(LZ-0.02)),V(-1,0,0),{...A,thru:0.006},{detail:j===1&&k===1,dist:0.38})));
     // 8. решётки
     const gr9=[]; for(let i=0;i<9;i++){ const x=-0.24+i*0.06; gr9.push(rod(V(x,FB+0.04,-FZ+0.07),V(x,FB+0.2,-FZ+0.07),0.003), rod(V(x,FB+0.04,-FZ+0.07),V(x,FB+0.04,-FZ+0.14),0.003)); }
     gr9.push(rod(V(-0.25,FB+0.04,-FZ+0.14),V(0.25,FB+0.04,-FZ+0.14),0.0035), rod(V(-0.25,FB+0.19,-FZ+0.07),V(0.25,FB+0.19,-FZ+0.07),0.0035));
@@ -184,8 +187,10 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
     part(hingeX(th),8,{mk:'25',label:true,mat:'chrome',move:V(0,0.25,0.15)});
     part(hingeX(dial),8,{mat:'cap',move:V(0,0.25,0.15)});
     const hz=FZ+T+0.05, hy=HY+0.03;
-    const hg=[rod(V(-0.17,hy,FZ+T),V(-0.17,hy,hz),0.006),rod(V(0.17,hy,FZ+T),V(0.17,hy,hz),0.006),rod(V(-0.2,hy,hz),V(0.2,hy,hz),0.011,20)];
+    const zf=FZ+T, hg=[...[-1,1].flatMap(s=>[box(s*0.17-0.015,hy-0.012,zf,s*0.17+0.015,hy+0.012,zf+0.002),box(s*0.184-0.001,hy-0.012,zf,s*0.184+0.001,hy+0.012,hz)]),rod(V(-0.2,hy,hz),V(0.2,hy,hz),0.011,20)];
     part(hingeX(mergeGeometries(hg.map(g=>g.toNonIndexed()))),8,{mk:'26',label:true,mat:'plastic',move:V(0,0,0.3)});
+    // ручка: болт изнутри крышки через стенку и лапку ручки, гайка снаружи
+    [-0.173,0.173].forEach(x=>{ const m=new THREE.Matrix4().makeTranslation(0,HY,HZ).multiply(new THREE.Matrix4().makeRotationX(OPEN)).multiply(new THREE.Matrix4().makeTranslation(0,-HY,-HZ)); joint(8,V(x,hy,FZ-0.008).applyMatrix4(m),V(0,0,1).transformDirection(m),{...A,thru:0.012}); });
     // петли
     [-0.25,0.25].forEach(x=>part(box(x-0.025,HY-0.03,HZ-0.006,x+0.025,HY+0.01,HZ),8,{mat:'chrome'}));
     [-0.25,0.25].forEach((x,j)=>[-0.012,0.012].forEach((dx,k)=>joint(8,V(x+dx,HY-0.015,HZ-0.004),V(0,0,1),{...A,thru:0.01},{detail:j===1&&k===0,view:V(0.6,0.5,-1),dist:0.45})));
