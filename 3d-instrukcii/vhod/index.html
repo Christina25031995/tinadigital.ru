@@ -17,28 +17,35 @@
 <meta property="og:url" content="https://tinadigital.ru/3d-instrukcii/vhod/">
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
-<link rel="stylesheet" href="/assets/nav/mobile-nav.css">
-<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12241357">
+<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12260035">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TINA DIGITAL", "item": "https://tinadigital.ru/"}, {"@type": "ListItem", "position": 2, "name": "3D-инструкции по сборке", "item": "https://tinadigital.ru/3d-instrukcii/"}, {"@type": "ListItem", "position": 3, "name": "Кабинет", "item": "https://tinadigital.ru/3d-instrukcii/vhod/"}]}</script>
 </head>
 <body>
 
 <header class="top">
   <a class="logo" href="/3d-instrukcii/" aria-label="izi, изи: 3D-инструкции по сборке"><span class="wm" aria-hidden="true"><span class="li"><b></b><em class="dt"></em></span>z<span class="li"><b></b><svg class="drop" viewBox="0 0 20 60"><path class="ln" d="M10 22v30"/><circle cx="10" cy="10" r="8"/></svg><svg class="chk" viewBox="0 0 100 100"><path d="M18 52l22 22 44-48"/></svg></span></span><span class="sub">изи · 3D‑инструкции по&nbsp;сборке</span></a>
-  <nav><a href="/3d-instrukcii/kak-rabotaem/">Как работаем</a><a href="/3d-instrukcii/teplicy/">Теплицы</a><a href="/3d-instrukcii/grili/">Грили</a><a href="/3d-instrukcii/mebel/">Мебель</a><a href="/3d-instrukcii/ploshchadki/">Площадки</a><a href="/3d-instrukcii/voprosy/">Вопросы</a><a href="/3d-instrukcii/vhod/" aria-current=page>Кабинет</a><a class="m" href="#cta">Обсудить</a></nav>
+  <nav><a href="/3d-instrukcii/kak-rabotaem/">Как работаем</a><a href="/3d-instrukcii/teplicy/">Теплицы</a><a href="/3d-instrukcii/grili/">Грили</a><a href="/3d-instrukcii/mebel/">Мебель</a><a href="/3d-instrukcii/ploshchadki/">Площадки</a><a href="/3d-instrukcii/voprosy/">Вопросы</a><a href="#cta">Обсудить</a><a class="in" href="/3d-instrukcii/vhod/#login" aria-current=page>Войти</a><button type="button" class="bg" aria-label="Меню" aria-expanded="false" aria-controls="mm"><i></i><i></i></button></nav>
 </header>
+<div class="mm" id="mm" hidden>
+  <p>Вход в кабинет</p>
+  <a class="mi" href="/3d-instrukcii/vhod/#buyer">Я&nbsp;покупатель <i aria-hidden="true">→</i></a>
+  <a class="mi" href="/3d-instrukcii/vhod/#brand">Я&nbsp;производитель или продавец <i aria-hidden="true">→</i></a>
+  <p>О&nbsp;сервисе</p>
+  <div class="ml"><a href="/3d-instrukcii/kak-rabotaem/">Как работаем</a><a href="/3d-instrukcii/teplicy/">Теплицы</a><a href="/3d-instrukcii/grili/">Грили</a><a href="/3d-instrukcii/mebel/">Мебель</a><a href="/3d-instrukcii/ploshchadki/">Площадки</a><a href="/3d-instrukcii/voprosy/">Вопросы</a></div>
+  <a class="btn" href="#cta">Обсудить ваш товар <i aria-hidden="true">→</i></a>
+</div>
 
 <main>
 <section class="sec" id="reg">
   <div class="wrap">
     <h1 class="h2">Кабинет izi</h1>
+    <p class="lede" style="max-width:720px">Кто вы? От&nbsp;этого зависит, какой кабинет вы&nbsp;получите.</p>
+    <div class="who" role="tablist">
+      <button type="button" class="on" data-r="buyer"><b>Я&nbsp;покупатель</b><span>Купил товар и&nbsp;хочу инструкцию, гарантию и&nbsp;помощь с&nbsp;деталями</span></button>
+      <button type="button" data-r="brand"><b>Я&nbsp;производитель или продавец</b><span>Делаю или продаю товары, которые собирают сами</span></button>
+    </div>
     <div class="tabs2" role="tablist"><button type="button" class="on" data-m="reg">Регистрация</button><button type="button" data-m="login">Вход</button></div>
     <div id="mReg">
-      <p class="lede" style="max-width:720px">Кто вы? От&nbsp;этого зависит, какой кабинет вы&nbsp;получите.</p>
-      <div class="who" role="tablist">
-        <button type="button" class="on" data-r="buyer"><b>Я&nbsp;покупатель</b><span>Купил товар и&nbsp;хочу инструкцию, гарантию и&nbsp;помощь с&nbsp;деталями</span></button>
-        <button type="button" data-r="brand"><b>Я&nbsp;производитель</b><span>Делаю или продаю товары, которые собирают сами</span></button>
-      </div>
       <form class="lead reg" id="regf" novalidate>
         <div data-for="brand" hidden>
           <input name="company" placeholder="Компания" autocomplete="organization" data-req>
@@ -70,6 +77,7 @@
         <button class="btn" type="submit">Войти <i aria-hidden="true">→</i></button>
         <p class="msg" role="status"></p>
       </form>
+      <p class="note-reg">Ещё нет кабинета? <button type="button" class="link lb" id="toReg">Зарегистрируйтесь</button>, это бесплатно.</p>
       <p class="note-reg">Забыли пароль? Напишите нам в&nbsp;<a class="link" href="https://t.me/tina_digital">Telegram</a>, восстановим доступ.</p>
     </div>
     <p class="note-reg">Как выглядят кабинеты с&nbsp;примером данных: <a class="link" href="/3d-instrukcii/kabinet/">покупателя</a> и&nbsp;<a class="link" href="/3d-instrukcii/brand/">производителя</a>.</p>
@@ -82,13 +90,15 @@
   fetch(API+'me',{credentials:'same-origin'}).then(r=>r.json()).then(j=>{if(j.user&&(j.user.role==='buyer'||!new URLSearchParams(location.search).has('p')))location.replace('/lk/'+location.search)}).catch(()=>{});
   const mode=m=>{document.querySelectorAll('.tabs2 button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#mReg').hidden=m!=='reg';$('#mLogin').hidden=m!=='login';};
   document.querySelectorAll('.tabs2 button').forEach(b=>b.onclick=()=>mode(b.dataset.m));
+  $('#toReg').onclick=()=>mode('reg');
   const setRole=r=>{role=r;document.querySelectorAll('.who button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
     f.querySelectorAll('[data-for]').forEach(d=>{d.hidden=d.dataset.for!==r;d.querySelectorAll('[data-req]').forEach(i=>i.required=d.dataset.for===r);d.querySelectorAll('input').forEach(i=>i.disabled=d.dataset.for!==r)});};
   document.querySelectorAll('.who button').forEach(b=>b.onclick=()=>setRole(b.dataset.r));
   const q=new URLSearchParams(location.search),sn=(q.get('sn')||'').slice(0,40),pn=(q.get('p')||'').slice(0,150);
   if(pn){const n=$('#fromqr');n.hidden=false;n.textContent='Добавим в кабинет: '+pn+(sn?', номер '+sn:'');document.querySelectorAll('#cta').forEach(x=>x.remove());}
   setRole(role);
-  if(location.hash==='#login')mode('login');if(location.hash==='#brand')setRole('brand');
+  const byHash=()=>{const h=location.hash;if(h==='#brand'||h==='#buyer')setRole(h.slice(1));if(/^#(login|brand|buyer)$/.test(h)&&!pn)mode('login');};
+  byHash();addEventListener('hashchange',byHash);
   f.addEventListener('submit',async e=>{e.preventDefault();const m=f.querySelector('.msg');if(!f.reportValidity())return;m.textContent='Создаём кабинет…';
     const d=Object.fromEntries(new FormData(f));d.role=role;if(role==='buyer'){d.serial=sn;d.product=pn;d.slug=q.get('i')||'';}d.offer=!!(f.offer&&f.offer.checked);d.agree=!!f.agree.checked;d.mail_ok=!!f.mail_ok.checked;
     try{const j=await post('register',d);if(!j.ok)throw j.error;if(window.tinaGoal)window.tinaGoal('reg_'+role);location.href='/lk/';}catch(x){m.textContent=typeof x==='string'?x:'Не получилось. Попробуйте ещё раз.';}});
@@ -164,7 +174,7 @@
   } else rv.forEach(function(el){ el.classList.add('shown'); });
 })();
 </script>
-<script src="/assets/nav/mobile-nav.js"></script>
+<script src="/3d-instrukcii/assets/menu.js?v=12260035"></script>
 <script src="/assets/legal/legal.js"></script>
 </body>
 </html>
