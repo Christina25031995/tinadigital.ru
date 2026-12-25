@@ -8,13 +8,13 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
-<link rel="stylesheet" href="/assets/site.css?v=12260035">
-<link rel="stylesheet" href="/assets/cab.css?v=12260035">
+<link rel="stylesheet" href="/assets/site.css?v=12260040">
+<link rel="stylesheet" href="/assets/cab.css?v=12260040">
 </head>
 <body class="cab">
 <header class="ctop">
   <a class="logo" href="/" aria-label="izi"><span class="wm" aria-hidden="true"><span class="li"><b></b><em class="dt"></em></span>z<span class="li"><b></b><svg class="chk" viewBox="0 0 100 100" style="opacity:1"><path d="M18 52l22 22 44-48"/></svg></span></span></a>
-  <div class="who"><span class="nm" id="lkWho"></span><button type="button" class="link lb" id="lkPass">Сменить пароль</button><button type="button" class="link lb" id="lkOut">Выйти</button></div>
+  <div class="who"><a class="cat" href="/katalog/">Каталог</a><span class="nm" id="lkWho"></span><button type="button" class="link lb" id="lkPass">Сменить пароль</button><button type="button" class="link lb" id="lkOut">Выйти</button></div>
 </header>
 <main>
 <div class="cwrap"><h1 id="lkTitle">Кабинет</h1><p class="sub2" id="lkSub"></p>
@@ -22,7 +22,7 @@
   <div id="lkBody"><p class="muted">Загружаем…</p></div>
 </div>
 <div id="lkFoot"></div>
-<script src="/assets/cab.js?v=12260035"></script>
+<script src="/assets/cab.js?v=12260040"></script>
 <script>(()=>{
   if(!/izi-3d\.ru$/.test(location.hostname)&&!/^localhost|127\./.test(location.hostname)){location.replace('https://izi-3d.ru/lk/'+location.search);return;}
   if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search);return;}
@@ -37,7 +37,7 @@
 
   async function load(){
     const me=await get('me');if(!me.user){location.replace('/vhod/'+location.search+'#login');return;}
-    info=await fetch(B+'assets/instr.json?v=12260035').then(r=>r.json()).catch(()=>({}));
+    info=await fetch(B+'assets/instr.json?v=12260040').then(r=>r.json()).catch(()=>({}));
     const u=me.user;$('lkWho').textContent=u.company||u.email;
     if(u.role==='buyer')return buyer(true);if(u.role==='brand')return brand();return admin();
   }
@@ -46,7 +46,7 @@
     // вошёл по QR уже с кабинетом: товар добавляем сами, если его ещё нет
     if(first&&(sn||pn)){ if(!j.items.some(i=>sn?i.serial===sn:(sl?i.slug===sl:(i.title||i.product_text)===pn))){await post('add_item',{serial:sn,product:pn,slug:sl});j=await get('buyer');} history.replaceState(null,'','/lk/'); }
     $('lkTitle').textContent='Мои товары';$('lkSub').innerHTML='Инструкции, гарантия, уход и&nbsp;запчасти в&nbsp;одном месте.';
-    IZI.buyer(body,j,{base:B,info,img:s=>'/assets/3d/'+encodeURIComponent(s)+'-d.jpg',post,check:s=>get('check&serial='+encodeURIComponent(s)),reload:()=>buyer()});
+    IZI.buyer(body,j,{base:B,info,img:s=>'/assets/3d/katalog/'+encodeURIComponent(s)+'.jpg',post,check:s=>get('check&serial='+encodeURIComponent(s)),reload:()=>buyer()});
     $('lkFoot').innerHTML=IZI.buyerFoot();
   }
   async function brand(){

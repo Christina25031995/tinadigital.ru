@@ -121,3 +121,6 @@ table.t{ width:100%; border-collapse:collapse; font-size:14px; }
 @media (max-width:600px){ .g4{ grid-template-columns:1fr; gap:20px; } .drop2 .r{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 40px; } .drop2 .r .tm,.drop2 .h span:last-child{ display:none; } .per button{ padding:8px 11px; } }
 .lb{ border:0; background:none; font:inherit; font-size:14px; cursor:pointer; color:var(--ink); padding:6px 0; }
 @media (max-width:600px){ .cab .ctop .who #lkWho{ display:none; } }
+
+.cab .ctop .cat{ display:inline-flex; align-items:center; min-height:40px; padding:0 16px; border-radius:20px; background:var(--ink); color:#fff; font-weight:600; font-size:14px; white-space:nowrap; }
+@media (max-width:600px){ .cab .ctop{ gap:10px; } .cab .ctop .who{ gap:12px; } .cab .ctop .who .demo{ display:none; } .cab .ctop .swap, .cab .ctop .lb{ font-size:13px; line-height:1.2; } }

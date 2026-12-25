@@ -358,3 +358,14 @@
 .top nav a{ white-space:nowrap; }
 #toReg{ color:var(--ink); font-weight:700; border-bottom:2px solid var(--accent); }
 @media (max-width:760px){ main > #reg:first-child{ padding-top:84px !important; } }
+
+/* ---------- каталог и блок «Демо» ---------- */
+.kat{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(18px,2vw,32px) clamp(16px,2vw,32px); margin-top:clamp(18px,2.4vh,32px); }
+.kat a{ display:block; }
+.kat img{ width:100%; height:auto; aspect-ratio:4/3; max-height:calc(50svh - 182px); min-height:140px; object-fit:cover; background:#eef0ee; transition:opacity .25s; }
+.kat a:hover img{ opacity:.86; }
+.kat h3{ font-weight:600; font-size:clamp(15px,1.25vw,19px); line-height:1.25; letter-spacing:-.01em; margin:10px 0 2px; text-wrap:balance; }
+.kat span{ font-size:14px; color:var(--dim); } .kat i{ font-style:normal; color:var(--accent); }
+main > #kat:first-child{ padding-top:clamp(84px,11vh,112px); }
+@media (max-width:760px){ .kat{ grid-template-columns:1fr 1fr; gap:20px 14px; } .kat img{ max-height:none; min-height:0; } }
+@media (max-width:760px){ section[id]{ scroll-margin-top:44px; } }
