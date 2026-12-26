@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
-<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12261341">
-<link rel="stylesheet" href="/3d-instrukcii/assets/cab.css?v=12261341">
+<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12261426">
+<link rel="stylesheet" href="/3d-instrukcii/assets/cab.css?v=12261426">
 </head>
 <body class="cab">
 <header class="ctop">
@@ -19,12 +19,12 @@
 <main>
 <div class="cwrap"><h1>Кабинет производителя</h1><p class="sub2">Все инструкции, сборки, заявки и&nbsp;покупатели в&nbsp;одном месте. Цифры ниже для примера.</p><div id="body"></div></div>
 <div id="foot"></div>
-<script src="/3d-instrukcii/assets/cab.js?v=12261341"></script>
-<script src="/3d-instrukcii/assets/qr.js?v=12261341"></script>
-<script src="/3d-instrukcii/assets/jobs-api.js?v=12261341"></script>
-<script src="/3d-instrukcii/assets/jobs.js?v=12261341"></script>
+<script src="/3d-instrukcii/assets/cab.js?v=12261426"></script>
+<script src="/3d-instrukcii/assets/qr.js?v=12261426"></script>
+<script src="/3d-instrukcii/assets/jobs-api.js?v=12261426"></script>
+<script src="/3d-instrukcii/assets/jobs.js?v=12261426"></script>
 <script>(async()=>{
-  const info=await fetch('/3d-instrukcii/assets/instr.json?v=12261341').then(r=>r.json()).catch(()=>({}));
+  const info=await fetch('/3d-instrukcii/assets/instr.json?v=12261426').then(r=>r.json()).catch(()=>({}));
   const K={7:.26,30:1,90:2.7,365:9.4}, iso=d=>d.toLocaleDateString('sv'), ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d);};
   const curve=(slug,n,opens,hot,low)=>{ let r=opens; const M=[340,410,620,660,480,350,560,890,430,520,300,360]; return Array.from({length:n},(_,i)=>{ r=Math.round(r*(i===hot?.91:.992)); const v=Math.round(r*.3); return {step:i+1,reached:r,median_s:Math.round(M[i%12]*(slug==='gril'?.45:1)),score:i===hot?3.2:[4.8,4.7,4.6,4.9][i%4],votes:v}; }); };
   function data(days){ const k=K[days], q=n=>Math.round(n*k);

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D-инструкция: дверцы кухонного шкафа, навеска и регулировка | демо</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
+<link rel="stylesheet" href="../assets/viewer.css?v=122701">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122701';
+import {M4, HI, ease, tr, join, rbox, hingeY, frame, driver, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122701';
+/* Регулировка как часть основной инструкции: шаги 1–2 навеска, дальше регулировка. Её же можно открыть отдельно (?why=).
+   Четырёхшарнирная петля и подъёмник показаны обобщённо, сторону вращения уточняем по фурнитуре фабрики. */
+const W=.6, T=.016, D=.30, YB=1.40, YT=2.12, YR=1.76, DZ=.002, DT=.016, G=.0015, HY=[2.02,1.50], OP=100*Math.PI/180;
+const TB=toolbox();
+const TO={1:[-1,-.5,9e8,1e9],2:[-1,-.5,5.2,6.6],3:[1.2,2.4,7.4,8.6],4:[1.2,2.4,7.4,8.6],5:[1.2,2.4,7.4,8.6]};
+const angA=(c,t)=>{ const o=TO[c]; return o?-OP*(ease(t,o[0],o[1])-(o[2]<1e6?ease(t,o[2],o[3]):0)):0; };
+const doorA=(c,t)=>{ const v=V(), k=1-ease(t,4.4,6.0); if(c===2){ const q=1-ease(t,.6,2.6), z=1-ease(t,3.0,3.5); v.set(.16*q+.004*z,0,.10*q+.02*z); } if(c===3) v.y=-.0075*k; if(c===4) v.x=-.0055*k; if(c===5) v.z=.010*k;
+  return tr(v.x,v.y,v.z).multiply(hingeY(-W,DZ,angA(c,t))); };
+const openA=p=>p.clone().applyMatrix4(hingeY(-W,DZ,-OP));
+// подъёмная дверца: сначала не держится, после настройки стоит где оставили
+const angC=(c,t)=>c!==6?0:-Math.PI/180*(82*ease(t,.2,1.0)-54*ease(t,1.15,1.7)+56*ease(t,2.2,3.0)-42*ease(t,7.3,8.4));
+const doorC=(c,t)=>tr(0,YT,DZ).multiply(new M4().makeRotationX(angC(c,t))).multiply(tr(0,-YT,-DZ));
+const SD='Крестовая отвёртка', drv=[['screwdriver',SD]];
+
+createViewer({ register:true, spin:false, detailFromBolt:true, detailDist:.3,
+  title:'Кухонный шкаф', subtitle:'навеска и регулировка дверец',
+  note:'Демо: регулировка внутри сборки. Сдвиг показан крупнее, чем в жизни.',
+  introTitle:'Что нужно сделать?', introText:'Собираете шкаф или поправляете тот, что уже висит?', doneText:'Готово, дверцы ровные! ',
+  routes:[{t:'Собираю новый шкаф',s:[1,2,3,4,5,6,7]},{t:'Дверцы на разной высоте',s:[3,7]},{t:'Щель между дверцами неровная',s:[4,7]},{t:'Дверца не прилегает',s:[5,7]},{t:'Подъёмная дверца падает',s:[6,7]}],
+  tools:[['screwdriver',SD]],
+  steps:[
+    {title:'Прикрутить планки', desc:'Приложите две планки 1 к боковине по разметке и прикрутите каждую двумя саморезами. Длинная сторона планки стоит вертикально.',
+     parts:[['1','Планка петли',2]], hw:[['screw:4x16','Саморез 4×16','×4, через планку 1 в боковину']], tools:drv},
+    {title:'Навесить дверцу', dur:7.2, desc:'Заведите петли дверцы на планки 1 и нажмите до щелчка, сначала верхнюю, потом нижнюю. Дверца держится сама, её уже можно закрыть.',
+     parts:[['2','Дверца с петлями',1]], hw:[], tools:[]},
+    {title:'Выровнять по высоте', dur:9.4, hold:5.2, desc:'Ослабьте винты на планках обеих петель. Поднимите или опустите дверцу, пока верхние края не встанут в одну линию, и затяните винты.',
+     parts:[['3','Винт планки','']], hw:[], tools:drv},
+    {title:'Выровнять щель', dur:9.4, hold:5.2, desc:'Ближний к дверце винт двигает её влево и вправо. Поворачивайте его на обеих петлях понемногу и поровну, пока щель между дверцами не станет ровной.',
+     parts:[['4','Ближний винт','']], hw:[], tools:drv},
+    {title:'Прижать дверцу', dur:9.4, hold:5.2, desc:'Дальний винт двигает дверцу к шкафу и от него. Поверните его на обеих петлях, чтобы дверца прилегала к корпусу по всей высоте.',
+     parts:[['5','Дальний винт','']], hw:[], tools:drv},
+    {title:'Настроить подъёмник', dur:9.6, hold:5.2, desc:'Дверца опускается сама, добавьте усилие винтом на подъёмнике. Бьёт вверх, убавьте. Настроено верно, если дверца стоит там, где вы её отпустили.',
+     parts:[['6','Винт усилия','']], hw:[], tools:drv, toolNote:'Не настраивайте подъёмник со снятой дверцей: рычаг может резко подняться.'},
+    {title:'Проверка', dur:4, check:'Дверцы ровные и закрываются?', desc:'Откройте и закройте каждую дверцу несколько раз. Щели должны быть одинаковыми, дверцы не задевают друг друга. Петля вырвана или сломан подъёмник, напишите фабрике.',
+     parts:[], hw:[], tools:[]}
+  ],
+  cams:[[-1.1,1.75,2.5],[.05,1.95,1.25],[.45,1.9,1.9],[-.35,1.85,1.75],[-.35,1.85,1.75],[-1.35,1.85,1.25],[-.55,1.75,1.7],[-.45,1.8,2.2]],
+  tgts:[[0,1.75,0],[-.5,1.76,0],[-.4,1.75,.05],[-.25,1.78,0],[-.25,1.78,0],[-.4,1.76,0],[.25,1.88,.05],[0,1.76,0]],
+  center:V(0,0,0), shadowRadius:2.2, minDist:.1, maxDist:6, fovTall:56, pull:.05,
+  groupMatrix:(g,c,t)=>{
+    if(g==='doorA') return doorA(c,t); if(g==='doorC') return doorC(c,t);
+    if(g.startsWith('tool:')||g.startsWith('arc:')) return TB.matrix(g,c,t);
+    if(g==='hang'){ const m=doorA(c,t); if(c===2){ const q=1-ease(t,.6,2.6), z=1-ease(t,3.0,3.5); return tr(.16*q+.004*z,0,.10*q+.02*z); } return tr(0,c===3?-.0075*(1-ease(t,4.4,6)):0,0); }
+    if(g==='plt') return tr(0,c===3?-.0075*(1-ease(t,4.4,6)):0,0);
+    if(g.startsWith('lnk')){ const y=HY[+g[3]], k=+g[4], H=c===2?(()=>{const q=1-ease(t,.6,2.6), z=1-ease(t,3.0,3.5);return V(.16*q+.004*z,0,.10*q+.02*z);})():V(0,c===3?-.0075*(1-ease(t,4.4,6)):0,0);
+      const J=V(-W+T+.010+k*.007,y,-.006-k*.004).add(H), L=V(-W+.020+k*.010,y,DZ-.003).applyMatrix4(doorA(c,t)), d=V().subVectors(L,J); return frame(J,d).multiply(new M4().makeScale(1,1,Math.max(.004,d.length()))); }
+    if(g==='lift'){ const J=V(W-T-.033,YT-.075,-.085), L=V(W-T-.033,YT-.150,DZ-.012).applyMatrix4(doorC(c,t)), d=V().subVectors(L,J); return frame(J,d).multiply(new M4().makeScale(1,1,d.length())); }
+    return null; },
+  materials:{ ...HI, base:{color:0x7f9488,roughness:.55}, body:{color:0xe9e6e0,roughness:.6}, back:{color:0xd8d4cc,roughness:.8}, wall:{color:0xe3ddd2,roughness:.95}, handle:{color:0x2b2d2f,metalness:.6,roughness:.4}, plastic:{color:0x9aa1a6,roughness:.5}, shelf:{color:0xe2ded6,roughness:.6} },
+  build(api){
+    const P=(g,o={})=>api.part(g,-1,{move:V(),...o}), S=(n,g,o={})=>api.part(g,n-1,{move:V(),only:true,...o});
+    P(box(-1.0,1.05,-D-.03,1.0,2.45,-D-.004),{mat:'wall'});
+    const cab=(x0,x1,y0,y1)=>{ P(join(box(x0,y0,-D,x0+T,y1,0),box(x1-T,y0,-D,x1,y1,0),box(x0+T,y0,-D,x1-T,y0+T,0),box(x0+T,y1-T,-D,x1-T,y1,0)),{mat:'body'}); P(box(x0+T,y0+T,-D,x1-T,y1-T,-D+.004),{mat:'back'}); };
+    cab(-W,0,YB,YT); cab(0,W,YR,YT); P(box(-W+T,1.75,-D+.004,-T,1.75+T,-.02),{mat:'shelf'});
+    const hnd=(x,y,o)=>P(join(rod(V(x,y-.06,DZ+DT+.024),V(x,y+.06,DZ+DT+.024),.0048,16),rod(V(x,y-.045,DZ+DT),V(x,y-.045,DZ+DT+.024),.004,12),rod(V(x,y+.045,DZ+DT),V(x,y+.045,DZ+DT+.024),.004,12)),{mat:'handle',...o});
+    // дверцы
+    const on=(t,c)=>c!==1, dA=()=>rbox(-W+G,YB+G,DZ,-W/2-G,YT-G,DZ+DT,.0022);
+    P(dA(),{group:'doorA',show:(t,c)=>on(t,c)&&c!==2}); S(2,dA(),{mk:'2',label:true,group:'doorA'}); hnd(-W/2-.035,1.50,{group:'doorA',show:on});
+    P(rbox(-W/2+G,YB+G,DZ,-G,YT-G,DZ+DT,.0022)); hnd(-W/2+.035,1.50,{});
+    P(rbox(G,YR+G,DZ,W-G,YT-G,DZ+DT,.0022),{group:'doorC'}); { const g=join(rod(V(.24,YR+.035,DZ+DT+.024),V(.36,YR+.035,DZ+DT+.024),.0048,16),rod(V(.255,YR+.035,DZ+DT),V(.255,YR+.035,DZ+DT+.024),.004,12),rod(V(.345,YR+.035,DZ+DT),V(.345,YR+.035,DZ+DT+.024),.004,12)); P(g,{mat:'handle',group:'doorC'}); }
+    // петли: планка на боковине, плечо, чашка в дверце
+    const X0=-W+T, ox=V(1,0,0), top=X0+.0165;
+    HY.forEach((y,i)=>{
+      const pl=join(at(plate(.030,.056,.0024,.006),V(X0,y,-.037),ox),box(X0+.002,y-.008,-.060,X0+.0055,y+.008,-.016)); api.part(pl,0,{mk:'1',label:i===0,mat:'steel',group:'plt',move:V(.12,0,0)});
+      [-1,1].forEach((s,k)=>api.joint(0,V(X0+.0024,y+s*.0195,-.037),V(-1,0,0),{bolt:'screw:4x16',thru:.0024},{detail:i===0&&k===1,view:V(1,.35,.75),group:'plt'}));
+      P(join(rbox(X0+.0060,y-.0095,-.066,top,y+.0095,-.004,.0025)),{mat:'steel',group:'hang',show:on});
+      [-.019,-.046].forEach(z=>{ const c=cross(.0084,.0012); P(at(c.ring,V(top,y,z),ox),{mat:'zinc',group:'hang',show:on}); P(at(c.hole,V(top,y,z),ox),{mat:'hole',group:'hang',show:on}); });
+      [0,1].forEach(k=>P(rbox(-.0065,-.0012,0,.0065,.0012,1,.0008),{mat:'steel',group:`lnk${i}${k}`,show:on}));
+      const cup=new THREE.CylinderGeometry(.0175,.0175,.0016,40); cup.rotateX(Math.PI/2); cup.translate(-W+.0225+G,y,DZ-.0008); const w=box(-W+.030,y-.026,DZ-.0016,-W+.044,y+.026,DZ); const pit=new THREE.CircleGeometry(.0135,32); pit.rotateY(Math.PI); pit.translate(-W+.0225+G,y,DZ-.0018);
+      P(join(cup,w),{mat:'steel',group:'doorA',show:on}); P(pit,{mat:'hole',group:'doorA',show:on});
+    });
+    // подъёмник
+    const MX=W-T, oz=V(0,0,1), MP=V(MX-.0115,YT-.128,-.0275);
+    P(join(rbox(MX-.022,YT-.150,-.190,MX,YT-.030,-.034,.006)),{mat:'plastic'}); { const r=new THREE.CylinderGeometry(.027,.027,.006,40); r.rotateZ(Math.PI/2); r.translate(MX-.025,YT-.075,-.085); P(r,{mat:'zinc'}); }
+    P(rbox(-.004,-.0075,0,.004,.0075,1,.002),{mat:'steel',group:'lift'}); P(box(MX-.044,YT-.165,DZ-.012,MX-.018,YT-.130,DZ),{mat:'zinc',group:'doorC'});
+    P(rod(V(MP.x,MP.y,-.036),V(MP.x,MP.y,-.0275),.0062,24),{mat:'zinc'}); { const c=cross(.0110,.0016); P(at(c.ring,MP,oz),{mat:'steel'}); P(at(c.hole,MP,oz),{mat:'hole'}); }
+
+    // ---- подсветка
+    const Z=DZ+DT+.0006, bar=(n,mat,g,a,b)=>S(n,g,{mat,show:t=>t>=a&&t<b}), inf=1e9;
+    bar(3,'bad',box(-W+G,YT-G-.0072,Z-.01,-W/2-G,YT-G,Z),0,1.3); bar(3,'good',box(-W+G,YT-G+.0004,Z-.01,-G,YT-G+.0040,Z),8.6,inf);
+    bar(4,'bad',box(-W/2-G-.0052,YB+G,Z-.01,-W/2+G,YT-G,Z-.0003),0,1.3); bar(4,'good',box(-W/2-G,YB+G,Z-.01,-W/2+G,YT-G,Z),8.6,inf);
+    bar(5,'bad',box(-W+.0005,YB+G,.0004,-W+.002,YT-G,.0116),0,1.3); bar(5,'bad',box(-W+G,YT-.004,.0004,-W/2-G,YT-.0018,.0116),0,1.3); bar(5,'good',box(-W-.0006,YB+G,.0002,-W+.002,YT-G,DZ+.0006),8.6,inf);
+    S(6,(()=>{ const g=arrow(.13,.0055); g.applyMatrix4(frame(V(.30,YR+.10,.30),V(0,-1,0))); return g; })(),{mat:'bad',show:t=>t>1.0&&t<2.2});
+    bar(6,'good',box(.05,-.5,0,.0501,-.4999,.0001),1e8,1e9);
+    // ---- отвёртка
+    const Dv=()=>{ const d=driver(.0050,.055); return [[d.shaft,'steel'],[d.grip,'grip']]; };
+    const adj=(n,id,mk,p,view,turns,arcs,o={})=>{ S(n,at(cross(.0092,.0017).ring,p,ox),{mk,label:true,off:V(0,.017,0),mat:'turn',group:n===3?'plt':'hang'});
+      TB.add(api,n-1,id,{geo:Dv(),at:V(p.x+.0012,p.y,p.z),dir:ox,in:3.2,out:6.3,turns,arc:arcs,R:.0135,az:.010,pull:.06});
+      api.detail(n,{tgt:p.clone().add(V(0,-.004,.004)),bdir:V(0,0,1),thru:0,view,dist:.27,at:2.0,out:7.0,group:null}); };
+    adj(3,'h3','3',V(X0+.0026,HY[0]+.0195,-.037),V(1,.35,.85),[[3.8,4.4,.4],[6.0,6.4,-.4]],[[1,3.8,4.6],[-1,5.9,6.4]]);
+    adj(4,'s4','4',V(top,HY[0],-.019),V(1,.45,.9),[[4.4,6.0,-1]],[[-1,4.3,6.2]]);
+    adj(5,'d5','5',V(top,HY[0],-.046),V(1,.45,.9),[[4.4,6.0,-1]],[[-1,4.3,6.2]]);
+    S(6,at(cross(.0120,.0021).ring,MP,oz),{mk:'6',label:true,off:V(0,-.020,0),mat:'turn',show:t=>t>2.6&&t<7});
+    TB.add(api,5,'f6',{geo:Dv(),at:V(MP.x,MP.y,MP.z+.0016),dir:oz,in:3.4,out:6.3,turns:[[4.2,6.0,-1.5]],arc:[[-1,4.1,6.2]],R:.016,az:.012,pull:.06});
+    api.detail(6,{tgt:V(MX-.01,YT-.075,-.04),bdir:V(0,0,1),thru:0,view:V(-.9,-.12,1),dist:.36,at:2.4,out:6.9,group:null});
+  }
+});
+</script>
+</body>
+</html>

@@ -112,7 +112,7 @@ export function createViewer(cfg){
   const REV = /^(demo-)?\d+$/.test(Q.get('review')||'') ? Q.get('review') : '', HOOK = {}; if(REV) cfg.register=false;
   const TSLUG = (location.pathname.split('/').filter(Boolean).pop()||'').toLowerCase();
   const REG = HOST+'/vhod/?'+new URLSearchParams({...(SN?{sn:SN}:{}),p:cfg.title,i:TSLUG});
-  const steps = [{intro:true, title:'Что понадобится', desc:cfg.introText, tools:cfg.tools, parts:[], hw:[]}, ...cfg.steps];
+  const steps = [{intro:true, title:cfg.introTitle||'Что понадобится', desc:cfg.introText, tools:cfg.tools, parts:[], hw:[]}, ...cfg.steps];
   const N = steps.length;
 
   // «Выйти» возвращает туда, откуда пришли (каталог, кабинет), а по QR с коробки ведёт на главную
@@ -124,9 +124,9 @@ export function createViewer(cfg){
   <aside class="vside"><section class="card"><div class="num"><b id="vn"></b><span id="vof"></span></div><div><h2 id="vt"></h2><p id="vd"></p></div></section>
   <section class="tray"><div class="parts" id="vparts"></div><div class="fix" id="vfix"></div><div class="shop" id="vshop"></div></section></aside>
   <div class="rot"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="30" rx="3"/><path d="M8 30a16 16 0 0 0 16 12M8 30l-2 5M8 30l5 1"/></svg><b>Поверните телефон</b><span>Горизонтально модель крупнее</span><button type="button" id="vport">Смотреть вертикально</button><a class="out">Выйти из инструкции</a></div>
-  <div class="views" role="group" aria-label="Ракурс"><button type="button" data-v="top">Сверху</button><button type="button" data-v="bottom">Снизу</button><button type="button" data-v="home">Вернуть вид</button></div>
+  <div class="views" role="group" aria-label="Ракурс"><button type="button" data-v="top">Сверху</button><button type="button" data-v="bottom">Снизу</button><button type="button" data-v="pan" aria-pressed="false">Двигать</button><button type="button" data-v="home">Вернуть вид</button></div>
   <div class="rate" id="vrate" hidden></div>
-  <div class="hint">Крутите модель в любую сторону. Двойное нажатие приближает место.</div>
+  <div class="hint">Мышь крутит, колесо приближает, правая кнопка двигает. Двойной клик приближает место.</div>
   <nav class="bar">
     <button id="vprev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button id="vplay" class="play on" aria-label="Повтор"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
@@ -161,7 +161,9 @@ export function createViewer(cfg){
   const camera = new THREE.PerspectiveCamera(35,1,0.005,100);
   const controls = new OrbitControls(camera, renderer.domElement);
   if(Q.has('embed')){ controls.enableZoom=false; document.body.classList.add('embed'); document.querySelector('.vtop a').target='_top'; }
-  controls.enableDamping = true; controls.minPolarAngle = 0.02; controls.maxPolarAngle = Math.PI-0.02; controls.zoomSpeed = 0.8; controls.minDistance = cfg.minDist||0.2; controls.maxDistance = cfg.maxDist||12;
+  controls.enableDamping = true; controls.minPolarAngle = 0.02; controls.maxPolarAngle = Math.PI-0.02; controls.zoomSpeed = 1; controls.minDistance = 0.05; controls.maxDistance = cfg.maxDist||12;
+  // приближение идёт туда, куда навели; сдвиг вдоль экрана из любого ракурса, в том числе сверху и снизу
+  controls.zoomToCursor = true; controls.screenSpacePanning = true; controls.panSpeed = 1.1;
   let userCam = false; controls.addEventListener('start', ()=>{ userCam = true; camAnim = null; controls.autoRotate = false; });
 
   // материалы
@@ -180,12 +182,14 @@ export function createViewer(cfg){
     part(geo, step, o={}){ // step: индекс в cfg.steps (0..)
       const s = step+1, mesh = new THREE.Mesh(geo, MAT[o.mat||'base']); mesh.castShadow=true; mesh.receiveShadow=true; mesh.visible=false; scene.add(mesh);
       geo.computeBoundingBox(); const c=V(); geo.boundingBox.getCenter(c);
-      const p={mesh, step:s, center:c, mk:o.mk||null, mat:o.mat||'base', move:o.move||null, group:o.group||null, label:null, screw:o.screw||null, delay:o.delay||0, view:o.view||null, main:!!o.label, only:!!o.only};
+      const p={mesh, step:s, center:c, mk:o.mk||null, mat:o.mat||'base', move:o.move||null, group:o.group||null, label:null, screw:o.screw||null, delay:o.delay||0, view:o.view||null, main:!!o.label, only:!!o.only, show:o.show||null, off:o.off||null, base:false};
       if(o.label && o.mk){ const d=document.createElement('div'); d.className='lbl'; d.textContent=o.mk; p.label=new CSS2DObject(d); p.label.visible=false; scene.add(p.label); }
       parts.push(p); return p;
     },
     // стык: винт снаружи (pos, dir — в материал), гайка через thru
     // стыки собираем и ставим после построения деталей: крепёж прилипает к реальной поверхности
+    // крупный план без крепежа: точка в мировых координатах
+    detail(n,d){ steps[n].detail=d; },
     joint(step, pos, dir, spec, o={}){ JOINTS.push([step,pos.clone(),dir.clone().normalize(),spec,o]); }
   };
   function realJoint(step, pos, dir, spec, o={}){
@@ -253,7 +257,7 @@ export function createViewer(cfg){
   }
   { const c={}; parts.forEach(p=>{ c[p.step]=(c[p.step]??-1)+1; p.i0=Math.min(c[p.step]*0.05,1.2); }); }
   // границы модели: дальше них точку вращения не утащить
-  const BB=new THREE.Box3(); parts.forEach(p=>BB.union(p.mesh.geometry.boundingBox)); BB.expandByScalar(BB.getSize(V()).length()*.12);
+  const BB=new THREE.Box3(); parts.forEach(p=>BB.union(p.mesh.geometry.boundingBox)); { const d=BB.getSize(V()).length(); BB.expandByScalar(d*.35); controls.maxDistance=Math.max(cfg.maxDist||0,d*2.6); }
   const M4=new THREE.Matrix4(), SC=V(1,1,1), TMPQ=new THREE.Quaternion();
   function placeFast(g, f, i, k, gm){
     const pos=f.pos.clone().addScaledVector(f.from,1-k);
@@ -322,14 +326,19 @@ export function createViewer(cfg){
   const TRK = !REV && !Q.has('embed') && FREEZE===null && (!LOCAL || location.port==='8766');
   const TSID = Math.random().toString(36).slice(2,12)+Date.now().toString(36);
   const beacon = (a,d) => { if(!TRK||!navigator.sendBeacon) return; try{ navigator.sendBeacon(HOST+'/api/?a='+a, JSON.stringify({slug:TSLUG,sid:TSID,...d})); }catch(e){} };
+  // маршрут: человек выбирает, что не так, и видит только свои шаги. s — номера шагов
+  const RT = REV ? [] : cfg.routes||[]; let ROUTE=null, WHY=-1;
+  const seq=()=>ROUTE||steps.map((_,i)=>i);
+  const setRoute=i=>{ WHY=RT[i]?i:-1; ROUTE=RT[i]?[0,...RT[i].s]:null; };
+  if(RT.length && Q.has('why')) setRoute(+Q.get('why'));
   let tPrev=-1, tAt=0;
   function track(step, ms){ beacon('track',{step,total:N-1,ms}); }
   // оценка шага: появляется после шага, сборке не мешает, сама уходит
   const RATED=new Set(); let rateT=0;
   function askRate(s,last){
-    const el=$('vrate'); clearTimeout(rateT); if(REV||Q.has('embed')||FREEZE!==null||s<1||RATED.has(s)&&!last){ el.hidden=true; return; }
+    const el=$('vrate'); clearTimeout(rateT); if(REV||Q.has('embed')||FREEZE!==null||s<1||(cfg.steps[cur-1]&&cfg.steps[cur-1].check&&!last)||RATED.has(s)&&!last){ el.hidden=true; return; }
     const hide=()=>{ el.hidden=true; }, reg = last&&cfg.register ? `<a class="rb" href="${REG}">Зарегистрировать товар</a>` : '';
-    el.innerHTML=`<button type="button" class="x" aria-label="Закрыть">×</button><b>${last?'Готово, всё собрано! ':''}Шаг ${s} был понятен?</b><div class="st5">${[1,2,3,4,5].map(i=>`<button type="button" data-n="${i}" aria-label="Оценка ${i} из 5">★</button>`).join('')}</div>${reg}`;
+    el.innerHTML=`<button type="button" class="x" aria-label="Закрыть">×</button><b>${last?(cfg.doneText||'Готово, всё собрано! '):''}Шаг ${seq().indexOf(s)} был понятен?</b><div class="st5">${[1,2,3,4,5].map(i=>`<button type="button" data-n="${i}" aria-label="Оценка ${i} из 5">★</button>`).join('')}</div>${reg}`;
     el.hidden=false; el.querySelector('.x').onclick=hide; if(!last) rateT=setTimeout(hide,12000);
     el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.n; RATED.add(s); beacon('rate',{step:s,score:n}); clearTimeout(rateT);
       el.querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',+x.dataset.n<=n));
@@ -338,11 +347,13 @@ export function createViewer(cfg){
       el.querySelector('form').onsubmit=e=>{ e.preventDefault(); beacon('rate',{step:s,score:n,comment:e.target.c.value}); el.querySelector('form').remove(); el.querySelector('b').textContent='Спасибо, исправим!'; if(!last) rateT=setTimeout(hide,1400); }; });
   }
   function go(n){
-    cur=(n+N)%N; const st=steps[cur];
-    if(cur!==tPrev){ const now=performance.now(); if(tPrev>0 && cur===tPrev+1){ track(tPrev, Math.round(now-tAt)); askRate(tPrev); } else $('vrate').hidden=true; if(cur>0) track(cur, 0); tPrev=cur; tAt=now; }
-    $('vn').textContent = st.intro ? '0' : cur; $('vof').textContent = 'из '+(N-1);
+    cur=(n+N)%N; if(cur===0||ROUTE&&!ROUTE.includes(cur)) setRoute(-1); const st=steps[cur], sq=seq(), at=sq.indexOf(cur), last=sq[sq.length-1];
+    if(cur!==tPrev){ const now=performance.now(); if(tPrev>0 && cur===sq[sq.indexOf(tPrev)+1]){ track(tPrev, Math.round(now-tAt)); askRate(tPrev); } else $('vrate').hidden=true; if(cur>0) track(cur, 0); tPrev=cur; tAt=now; }
+    $('vn').textContent = RT.length&&st.intro ? '?' : at; $('vof').textContent = RT.length&&st.intro ? '' : 'из '+(sq.length-1);
     $('vt').textContent = st.title; $('vrep').hidden=!st.rep; $('vrep').textContent=st.rep?('×'+st.rep):''; $('vd').textContent = st.desc||'';
     FOCUS=null; PIN=null;
+    if(st.intro && RT.length){ $('vd').insertAdjacentHTML('beforeend',`<span class="why">${RT.map((r,i)=>`<button type="button" data-w="${i}">${r.t}</button>`).join('')}<button type="button" class="all">Показать все шаги</button></span>`);
+      $('vd').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.w; beacon('click',{step:0,item:RT[i].t.slice(0,60)}); setRoute(i); go(RT[i].s[0]); }); $('vd').querySelector('.all').onclick=()=>go(1); }
     const P = (st.parts||[]).map(([mk,nm,q])=>`<div class="pc" data-k="p:${mk}">${thumbs['p:'+mk]?`<img src="${thumbs['p:'+mk]}" alt="">`:''}<span class="mk">${mk}</span>${q?`<span class="q">×${q}</span>`:''}<div class="nm">${nm}</div></div>`);
     const H = (st.hw||[]).map(([type,nm,q])=>`<div class="pc hw" data-k="h:${type}">${thumbs['h:'+type]?`<img src="${thumbs['h:'+type]}" alt="">`:''}<div class="nm" style="color:var(--ink);font-weight:600">${nm}</div>${q?`<div class="nm">${q}</div>`:''}</div>`);
     $('vparts').innerHTML = P.join('')+H.join('');
@@ -355,25 +366,29 @@ export function createViewer(cfg){
     const wr = st.warranty && cfg.register ? `<div class="wr reg"><b>Зарегистрируйте товар</b><span>Если не хватит детали, закажете её в кабинете</span><a href="${REG}">Зарегистрировать</a></div>` : st.warranty ? `<form class="wr" onsubmit="this.innerHTML='<b>Гарантия активирована</b><span>Демо: данные никуда не отправляются</span>';return false"><b>Активируйте гарантию</b><span>${cfg.warrantyNote||'2 года вместо 1, напомним об уходе перед сезоном'}</span><div><input type="email" required placeholder="email"><button>OK</button></div><label><input type="checkbox" required> Согласен на обработку данных</label></form>` : '';
     const shb = sh ? `<div class="sh"><i>Пригодится</i>${sh}</div>` : '';
     $('vshop').innerHTML = cfg.register ? wr+shb : shb+wr;
+    if(st.check && !REV){ const box=$('vshop'); box.innerHTML=`<div class="wr res"><b>${st.check}</b><div><button type="button" data-r="1">Да, всё хорошо</button><button type="button" class="no" data-r="0">Нет, нужен мастер</button></div></div>`;
+      const did=sq.filter(i=>i&&i!==cur).map(i=>steps[i].title).join(', ');
+      box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ const ok=b.dataset.r==='1'; beacon('click',{step:cur,item:ok?'Помогло':'Нужен мастер'});
+        box.firstChild.innerHTML = ok ? '<b>Отлично, выезд не понадобился</b><span>Проверьте ещё раз через неделю</span>' : `<b>Заявка мастеру</b><span>${WHY>=0?'Что не так: '+RT[WHY].t.toLowerCase()+'. ':''}Уже сделано: ${did.toLowerCase()}.</span><span>Демо: заявка никуда не уйдёт. В рабочей инструкции её получит сервис производителя.</span>`; }); }
     $('vshop').querySelectorAll('[data-shop]').forEach(a=>a.onclick=e=>{ e.preventDefault(); beacon('click',{step:cur,item:a.dataset.shop}); });
-    $('vshop').style.display = (sh||wr)&&!REV ? '' : 'none';
-    [...$('vscrub').children].forEach((el,i)=>{ el.className = i<cur?'done':(i===cur?'cur':''); });
+    $('vshop').style.display = (sh||wr||st.check)&&!REV ? '' : 'none';
+    [...$('vscrub').children].forEach((el,i)=>{ el.className = i<cur?'done':(i===cur?'cur':''); el.hidden=!sq.includes(i); });
     $('vprev').disabled = cur===0;
     camOver.set(...cfg.cams[cur]); tgtOver.set(...cfg.tgts[cur]);
-    parts.forEach(p=>{ p.mesh.visible = p.only ? p.step===cur : st.intro || p.step<=cur; place(p,1e9); if(p.label) p.label.visible=false; });
+    parts.forEach(p=>{ p.base = p.only ? p.step===cur : st.intro || p.step<=cur; p.mesh.visible = p.base && (!p.show||p.show(1e9,cur)); place(p,1e9); if(p.label) p.label.visible=false; });
     if(st.detail) detailCam(st);
     applyFocus();
-    controls.autoRotate = !!st.intro && FREEZE===null; controls.autoRotateSpeed = 0.8;
-    userCam=false; phase='parts'; play(true); $('vnext').classList.toggle('fin',cur===N-1&&!Q.has('embed'));
+    controls.autoRotate = !!st.intro && FREEZE===null && cfg.spin!==false; controls.autoRotateSpeed = 0.8;
+    userCam=false; phase='parts'; play(true); $('vnext').classList.toggle('fin',cur===last&&!Q.has('embed'));
     if(FREEZE!==null){ const det = st.detail && FREEZE>=3.4; camera.position.copy(det?camDet:camOver); controls.target.copy(det?tgtDet:tgtOver); camAnim=null; }
     else setCamAnim(camOver,tgtOver,1);
     staticFasteners();
-    history.replaceState(null,'',`?step=${cur}${FREEZE!==null?'&t='+FREEZE:''}${SN?'&sn='+SN:''}${REV?'&review='+REV:''}`);
+    history.replaceState(null,'',`?step=${cur}${FREEZE!==null?'&t='+FREEZE:''}${SN?'&sn='+SN:''}${REV?'&review='+REV:''}${WHY>=0?'&why='+WHY:''}`);
     HOOK.step&&HOOK.step(cur);
   }
   let FOCUS=null, PIN=null;
   function setFocus(k){ FOCUS=k; [...$('vparts').children].forEach(el=>el.classList.toggle('sel', el.dataset.k===k)); applyFocus(); }
-  function select(k){ PIN=k; setFocus(k); HOOK.pin&&HOOK.pin(k); if(k){ play(false); userCam=false; focusCam(k); } else { userCam=false; setCamAnim(camOver,tgtOver,.8); } }
+  function select(k){ PIN=k; setFocus(k); HOOK.pin&&HOOK.pin(k); if(k){ play(false); userCam=false; if(steps[cur].hold) parts.forEach(p=>{ if(p.show) p.mesh.visible=p.base&&p.show(steps[cur].hold,cur); if(p.mesh.visible) place(p,steps[cur].hold); }); focusCam(k); } else { userCam=false; setCamAnim(camOver,tgtOver,.8); } }
   function applyFocus(){
     parts.forEach(p=>{ const on=!!FOCUS && FOCUS==='p:'+p.mk; if(on && !p.edge){ p.edge=new THREE.LineSegments(new THREE.EdgesGeometry(p.mesh.geometry,35), EDGE); p.mesh.add(p.edge); }
       if(p.edge) p.edge.visible=on; p.mesh.material=on?SEL[p.mat]:MAT[p.mat]; });
@@ -384,7 +399,7 @@ export function createViewer(cfg){
       if(vis){ g.list.forEach((f,i)=>placeFast(g,f,i,1,groupMat(f.group,st.intro?N:cur,1e9))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
   }
   // сдвиг и поворот подвижного узла (сиденье, спинка, боковина) одной матрицей
-  function groupMat(group,c,t){ if(!group) return null; const o=cfg.groupOffset?cfg.groupOffset(group,c,t):null, r=cfg.groupTurn?cfg.groupTurn(group,c,t):null; if(!o&&!r) return null;
+  function groupMat(group,c,t){ if(!group) return null; if(cfg.groupMatrix) return cfg.groupMatrix(group,c,t); const o=cfg.groupOffset?cfg.groupOffset(group,c,t):null, r=cfg.groupTurn?cfg.groupTurn(group,c,t):null; if(!o&&!r) return null;
     const m=new THREE.Matrix4(); if(r) m.makeTranslation(r.pivot.x,r.pivot.y,r.pivot.z).multiply(new THREE.Matrix4().makeRotationAxis(r.axis,r.angle)).multiply(new THREE.Matrix4().makeTranslation(-r.pivot.x,-r.pivot.y,-r.pivot.z));
     if(o) m.premultiply(new THREE.Matrix4().makeTranslation(o.x,o.y,o.z)); return m; }
   const PM=new THREE.Matrix4();
@@ -397,15 +412,16 @@ export function createViewer(cfg){
         PM.premultiply(new THREE.Matrix4().makeTranslation(...from.multiplyScalar(1-k).addScaledVector(a,-(p.screw.len||0.03)*(1-s)).toArray()));
       } else PM.makeTranslation(...from.multiplyScalar(1-k).toArray()); }
     if(g) PM.premultiply(g); PM.decompose(p.mesh.position,p.mesh.quaternion,p.mesh.scale);
-    if(p.label){ p.label.visible=!st.intro && p.step===cur && done; p.label.position.copy(p.center).applyMatrix4(PM); } }
+    if(p.label){ p.label.visible=!st.intro && p.step===cur && done; p.label.position.copy(p.center).applyMatrix4(PM); if(p.off) p.label.position.add(p.off); } }
   function play(on){ playing=on; $('vplay').classList.toggle('on',on); t0=performance.now(); }
-  $('vnext').onclick=()=>{ if(REV&&cur===N-1) return; if(cur===N-1&&!Q.has('embed')&&FREEZE===null) askRate(cur,true); else go(cur+1); }; $('vprev').onclick=()=>go(cur-1);
+  $('vnext').onclick=()=>{ const sq=seq(), i=sq.indexOf(cur), end=i===sq.length-1; if(REV&&end) return; if(end&&!Q.has('embed')&&FREEZE===null) askRate(cur,true); else go(end?0:sq[i+1]); }; $('vprev').onclick=()=>{ const sq=seq(); go(sq[Math.max(0,sq.indexOf(cur)-1)]); };
   $('vplay').onclick=()=>{ PIN=null; setFocus(null); userCam=false; phase='parts'; play(true); setCamAnim(camOver,tgtOver,0.8); };
   $('vport').onclick=()=>{ document.body.classList.add('port'); resize(); };
-  document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; controls.autoRotate=false; if(v==='home'){ PIN=null; setFocus(null); play(false); userCam=false; return setCamAnim(camOver,tgtOver,.8); }
+  document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; controls.autoRotate=false;
+    if(v==='pan'){ const on=b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed',on); b.textContent=on?'Крутить':'Двигать'; controls.touches.ONE=on?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE; controls.mouseButtons.LEFT=on?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE; return; } if(v==='home'){ PIN=null; setFocus(null); play(false); userCam=false; return setCamAnim(camOver,tgtOver,.8); }
     userCam=true; play(false); const c=controls.target.clone(), s=sph(camera.position,c); s.phi = v==='top'?.03:Math.PI-.03; setCamAnim(V().setFromSpherical(s).add(c),c,.8); });
   [...$('vscrub').children].forEach((el,i)=>el.onclick=()=>go(i));
-  addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.key==='ArrowRight') $('vnext').click(); if(e.key==='ArrowLeft') go(cur-1); });
+  addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.key==='ArrowRight') $('vnext').click(); if(e.key==='ArrowLeft') $('vprev').click(); });
 
   function resize(){ const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight; renderer.setSize(w,h); labelR.setSize(w,h); camera.aspect=w/h; camera.fov = w<h ? (cfg.fovTall||50) : 35; camera.updateProjectionMatrix(); }
   addEventListener('resize',resize); resize();
@@ -418,14 +434,16 @@ export function createViewer(cfg){
     const hasDet = !!st.detail && !st.intro;
     const L = st.intro ? 1e9 : st.dur || (hasDet ? 8 : 5);
     let t = FREEZE!==null ? FREEZE : playing ? (now-t0)/1000 : st.intro ? (now-t0)/1000 : 1e6;
+    if(FREEZE===null && PIN && st.hold) t = st.hold;
     // анимация идёт один раз и останавливается: дальше камерой управляет только человек
     if(playing && FREEZE===null && !st.intro){
-      if(t>L){ play(false); t=1e6; if(!userCam && hasDet) setCamAnim(camOver,tgtOver,1.2); }
-      else if(hasDet && !userCam && t>=(st.detail.at||2.5) && phase!=='det'){ phase='det'; setCamAnim(camDet,tgtDet,1.2); }
+      if(t>L){ play(false); t=1e6; if(!userCam && hasDet && phase!=='out') setCamAnim(camOver,tgtOver,1.2); }
+      else if(hasDet && !userCam && t>=(st.detail.at||2.5) && phase==='parts'){ phase='det'; setCamAnim(camDet,tgtDet,1.2); }
+      if(hasDet && !userCam && phase==='det' && st.detail.out && t>=st.detail.out){ phase='out'; setCamAnim(camOver,tgtOver,1.2); }
     }
     stepCam(now);
     // детали
-    parts.forEach(p=>{ if(p.mesh.visible) place(p,t); });
+    parts.forEach(p=>{ if(p.show) p.mesh.visible = p.base && p.show(t,cur); if(p.mesh.visible) place(p,t); else if(p.label) p.label.visible=false; });
     // крепёж текущего шага
     IM.forEach(g=>{
       if(st.intro){ return; }
@@ -434,7 +452,7 @@ export function createViewer(cfg){
       g.list.forEach((f,i)=>placeFast(g,f,i,ease((t-base-f.delay)/0.7),groupMat(f.group,cur,t)));
       g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true;
     });
-    if((cfg.groupOffset||cfg.groupTurn) && !st.intro) IM.forEach(g=>{ if(g.step<cur && g.list.some(f=>f.group)){ g.list.forEach((f,i)=>placeFast(g,f,i,1,groupMat(f.group,cur,t))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
+    if((cfg.groupOffset||cfg.groupTurn||cfg.groupMatrix) && !st.intro) IM.forEach(g=>{ if(g.step<cur && g.list.some(f=>f.group)){ g.list.forEach((f,i)=>placeFast(g,f,i,1,groupMat(f.group,cur,t))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
     PATHS.forEach(P=>{ P.l.visible = !st.intro && P.step===cur && t>2.3 && t<7.5; if(P.l.visible){ const m=groupMat(P.group,cur,t); P.l.matrixAutoUpdate=false; P.l.matrix.copy(m||new THREE.Matrix4()); P.l.matrixWorldNeedsUpdate=true; } });
     labels.forEach(l=>{ l.L.visible = !st.intro && l.step===cur && t>3.6; if(l.L.visible){ const m=groupMat(l.group,cur,t); l.L.position.copy(l.base); if(m) l.L.position.applyMatrix4(m); } });
     { // подписи крепежа не наезжают друг на друга
@@ -465,7 +483,7 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122619').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122701').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);

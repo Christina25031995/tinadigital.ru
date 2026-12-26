@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D-инструкция: регулировка входной двери | демо</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="../assets/viewer.css?v=122701">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122701';
+import {M4, HI, ease, tr, join, rbox, hingeY, frame, hexKey, driver, spanner, nutHex, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122701';
+/* Скрытые петли: ход и порядок по открытой инструкции производителя петель (высота ±2,5 мм, вбок ±1,5 мм, глубина ±1 мм,
+   гайки А, винт В, винты С, порядок петель сверху вниз). Автоматический порог: врезной, две регулировки (вылет кнопкой, наклон латунным винтом).
+   Сдвиг полотна в анимации увеличен, чтобы его было видно. */
+const HW=0.43, TH=0.07, Y0=0.009, Y1=2.06, G=0.004, HZ=-0.036, HY=[1.80,1.05,0.28], OPEN=115*Math.PI/180;
+const TB=toolbox();
+// створка на каждом шаге: [открыть с, до, закрыть с, до] и сдвиг
+const OP={1:[1.3,2.6,9.2,10.6],2:[1.3,2.6,9.2,10.6],3:[1.3,2.6,9.2,10.6],4:[1.0,2.2,7.4,8.8],5:[2.0,3.2,7.6,8.9],6:[2.0,3.2,7.6,8.9]};
+const angle=(c,t)=>{ const o=OP[c]; return o?OPEN*(ease(t,o[0],o[1])-ease(t,o[2],o[3])):0; };
+const shift=(c,t)=>{ const v=V(); if(c===1) v.y=-0.0065*(1-ease(t,5.4,7.0)); if(c===2) v.x=-0.0038*(1-ease(t,5.4,7.0)); if(c===3) v.z=0.005*(1-ease(t,5.0,6.4)); return v; };
+const leaf=(c,t)=>{ const v=shift(c,t); return tr(v.x,v.y,v.z).multiply(hingeY(HW,0,angle(c,t))); };
+const open=p=>p.clone().applyMatrix4(hingeY(HW,0,OPEN));
+const closed=(c,t)=>1-ease(angle(c,t),0.02,0.16);
+// порог: опускается, когда дверь закрыта и кнопка нажата
+const drop=(c,t)=>closed(c,t)*(c===5?0.0035+0.0055*ease(t,5.0,6.6):0.0085);
+const tilt=(c,t)=>c===6?-0.0095*(1-ease(t,5.0,6.6))*closed(c,t):0;
+const XR=c=>c===5||c===6;
+const K8='Торцевой ключ 8 мм', K25='Шестигранник 2,5 мм', K4='Шестигранник 4 мм', SD='Отвёртка';
+const BTN=V(HW+0.0015,Y0+0.018,HZ), BRS=V(HW+0.0008,Y0+0.018,HZ+0.0135);
+
+createViewer({ register:true, spin:false,
+  title:'Входная дверь', subtitle:'регулировка скрытых петель, прижима и порога',
+  note:'Демо по открытым инструкциям к петлям и порогу. Сдвиг показан крупнее, чем в жизни.',
+  introTitle:'Что не так с дверью?', introText:'Выберите, что мешает, и увидите только нужные шаги.',
+  doneText:'Готово, дверь отрегулирована! ',
+  routes:[{t:'Трёт внизу или вверху',s:[1,7]},{t:'Задевает короб сбоку',s:[2,7]},{t:'Дует или слышно подъезд',s:[3,4,7]},{t:'Дует и шумит из-под двери',s:[5,6,7]}],
+  tools:[['wrench',K8],['screwdriver',K25+' и 4 мм'],['level','Уровень'],['people','Помощник, дверь тяжёлая']],
+  steps:[
+    {title:'Поднять полотно', dur:12, hold:6.2, desc:'Откройте дверь и подложите клин под дальний край. Ослабьте гайки А на всех петлях, придерживая винт В. Приподнимите полотно, проверьте зазор сверху и затяните гайки. Ход вверх и вниз до 2,5 мм.',
+     parts:[['А','Гайка петли',''],['В','Винт в центре',''],['1','Клин','']], hw:[], tools:[['wrench',K8],['screwdriver',K25],['people','Помощник держит дверь']], toolNote:'Не снимайте дверь с петель и не отпускайте гайки до конца.'},
+    {title:'Сдвинуть вбок', dur:12, hold:6.2, desc:'Ослабьте гайки А, придерживая винт В. Поворачивайте винт В по очереди на каждой петле сверху вниз, не больше одного оборота за раз. Зазор слева и справа должен стать одинаковым. Затяните гайки. Ход вбок до 1,5 мм.',
+     parts:[['А','Гайка петли',''],['В','Винт в центре','']], hw:[], tools:[['wrench',K8],['screwdriver',K25]]},
+    {title:'Прижать у петель', dur:12, hold:5.8, desc:'Ослабьте винты С на той части петли, что стоит в коробе. Подайте полотно к уплотнителю, до 1 мм, и затяните винты. Повторите на всех петлях сверху вниз.',
+     parts:[['С','Винт в коробе','']], hw:[], tools:[['screwdriver',K4]]},
+    {title:'Прижать у замка', dur:10.4, hold:5.6, desc:'Найдите на ответной планке язычок с эксцентриком. Поверните его на четверть оборота и закройте дверь. Если ключ пошёл туго, верните немного назад. Нет эксцентрика, пропустите шаг.',
+     parts:[['Э','Эксцентрик прижима','']], hw:[], tools:[['screwdriver',SD]]},
+    {title:'Опустить порог', dur:10.6, hold:5.9, desc:'Порог спрятан в нижнем торце двери и опускается сам, когда она закрыта. Его кнопка внизу со стороны петель. Поверните её на пол-оборота, закройте дверь и проверьте: лист бумаги должен проходить с усилием.',
+     parts:[['П','Кнопка порога',''],['У','Уплотнитель порога','']], hw:[], tools:[['screwdriver',SD]], toolNote:'Не перетягивайте: порог не должен скрести пол при открывании.'},
+    {title:'Выровнять порог', dur:10.6, hold:5.9, desc:'Щель осталась только с одной стороны? Значит, пол неровный. Латунный винт рядом с кнопкой меняет наклон уплотнителя. Поворачивайте понемногу, пока он не ляжет на пол по всей длине.',
+     parts:[['Н','Винт наклона',''],['У','Уплотнитель порога','']], hw:[], tools:[['screwdriver',SD]]},
+    {title:'Проверка', dur:7, check:'Дверь закрывается легко, не дует?', desc:'Зажмите дверью лист бумаги у замка, у петель и внизу. Везде он должен выходить с одинаковым усилием. Если короб перекошен, петля болтается или замок заедает, не крутите дальше, вызовите мастера.',
+     parts:[['Б','Лист бумаги','']], hw:[], tools:[]}
+  ],
+  cams:[[-1.75,1.5,4.3],[-0.75,1.35,3.7],[-0.75,1.35,3.7],[-1.7,1.5,3.2],[-1.7,1.5,3.2],[-0.35,0.42,1.75],[-0.35,0.42,1.75],[-1.35,1.4,3.0]],
+  tgts:[[0.1,1.05,0],[0.05,1.12,0],[0.05,1.12,0],[0,1.08,0],[0,1.08,0],[0.02,0.12,0],[0.02,0.12,0],[-0.1,1.05,0]],
+  center:V(0,0,0), shadowRadius:2.6, minDist:0.1, maxDist:8, fovTall:54,
+  groupMatrix:(g,c,t)=>{
+    if(g==='leaf') return leaf(c,t);
+    if(g.startsWith('tool:')||g.startsWith('arc:')) return TB.matrix(g,c,t);
+    if(g.startsWith('arm')){ const [i,k]=g.slice(3).split('.').map(Number), y=HY[i]+(k?0.0115:-0.0115), L=V(HW-0.006,y,HZ+(k?.006:-.006)).applyMatrix4(leaf(c,t)), J=V(HW+G+0.007,y,HZ+(k?-.006:.006)), d=V().subVectors(J,L), n=d.length();
+      return frame(L,d).multiply(new M4().makeScale(1,1,n)); }
+    if(g==='seal'){ return leaf(c,t).multiply(tr(HW,0,0)).multiply(new M4().makeRotationZ(tilt(c,t))).multiply(tr(-HW,-drop(c,t),0)); }
+    if(g==='lever'){ return leaf(c,t).multiply(tr(0,-drop(c,t)*.5,0)); }
+    if(g==='btn') return leaf(c,t).multiply(tr(-0.003*closed(c,t),0,0));
+    if(g==='tongue') return tr(0,0,c===4?0.006*(1-ease(t,4.6,5.8)):0);
+    if(g==='ecc') return tr(-HW-G,1.0,-0.045).multiply(new M4().makeRotationX(-Math.PI/2*(c===4?ease(t,4.6,5.8):1)));
+    if(g==='wedge') return tr(0.14*(1-ease(t,2.9,3.8))+0.14*ease(t,8.6,9.1),0,0);
+    if(g==='wind') return tr(0,0,0.018*Math.sin(Math.min(t,60)*4));
+    if(g==='paper') return tr(-0.05*ease(t,2.2,3.4)-0.05*ease(t,4.2,5.4),0,0);
+    return null; },
+  materials:{ ...HI,
+    base:{color:0xb9966c,roughness:.6}, groove:{color:0x8a6c49,roughness:.8}, core:{color:0x8f979d,metalness:.55,roughness:.45}, out:{color:0x6d757b,metalness:.4,roughness:.55},
+    frame:{color:0x6a7278,metalness:.5,roughness:.45}, rubber:{color:0x191a1b,roughness:.85}, wall:{color:0xf0efec,roughness:.95}, floor:{color:0xc8a57c,roughness:.7},
+    alu:{color:0xc9ced2,metalness:.9,roughness:.35}, ghost:{color:0xb99670,transparent:true,opacity:.28,roughness:.2,depthWrite:false}, wood:{color:0xd9a35f,roughness:.8} },
+  build(api){
+    const P=(g,o={})=>api.part(g,-1,{move:V(),...o}), S=(step,g,o={})=>api.part(g,step-1,{move:V(),only:true,...o}), L={group:'leaf'};
+    // стена, пол, короб
+    [-1,1].forEach(s=>P(box(s*(HW+G+.055),0,-0.17,s*(HW+G+.42),2.42,-0.012),{mat:'wall'})); P(box(-(HW+G+.055),Y1+G+.055,-0.17,HW+G+.055,2.42,-0.012),{mat:'wall'});
+    P(box(-1.05,-0.03,-0.75,1.25,-0.0008,1.15),{mat:'floor'});
+    [-1,1].forEach(s=>{ P(box(s*(HW+G),0,-0.115,s*(HW+G+.06),Y1+G+.06,0),{mat:'frame'}); P(box(s*(HW-.013),0,-0.115,s*(HW+G),Y1+G,-0.079),{mat:'frame'}); P(box(s*(HW-.011),0.004,-0.079,s*(HW-.001),Y1,-0.0705),{mat:'rubber'}); });
+    P(box(-HW-G,Y1+G,-0.115,HW+G,Y1+G+.06,0),{mat:'frame'}); P(box(-HW-G,Y1-.013,-0.115,HW+G,Y1+G,-0.079),{mat:'frame'}); P(box(-HW,Y1-.011,-0.079,HW,Y1-.001,-0.0705),{mat:'rubber'});
+    // полотно: нижние 9 см отдельно, чтобы показать порог насквозь
+    const YC=0.10, solid=(t,c)=>!XR(c), xr=(t,c)=>XR(c);
+    P(box(-HW,YC,-0.060,HW,Y1,-0.011),{mat:'core',...L}); P(rbox(-HW,YC,-0.011,HW,Y1,0,.002),{...L}); P(box(-HW,YC,-0.070,HW,Y1,-0.060),{mat:'out',...L});
+    P(box(-HW,Y0,-0.060,HW,YC,-0.011),{mat:'core',show:solid,...L}); P(box(-HW,Y0,-0.011,HW,YC,0),{show:solid,...L}); P(box(-HW,Y0,-0.070,HW,YC,-0.060),{mat:'out',...L});
+    P(box(-HW,Y0,-0.060,HW,YC,0),{mat:'ghost',show:xr,...L});
+    [[-.31,.2,.31,.93],[-.31,1.13,.31,1.92]].forEach(([a,b,c,d])=>{ const w=.007,z0=-.001,z1=.0004; P(join(box(a,b,z0,c,b+w,z1),box(a,d-w,z0,c,d,z1),box(a,b,z0,a+w,d,z1),box(c-w,b,z0,c,d,z1)),{mat:'groove',...L}); });
+    // ручка и замок
+    const lx=-HW+.062; const ros=new THREE.CylinderGeometry(.026,.026,.009,40); ros.rotateX(Math.PI/2); ros.translate(lx,1.0,.0045);
+    P(join(ros,rod(V(lx,1.0,.006),V(lx,1.0,.05),.009,20),rod(V(lx-.004,1.0,.05),V(lx+.115,1.0,.05),.0085,20)),{mat:'steel',...L});
+    const r2=new THREE.CylinderGeometry(.024,.024,.007,40); r2.rotateX(Math.PI/2); r2.translate(lx,.9,.0035); P(join(r2,box(lx-.004,.882,.007,lx+.004,.918,.0095)),{mat:'steel',...L});
+    P(join(box(-HW-.0012,.82,-.047,-HW,1.12,-.023),box(-HW-.011,.985,-.043,-HW,1.015,-.027)),{mat:'steel',...L});
+    // скрытые петли
+    const eL=V(1,0,0), eJ=V(-1,0,0), JX=HW+G;
+    HY.forEach((y,i)=>{
+      P(at(plate(.029,.12,.0012,.0145),V(HW-.0004,y,HZ),eL),{mat:'zinc',...L}); P(at(plate(.024,.052,.0004,.004),V(HW+.0008,y,HZ),eL),{mat:'hole',...L});
+      P(at(plate(.029,.12,.0012,.0145),V(JX+.0004,y,HZ),eJ),{mat:'zinc'}); P(at(plate(.024,.052,.0004,.004),V(JX-.0008,y,HZ),eJ),{mat:'hole'});
+      [-1,1].forEach(s=>{ const p=V(HW+.0008,y+s*.0365,HZ), q=V(JX-.0008,y+s*.0365,HZ), k=socket(.0088,.004,.0012), b=socket(.0044,.0025,.0016), c=cross(.0078,.0008);
+        P(at(nutHex(.008,.0014,.0044),p,eL),{mat:'steel',...L}); P(at(b.ring,p,eL),{mat:'brass',...L}); P(at(b.hole,p,eL),{mat:'hole',...L});
+        P(at(k.ring,q,eJ),{mat:'steel'}); P(at(k.hole,q,eJ),{mat:'hole'});
+        const p2=V(HW+.0008,y+s*.0515,HZ), q2=V(JX-.0008,y+s*.0515,HZ); P(at(c.ring,p2,eL),{mat:'steel',...L}); P(at(c.hole,p2,eL),{mat:'hole',...L}); P(at(c.ring,q2,eJ),{mat:'steel'}); P(at(c.hole,q2,eJ),{mat:'hole'}); });
+      [0,1].forEach(k=>P(rbox(-.0055,-.0095,0,.0055,.0095,1,.0018),{mat:'steel',group:`arm${i}.${k}`}));
+    });
+    // ответная планка с эксцентриком
+    P(at(plate(.026,.19,.0016,.004),V(-JX+.0002,1.0,-.040),eL),{mat:'steel'}); P(box(-JX+.0012,.983,-.050,-JX+.0022,1.017,-.028),{mat:'hole'});
+    P(box(-JX+.0018,.984,-.0305,-JX+.0050,1.016,-.0270),{mat:'zinc',group:'tongue'});
+    const EY=1.052, EP=V(-JX+.0018,EY,-.040);
+    // порог: профиль, рычаги, уплотнитель, кнопка, латунный винт
+    P(join(box(-HW+.004,Y0+.027,HZ-.0065,HW-.002,Y0+.030,HZ+.0065),box(-HW+.004,Y0+.004,HZ-.0065,HW-.002,Y0+.030,HZ-.0052),box(-HW+.004,Y0+.004,HZ+.0052,HW-.002,Y0+.030,HZ+.0065)),{mat:'ghost',show:xr,...L});
+    P(join(box(-HW+.004,Y0+.0275,HZ-.0065,HW-.002,Y0+.030,HZ+.0065)),{mat:'alu',show:xr,...L});
+    P(rod(V(-.24,Y0+.018,HZ),V(HW+.001,Y0+.018,HZ),.0021,12),{mat:'steel',show:xr,...L});
+    [-.22,.2].forEach(x=>P(join(box(x-.03,Y0+.016,HZ-.0025,x+.03,Y0+.0195,HZ+.0025),rod(V(x-.028,Y0+.010,HZ-.004),V(x-.028,Y0+.010,HZ+.004),.003,14),rod(V(x+.028,Y0+.022,HZ-.004),V(x+.028,Y0+.022,HZ+.004),.003,14)),{mat:'zinc',show:xr,group:'lever'}));
+    P(box(-HW+.006,Y0+.0062,HZ-.0045,HW-.004,Y0+.0105,HZ+.0045),{mat:'alu',group:'seal',show:xr});
+    P(join(rbox(-HW+.004,Y0-.0004,HZ-.0058,HW-.003,Y0+.0065,HZ+.0058,.0022)),{mat:'rubber',group:'seal'});
+    [5,6].forEach(s=>S(s,rbox(-HW+.004,Y0-.0004,HZ-.0058,HW-.003,Y0+.0065,HZ+.0058,.0022),{mk:'У',mat:'rubber',group:'seal',label:true,show:t=>t>9||t<1.9}));
+    const bt=socket(.0095,.0035,.004); P(join(at(bt.ring,BTN,eL)),{mat:'steel',group:'btn'}); P(at(bt.hole,V(BTN.x+.0022,BTN.y,BTN.z),eL),{mat:'hole',group:'btn'});
+    P(box(HW-.0002,Y0+.003,HZ-.0075,HW+.0010,Y0+.034,HZ+.0185),{mat:'alu',...L});
+    const bs=cross(.0068,.0014); P(at(bs.ring,BRS,eL),{mat:'brass',...L}); P(at(bs.hole,BRS,eL),{mat:'hole',...L});
+    P(box(JX-.0014,Y0+.006,HZ-.009,JX,Y0+.034,HZ+.02),{mat:'alu'});
+
+    // ---- подсветка зазоров
+    const F=.0012, bar=(step,mat,g,a,b,o={})=>S(step,g,{mat,show:t=>t>=a&&t<b,...o}), inf=1e9;
+    bar(1,'bad',box(-HW,Y1-.0065,F-.02,HW,Y1+G,F),0,1.35); bar(1,'bad',box(-HW,0.0002,F-.02,HW,.0026,F+.001),0,1.35);
+    bar(1,'good',box(-HW,Y1,F-.02,HW,Y1+G,F),10.5,inf); bar(1,'good',box(-HW,0.0004,F-.02,HW,Y0,F),10.5,inf);
+    bar(2,'bad',box(HW-.0038,Y0,F-.02,HW+G,Y1,F),0,1.35); bar(2,'bad',box(-HW-G-.001,Y0,F-.02,-HW-.0036,Y1,F+.001),0,1.35);
+    [-1,1].forEach(s=>bar(2,'good',box(s*HW,Y0,F-.02,s*(HW+G),Y1,F),10.5,inf));
+    const wind=(step,x,y,dir,a,b)=>S(step,(()=>{const g=arrow(.17,.0055); g.applyMatrix4(frame(V(x,y,.006),dir)); return g;})(),{mat:'bad',group:'wind',show:t=>t>=a&&t<b});
+    [.45,.85,1.25,1.65].forEach(y=>{ wind(3,HW+.004,y,V(.35,0,1),0,1.3); wind(4,-HW-.004,y,V(-.35,0,1),0,1.0); });
+    bar(3,'good',box(HW,Y0,F-.02,HW+G,Y1,F),10.5,inf); bar(4,'good',box(-HW-G,Y0,F-.02,-HW,Y1,F),8.8,inf);
+    [-.3,-.1,.1,.3].forEach(x=>wind(5,x,.007,V(-.6,.28,1),0,2.0)); [-.36,-.26,-.16].forEach(x=>wind(6,x,.007,V(-.6,.28,1),0,2.0));
+    [5,6].forEach(s=>bar(s,'good',box(-HW,.0003,-.012,HW,Y0-.0006,F),8.8,inf));
+    bar(7,'good',join(box(-HW-G,0.0004,F-.02,-HW,Y1+G,F),box(HW,0.0004,F-.02,HW+G,Y1+G,F),box(-HW,Y1,F-.02,HW,Y1+G,F)),5.2,inf);
+
+    // ---- инструмент. Верхняя петля, верхний узел
+    const A=V(HW+.0022,HY[0]+.0365,HZ), C=V(JX-.0020,HY[0]+.0365,HZ);
+    const sp=()=>[[spanner(.0081,.075),'tool']], hk=(af,a=.03,b=.06)=>[[hexKey(af,a,b),'tool']];
+    [1,2].forEach(s=>{
+      S(s,at(nutHex(.0084,.0016,.0046),V(HW+.0008,HY[0]+.0365,HZ),eL),{mk:'А',label:true,off:V(0,-.016,0),mat:'turn',group:'leaf',show:t=>t>3.6&&t<9});
+      S(s,at(socket(.0046,.0025,.0020).ring,V(HW+.0008,HY[0]+.0365,HZ),eL),{mk:'В',label:s===2,off:V(0,.02,.0),mat:'brass',group:'leaf'});
+      TB.add(api,s-1,'a'+s,{geo:sp(),at:V(HW+.0010,HY[0]+.0365,HZ),dir:eL,parent:leaf,in:3.2,out:8.3,a0:Math.PI*.33,turns:[[4.0,5.1,.16],[7.2,8.1,-.16]],arc:[[1,4.0,5.2],[-1,7.2,8.2]],R:.0165,az:.007});
+      TB.add(api,s-1,'b'+s,{geo:hk(.0025,.022,.045),at:A,dir:eL,parent:leaf,in:3.5,out:8.3,a0:Math.PI*.8,lift:.001,turns:s===2?[[5.4,7.0,-1]]:[],arc:s===2?[[-1,5.4,7.0]]:[],R:.0115,az:.014});
+    });
+    S(1,(()=>{ const s=new THREE.Shape(); s.moveTo(0,0); s.lineTo(.15,0); s.lineTo(.15,.022); s.lineTo(0,.003); s.closePath(); const g=new THREE.ExtrudeGeometry(s,{depth:.05,bevelEnabled:false}); const p=open(V(-HW+.10,0,-.035)); g.translate(-.06,0,-.025); g.rotateY(-.35); g.translate(p.x,.0002,p.z); return g; })(),{mk:'1',label:true,mat:'wood',group:'wedge',show:t=>t>2.8&&t<9.1});
+    S(3,at(socket(.0094,.004,.0016).ring,V(JX-.0008,HY[0]+.0365,HZ),eJ),{mk:'С',label:true,off:V(0,-.014,0),mat:'turn',show:t=>t>2.6&&t<9.2});
+    TB.add(api,2,'c3',{geo:hk(.004,.03,.065),at:C,dir:eJ,in:3.0,out:7.7,a0:-Math.PI*.2,turns:[[3.7,4.7,.6],[6.6,7.6,-.6]],arc:[[1,3.7,4.8],[-1,6.6,7.7]],R:.013,az:.012});
+    // эксцентрик
+    const dk=new THREE.CylinderGeometry(.0072,.0072,.0022,32); dk.rotateZ(Math.PI/2);
+    P(at(socket(.0144,.0001,.0014).ring,EP,eL),{mat:'steel'}); S(4,at(plate(.0142,.0142,.0022,.0071),EP,eL),{mk:'Э',label:true,off:V(0,.024,0),mat:'brass'});
+    TB.T.slot={at:V(EP.x+.0022,EP.y,EP.z),dir:eL,in:-9,out:1e8,turns:[[4.6,5.8,-.25]]}; S(4,join(box(-.006,-.0009,-.0003,.006,.0009,.0004)),{mat:'hole',group:'tool:slot'});
+    const D=()=>{ const d=driver(.0048,.05); return [[d.shaft,'steel'],[d.grip,'grip']]; };
+    TB.add(api,3,'e4',{geo:D(),at:V(EP.x+.0024,EP.y,EP.z),dir:eL,in:3.4,out:6.3,turns:[[4.6,5.8,-.25]],arc:[[-1,4.5,6.0]],R:.017,az:.012,pull:.07});
+    // порог
+    S(5,at(socket(.0102,.0035,.0043).ring,BTN,eL),{mk:'П',label:true,off:V(0,.02,0),mat:'turn',group:'btn',show:t=>t>3.2&&t<7.6});
+    TB.add(api,4,'p5',{geo:D(),at:V(BTN.x+.004,BTN.y,BTN.z),dir:eL,parent:leaf,in:4.0,out:6.9,turns:[[5.0,6.6,-.5]],arc:[[-1,4.9,6.8]],R:.0135,az:.012,pull:.07});
+    S(6,at(cross(.0074,.0018).ring,BRS,eL),{mk:'Н',label:true,off:V(0,.02,0),mat:'brass',group:'leaf',show:t=>t>3.2&&t<7.6});
+    TB.add(api,5,'n6',{geo:D(),at:V(BRS.x+.0014,BRS.y,BRS.z),dir:eL,parent:leaf,in:4.0,out:6.9,turns:[[5.0,6.6,-.5]],arc:[[-1,4.9,6.8]],R:.0135,az:.012,pull:.07});
+    // лист бумаги
+    S(7,box(-HW-.17,1.22,.0006,-HW+.02,1.43,.0011),{mk:'Б',label:true,mat:'paper',group:'paper'});
+    // крупные планы: точка в мировых координатах, дверь открыта
+    const det=(s,p,view,dist,a,out)=>{ api.detail(s,{tgt:p,bdir:V(0,0,1),thru:0,view,dist,at:a,out,group:null}); };
+    const hp=open(V(HW,HY[0]+.012,HZ)).lerp(V(JX,HY[0]+.012,HZ),.5);
+    [1,2].forEach(s=>det(s,hp,V(-1,.22,-.12),.36,2.2,8.7)); det(3,V(JX-.01,HY[0]+.012,HZ+.004),V(-1,.2,.42),.34,2.2,8.7);
+    det(4,V(-JX,1.025,-.036),V(1,.2,.55),.36,1.8,6.9);
+    [5,6].forEach(s=>det(s,open(V(HW,Y0+.022,HZ)),V(-1,.32,-.25),.30,2.8,7.2));
+  }
+});
+</script>
+</body>
+</html>

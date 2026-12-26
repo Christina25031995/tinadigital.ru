@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D-инструкция: регулировка пластикового окна | демо</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
+<link rel="stylesheet" href="../assets/viewer.css?v=122701">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122701';
+import {M4, HI, ease, tr, join, rbox, hingeY, frame, hexKey, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122701';
+/* Поворотно-откидная створка. Ключ 4 мм, направления и метка зима/лето — по открытым описаниям регулировки распространённой фурнитуры.
+   Сдвиг створки в анимации увеличен. Комната со стороны +Z, створка открывается на зрителя, петли справа. */
+const HW=0.36, Y0=0.90, Y1=2.16, OV=0.014, ZF=0.022, PX=HW+0.013, PZ=0.030, OPEN=100*Math.PI/180;
+const TB=toolbox();
+const OP={2:[1.2,2.4,7.6,8.9],3:[1.2,2.4,7.6,8.9],4:[1.0,2.2,8.6,9.8]};
+const angle=(c,t)=>{ const o=OP[c]; return o?OPEN*(ease(t,o[0],o[1])-ease(t,o[2],o[3])):0; };
+// сдвиг: шаг 1 створка просела; шаги 2 и 3 наклон (верх или низ отошёл от петель)
+const PIV2=[PX,Y0,0], PIV3=[PX,Y1,0];
+const sash=(c,t)=>{ const m=new M4(); if(c===1) m.copy(tr(0,-0.008*(1-ease(t,4.4,6.0)),0));
+  if(c===2||c===3){ const p=c===2?PIV2:PIV3, a=(c===2?1:-1)*0.0062*(1-ease(t,4.6,6.2)); m.copy(tr(...p)).multiply(new M4().makeRotationZ(a)).multiply(tr(-p[0],-p[1],-p[2])); }
+  return m.multiply(hingeY(PX,PZ,angle(c,t))); };
+const open=p=>p.clone().applyMatrix4(hingeY(PX,PZ,OPEN));
+const K='Шестигранник 4 мм';
+const CAMS=[[-HW+.0,1.28,V(-1,0,0)],[-HW+.0,1.86,V(-1,0,0)],[-.1,Y0,V(0,-1,0)],[-.1,Y1,V(0,1,0)]];
+const camTurn=t=>Math.PI*.5*(1-2*0)*ease(t,4.6,6.4);
+
+createViewer({ register:true, spin:false,
+  title:'Пластиковое окно', subtitle:'регулировка створки и прижима',
+  note:'Демо по открытым описаниям поворотно-откидной фурнитуры. Сдвиг показан крупнее, чем в жизни.',
+  introTitle:'Что не так с окном?', introText:'Выберите, что мешает, и увидите только нужные шаги.', doneText:'Готово, окно отрегулировано! ',
+  routes:[{t:'Створка задевает снизу',s:[1,5]},{t:'Цепляет верхний угол у ручки',s:[2,5]},{t:'Цепляет нижний угол у ручки',s:[3,5]},{t:'Дует из закрытого окна',s:[4,5]}],
+  tools:[['screwdriver',K]],
+  steps:[
+    {title:'Поднять створку', dur:9.4, hold:5.4, desc:'Снимите вверх накладку с нижней петли. Вставьте ключ сверху и поворачивайте по часовой стрелке: створка поднимется. Крутите по пол-оборота и проверяйте, как закрывается окно.',
+     parts:[['1','Накладка петли',''],['2','Винт высоты','']], hw:[], tools:[['screwdriver',K]]},
+    {title:'Подтянуть верхний угол', dur:9.4, hold:5.6, desc:'Откройте створку. Винт находится на планке ножниц, у верхней петли. По часовой стрелке верх створки притянется к петле, и дальний угол поднимется.',
+     parts:[['3','Винт на ножницах','']], hw:[], tools:[['screwdriver',K]], toolNote:'Не поворачивайте ручку, пока створка открыта.'},
+    {title:'Подтянуть нижний угол', dur:9.4, hold:5.6, desc:'Откройте створку. На боку нижней петли есть отверстие под ключ. По часовой стрелке низ створки сдвинется к петле, против часовой отойдёт от неё.',
+     parts:[['4','Боковой винт петли','']], hw:[], tools:[['screwdriver',K]]},
+    {title:'Усилить прижим', dur:10.4, hold:5.8, rep:4, desc:'Откройте створку. По краю стоят цапфы с меткой. Поверните каждую ключом меткой к комнате: это зимний прижим. Все цапфы ставьте одинаково. Весной верните метку к улице.',
+     parts:[['5','Цапфа с меткой','']], hw:[], tools:[['screwdriver',K]], toolNote:'Зимний прижим быстрее изнашивает резинку, не держите его весь год.'},
+    {title:'Проверка', dur:7, check:'Окно закрывается легко, не дует?', desc:'Зажмите створкой лист бумаги и потяните. Повторите по всем сторонам: лист должен держаться везде. Если выпадает и после регулировки, скорее всего, пора менять уплотнитель. Створка болтается на петлях, вызывайте мастера.',
+     parts:[['6','Лист бумаги','']], hw:[], tools:[]}
+  ],
+  cams:[[-1.35,1.9,3.1],[-0.55,1.6,2.75],[-0.75,1.75,2.75],[-0.75,1.6,2.75],[-1.2,1.75,2.7],[-1.0,1.7,2.6]],
+  tgts:[[0,1.5,0],[0,1.5,0],[0.05,1.52,0],[0.05,1.5,0],[0,1.5,0],[-0.05,1.5,0]],
+  center:V(0,0,0), shadowRadius:2.4, minDist:0.1, maxDist:7, fovTall:54,
+  groupMatrix:(g,c,t)=>{
+    if(g==='sash') return sash(c,t);
+    if(g.startsWith('tool:')||g.startsWith('arc:')) return TB.matrix(g,c,t);
+    if(g==='cap') return c===1?tr(0.10*ease(t,2.9,3.7)*(1-ease(t,7.0,7.8)),0.055*ease(t,2.4,3.0)*(1-ease(t,7.6,8.2)),0.05*ease(t,2.9,3.7)*(1-ease(t,7.0,7.8))):null;
+    if(g==='stay'){ const A=V(PX-.004,Y1+.004,PZ-.012), B=V(HW-.30,Y1+.004,ZF-.034).applyMatrix4(sash(c,t)), d=V().subVectors(B,A); return frame(A,d).multiply(new M4().makeScale(1,1,d.length())); }
+    if(g.startsWith('cam')){ const k=+g.slice(3), [x,y,o]=CAMS[k]; const a=c===4?-Math.PI*(1-ease(t,k?6.6+k*.35:4.6,k?7.2+k*.35:6.2)):0; return sash(c,t).multiply(frame(V(x,y,ZF-.032),o)).multiply(new M4().makeRotationZ(a)); }
+    if(g==='wind') return tr(0,0,0.016*Math.sin(Math.min(t,60)*4));
+    if(g==='paper') return tr(-0.05*ease(t,2.2,3.4)-0.05*ease(t,4.2,5.4),0,0);
+    return null; },
+  materials:{ ...HI, base:{color:0xdde2e5,roughness:.38}, frame:{color:0xc3cacf,roughness:.42}, wall:{color:0x8ea399,roughness:.95}, sill:{color:0xdfe3e4,roughness:.4}, rubber:{color:0x1b1c1d,roughness:.85},
+    glass:{color:0x9fc6dc,transparent:true,opacity:.22,roughness:.08,metalness:.1,depthWrite:false}, sky:{color:0xbfdcec,roughness:1}, cap:{color:0xaab2b7,roughness:.5} },
+  build(api){
+    const P=(g,o={})=>api.part(g,-1,{move:V(),...o}), S=(n,g,o={})=>api.part(g,n-1,{move:V(),only:true,...o}), L={group:'sash'};
+    const X=HW+.050, Z0=-.075;
+    P(box(-X-.3,.5,-.62,X+.3,2.5,-.60),{mat:'sky',show:(t,c)=>c!==2});
+    // стена с проёмом, подоконник, рама
+    [-1,1].forEach(s=>P(box(s*X,.35,-.20,s*(X+.45),2.62,-.004),{mat:'wall'})); P(box(-X,Y1+.05,-.20,X,2.62,-.004),{mat:'wall'}); P(box(-X,.35,-.20,X,Y0-.05,-.004),{mat:'wall'});
+    P(rbox(-X-.06,Y0-.078,-.02,X+.06,Y0-.052,.17,.006),{mat:'sill'});
+    const ring=(x0,y0,x1,y1,w,z0,z1)=>join(box(x0,y0,z0,x0+w,y1,z1),box(x1-w,y0,z0,x1,y1,z1),box(x0+w,y0,z0,x1-w,y0+w,z1),box(x0+w,y1-w,z0,x1-w,y1,z1));
+    P(ring(-X,Y0-.05,X,Y1+.05,.050-.006,Z0,.002),{mat:'frame'}); P(ring(-HW-.006,Y0-.006,HW+.006,Y1+.006,.026,Z0,-.034),{mat:'frame'});
+    P(ring(-HW+.004,Y0+.004,HW-.004,Y1-.004,.006,-.034,-.0275),{mat:'rubber'});
+    // створка: наплав перекрывает раму
+    P(ring(-HW,Y0,HW,Y1,.062,-.027,ZF-.014),{...L}); P(ring(-HW-OV,Y0-OV,HW+OV,Y1+OV,.066,ZF-.014,ZF),{...L}); P(ring(-HW+.052,Y0+.052,HW-.052,Y1-.052,.012,ZF,ZF+.004),{...L});
+    P(ring(-HW+.058,Y0+.058,HW-.058,Y1-.058,.005,-.006,ZF+.0045),{mat:'rubber',...L}); P(box(-HW+.06,Y0+.06,-.012,HW-.06,Y1-.06,.010),{mat:'glass',...L});
+    P(ring(-HW-OV+.002,Y0-OV+.002,HW+OV-.002,Y1+OV-.002,.007,ZF-.0165,ZF-.014),{mat:'rubber',...L});
+    // фурнитура по торцу створки
+    P(join(box(-HW-.0016,Y0+.05,ZF-.042,-HW,Y1-.05,ZF-.022),box(-HW+.05,Y0-.0016,ZF-.042,HW-.05,Y0,ZF-.022),box(-HW+.05,Y1,ZF-.042,HW-.05,Y1+.0016,ZF-.022)),{mat:'steel',...L});
+    // ручка
+    const hx=-HW+.028, hy=1.55; P(join(rbox(hx-.015,hy-.034,ZF,hx+.015,hy+.034,ZF+.011,.004),rod(V(hx,hy,ZF+.01),V(hx,hy,ZF+.038),.0085,20),rbox(hx-.010,hy-.125,ZF+.030,hx+.010,hy+.011,ZF+.046,.006)),{mat:'base',...L});
+    // нижняя петля: угловая часть на створке, опора на раме, накладка
+    const hyb=Y0-.012, W4=V(PX,hyb+.066,PZ);
+    P(join(rod(V(PX,hyb-.030,PZ),V(PX,hyb+.004,PZ),.0085,28),box(PX-.001,hyb-.026,.002,PX+.020,hyb+.000,PZ+.004)),{mat:'steel'});
+    P(join(rod(V(PX,hyb+.005,PZ),V(PX,hyb+.066,PZ),.0088,28),box(PX-.036,hyb+.006,ZF,PX,hyb+.060,ZF+.0035)),{mat:'zinc',...L});
+    const s4=socket(.0120,.004,.0022); P(at(s4.ring,W4,V(0,1,0)),{mat:'steel',...L}); P(at(s4.hole,W4,V(0,1,0)),{mat:'hole',...L});
+    const capG=()=>rod(V(PX,hyb+.004,PZ),V(PX,hyb+.0715,PZ),.0108,28), CP={mat:'cap',group:'cap'};
+    [0,2,3,4,5].forEach(n=>n?P(capG(),{mat:'cap',...L,show:(t,c)=>c===n&&c!==3}):P(capG(),{mat:'cap',...L,show:(t,c)=>c===0}));
+    S(1,capG(),{mk:'1',label:true,off:V(.03,.02,.02),...CP});
+    // боковой винт нижней петли смотрит из створки в сторону петель
+    const SP=V(HW+OV+.0002,Y0+.030,ZF-.007), SD=V(1,0,0), ss=socket(.0088,.004,.0016); P(at(ss.ring,SP,SD),{mat:'steel',...L}); P(at(ss.hole,SP,SD),{mat:'hole',...L});
+    // верхняя петля и ножницы
+    P(join(rod(V(PX,Y1-.046,PZ),V(PX,Y1+.006,PZ),.0085,28),box(PX-.001,Y1-.040,.002,PX+.020,Y1-.004,PZ+.004)),{mat:'steel'}); P(rod(V(PX,Y1-.050,PZ),V(PX,Y1+.010,PZ),.0104,28),{mat:'cap'});
+    P(rbox(-.006,-.0014,0,.006,.0014,1,.001),{mat:'steel',group:'stay'});
+    const TP=V(HW-.055,Y1+.0020,ZF-.032), UP=V(0,1,0), ts=socket(.0100,.004,.0022); P(join(box(HW-.12,Y1+.0004,ZF-.041,HW-.01,Y1+.0024,ZF-.023)),{mat:'zinc',...L}); P(at(ts.ring,TP,UP),{mat:'steel',...L}); P(at(ts.hole,TP,UP),{mat:'hole',...L});
+    // цапфы: эксцентричный ролик с меткой и ответные планки
+    const roller=()=>{ const g=new THREE.CylinderGeometry(.0062,.0062,.0085,32); g.rotateX(Math.PI/2); g.translate(0,.0016,.0060); return g; };
+    CAMS.forEach(([x,y,o],k)=>{ const G={group:'cam'+k}; const s=socket(.0078,.004,.0010);
+      P(join(roller()),{mat:'steel',...G}); const r=s.ring.clone(); r.translate(0,0,.0101); P(r,{mat:'zinc',...G}); const h=s.hole.clone(); h.translate(0,0,.0104); P(h,{mat:'hole',...G}); P(box(-.0011,.0046,.0100,.0011,.0076,.0112),{mat:'bad',...G});
+      const f=V(x,y,ZF-.032).addScaledVector(o,.0062), d=o.clone().negate(); P(at(plate(k<2?.018:.05,k<2?.05:.018,.0025,.003),V(f.x,f.y,-.022).addScaledVector(o,-.0004),d),{mat:'zinc'}); });
+    S(4,(()=>{const g=new THREE.CylinderGeometry(.0066,.0066,.0036,32); g.rotateX(Math.PI/2); g.translate(0,.0016,.0060); return join(g,box(-.0012,.0046,.0100,.0012,.0080,.0114));})(),{mk:'5',label:true,off:V(0,.024,0),mat:'turn',group:'cam0'});
+
+    // ---- подсветка
+    const Z=ZF+.0008, bar=(n,mat,g,a,b,o={})=>S(n,g,{mat,show:t=>t>=a&&t<b,...o}), inf=1e9, x0=-HW-OV, x1=HW+OV, y0=Y0-OV, y1=Y1+OV;
+    const wedge=(ax,ay,bx,by,cx,cy)=>{ const s=new THREE.Shape(); s.moveTo(ax,ay); s.lineTo(bx,by); s.lineTo(cx,cy); s.closePath(); const g=new THREE.ExtrudeGeometry(s,{depth:.002,bevelEnabled:false}); g.translate(0,0,.004); return g; };
+    const edge=(w=.006)=>join(box(x0-w,y0-w,.003,x0,y1+w,Z),box(x1,y0-w,.003,x1+w,y1+w,Z),box(x0,y1,.003,x1,y1+w,Z),box(x0,y0-w,.003,x1,y0,Z));
+    bar(1,'bad',box(x0,y0-.017,.003,x1,y0-.0075,Z),0,2.2); bar(1,'good',box(x0,y0-.007,.003,x1,y0,Z),8.4,inf);
+    bar(2,'bad',join(box(x0-.016,Y1-.16,.003,x0-.006,y1+.004,Z),box(x0-.016,y1-.003,.003,x0+.16,y1+.004,Z)),0,1.3); bar(2,'good',join(box(x0-.006,Y1-.16,.003,x0,y1+.006,Z),box(x0,y1,.003,x0+.16,y1+.006,Z)),8.9,inf);
+    bar(3,'bad',join(box(x0-.016,y0-.006,.003,x0-.006,Y0+.16,Z),box(x0-.016,y0-.008,.003,x0+.16,y0-.001,Z)),0,1.3); bar(3,'good',join(box(x0-.006,y0-.006,.003,x0,Y0+.16,Z),box(x0,y0-.006,.003,x0+.16,y0,Z)),8.9,inf);
+    const wind=(n,x,y,dir,b)=>S(n,arrow(.13,.0055).applyMatrix4(frame(V(x,y,.012),dir)),{mat:'bad',group:'wind',show:t=>t<b});
+    [1.1,1.4,1.7,2.0].forEach(y=>{ wind(4,x0-.004,y,V(-.4,0,1),1.1); wind(4,x1+.004,y,V(.4,0,1),1.1); });
+    bar(4,'good',edge(),9.8,inf); bar(5,'good',edge(),5.2,inf);
+    // ---- ключ 4 мм
+    const key=(a=.03,b=.075)=>[[hexKey(.004,a,b),'tool']];
+    S(1,at(socket(.0126,.004,.0026).ring,W4,UP),{mk:'2',label:true,off:V(.022,-.002,.01),mat:'turn',group:'sash',show:t=>t>3.0&&t<7.6});
+    TB.add(api,0,'k1',{geo:key(),at:V(W4.x,W4.y+.002,W4.z),dir:UP,parent:sash,in:3.6,out:6.4,turns:[[4.4,6.0,-1]],arc:[[-1,4.3,6.2]],R:.020,az:.010});
+    S(2,at(socket(.0108,.004,.0026).ring,TP,UP),{mk:'3',label:true,off:V(.0,-.02,.0),mat:'turn',group:'sash'});
+    TB.add(api,1,'k2',{geo:key(),at:V(TP.x,TP.y+.002,TP.z),dir:UP,parent:sash,in:3.7,out:6.6,turns:[[4.6,6.2,-1]],arc:[[-1,4.5,6.4]],R:.020,az:.010});
+    S(3,at(socket(.0096,.004,.0020).ring,SP,SD),{mk:'4',label:true,off:V(0,.022,0),mat:'turn',group:'sash'});
+    TB.add(api,2,'k3',{geo:key(),at:V(SP.x+.0014,SP.y,SP.z),dir:SD,parent:sash,in:3.7,out:6.6,a0:Math.PI*1.1,turns:[[4.6,6.2,-1]],arc:[[-1,4.5,6.4]],R:.018,az:.010});
+    TB.add(api,3,'k4',{geo:key(),at:V(CAMS[0][0]-.0108,CAMS[0][1],ZF-.032),dir:CAMS[0][2],parent:sash,in:3.6,out:6.7,a0:0,turns:[[4.6,6.2,.5]],arc:[[1,4.5,6.4]],R:.018,az:.008});
+    S(5,box(x0-.15,1.75,ZF-.0155,x0+.02,1.95,ZF-.0150),{mk:'6',label:true,mat:'paper',group:'paper'});
+    const det=(n,p,view,dist,a,out)=>api.detail(n,{tgt:p,bdir:V(0,0,1),thru:0,view,dist,at:a,out,group:null});
+    det(1,V(PX,hyb+.045,PZ),V(-.55,.55,1),.34,2.0,7.4);
+    det(2,open(TP),V(-1,.75,.35),.36,2.0,7.2);
+    det(3,open(SP).add(V(0,.005,0)),V(-.55,.25,-.75),.36,2.0,7.2);
+    det(4,open(V(CAMS[0][0],CAMS[0][1],ZF-.03)),V(-.75,.35,1),.30,2.0,8.4);
+  }
+});
+</script>
+</body>
+</html>
