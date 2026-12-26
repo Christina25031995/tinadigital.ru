@@ -1,5 +1,5 @@
 // Регулировка: общие детали для инструкций «что не так → какой винт повернуть».
-import {THREE, V, box, rod, mergeGeometries} from './viewer.js?v=122703';
+import {THREE, V, box, rod, mergeGeometries} from './viewer.js?v=122704';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export const M4 = THREE.Matrix4;
 export const ease = (t,a,b) => { const x=(t-a)/(b-a); return x<=0?0:x>=1?1:x*x*(3-2*x); };

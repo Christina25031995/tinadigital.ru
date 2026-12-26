@@ -6,12 +6,13 @@
 <title>3D-инструкция: каркас теплицы «Дачная Стрелка Люкс» | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122703">
+<link rel="stylesheet" href="../assets/viewer.css?v=122704">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, mergeGeometries} from '../assets/viewer.js?v=122703';
+import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, mergeGeometries} from '../assets/viewer.js?v=122704';
+import {turf} from '../assets/lux.js?v=122704';
 /* По инструкции «Дачная Стрелка Люкс» (2020, файл 2023): ширина 2,6 м, база 2 м, три дуги с шагом 1 м.
    Номера и количество деталей из таблицы инструкции, пакеты 1, 2, 3 и 6. Профиль 60×21 мм, крепёж M5×10 + гайка M5. */
 const W=1.288, Y0=0.28, HH=2.47, ZS=[0,1,2], DX=0.429, LAP=0.0016, FL=0.025;
@@ -59,6 +60,8 @@ createViewer({ detailFromBolt:true, detailDist:0.36,
   cams:[[4.9,3.3,6.6],[2.1,0.62,-0.75],[1.0,0.6,-1.15],[1.6,3.0,-3.6],[2.2,2.1,-5.0],[1.9,1.2,-3.4],[2.9,2.5,6.6],[1.5,2.3,5.4],[5.6,2.9,-2.6],[5.6,2.9,4.6],[5.0,3.4,6.6]],
   tgts:[[0,1.2,1],[1.27,0.18,0],[0.43,0.16,0],[0,2.1,0],[0,1.25,0],[0.25,0.45,0],[0,1.25,1],[0,1.3,1],[0,1.25,0.6],[0,1.25,1.4],[0,1.15,1]],
   center:V(0,0,1), shadowRadius:3.2, fly:0.9, pull:0.05, minDist:0.12, maxDist:13, fovTall:58,
+  look:{hemi:.34, sun:2.3, sunColor:0xfff1de, from:[.9,2.0,1.2], env:.95, exposure:1.0, soft:5},
+  floor:[{map:turf(),r:5,c:[0,1],edge:.45,roughness:1,env:.5}],
   materials:{ base:{color:0xc3c9cc,metalness:.85,roughness:.34}, foot:{color:0xb2b8bb,metalness:.85,roughness:.42}, small:{color:0xd9dcdd,metalness:.8,roughness:.3} },
   build(api){
     const {part,joint}=api, xy=(p,z)=>V(p.x,p.y,z), raw=g=>g.index?g.toNonIndexed():g;

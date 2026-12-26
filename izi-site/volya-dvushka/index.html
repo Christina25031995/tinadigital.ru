@@ -6,12 +6,13 @@
 <title>3D-инструкция: каркас теплицы «Дачная Двушка» | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122703">
+<link rel="stylesheet" href="../assets/viewer.css?v=122704">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, flangeTab, mergeGeometries} from '../assets/viewer.js?v=122703';
+import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, flangeTab, mergeGeometries} from '../assets/viewer.js?v=122704';
+import {turf} from '../assets/lux.js?v=122704';
 /* По инструкции «Дачная Двушка», модель 2020: ширина 2,0 м, высота 2,2 м, база 2 м (три дуги с шагом 1 м).
    Дуга: опора 3, стойка фундаментная 24, стойка 1, дуга нижняя 4Н, дуга верхняя 4В / 4ВК, 4Н, 1, 24, 3. Крепёж M4×10 + гайка M4. */
 const W=1.0, H0=1.25, R=0.95, ZS=[0,1,2], DX=0.38, tA=0.95, tB=Math.PI-0.95;
@@ -64,6 +65,8 @@ createViewer({ detailFromBolt:true, detailDist:0.32,
   cams:[[3.4,2.6,4.6],[1.75,0.55,-0.75],[1.9,0.95,-1.0],[2.9,2.0,-1.9],[2.2,2.9,-3.0],[3.4,2.6,0.4],[2.3,3.0,0.0],[3.0,2.1,0.2],[3.3,1.6,3.0],[3.1,1.0,2.8],[2.0,3.6,3.0],[3.0,3.2,3.4],[1.5,1.7,-3.2],[2.1,1.5,-3.4]],
   tgts:[[0,1.0,1],[1,0.15,0],[1,0.5,0],[0.6,1.2,0],[0,1.6,0],[0,1.6,1],[0,1.85,1],[0,1.3,1],[0.7,0.9,1],[0.7,0.35,1],[0,2.1,1],[0,1.8,1],[0,1.1,0],[0,0.8,0]],
   center:V(0,0,1), shadowRadius:2.6, fly:0.9, pull:0.05, minDist:0.12, maxDist:10, fovTall:55,
+  look:{hemi:.34, sun:2.3, sunColor:0xfff1de, from:[.9,2.0,1.2], env:.95, exposure:1.0, soft:5},
+  floor:[{map:turf(),r:4.2,c:[0,1],edge:.45,roughness:1,env:.5}],
   materials:{
     base:{color:0xc3c9cc, metalness:.85, roughness:.34},
     foot:{color:0xb2b8bb, metalness:.85, roughness:.42}

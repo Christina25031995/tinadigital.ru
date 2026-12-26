@@ -7,12 +7,13 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: каркас теплицы-арки 3 × 4 м по шагам, с винтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://izi-3d.ru/teplica/">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122703">
+<link rel="stylesheet" href="../assets/viewer.css?v=122704">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, flangeTab, mergeGeometries} from '../assets/viewer.js?v=122703';
+import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, flangeTab, mergeGeometries} from '../assets/viewer.js?v=122704';
+import {turf} from '../assets/lux.js?v=122704';
 
 /* Размеры из инструкции: ширина по осям 2988 мм, шаг дуг 1000 мм, высота 2,1 м, стойка 0,92 м, профиль 60 × 21 мм */
 const W=1.494, H0=0.92, R=1.18, ZS=[0,1,2,3,4], DX=0.433, tA=Math.PI/3, tB=2*Math.PI/3;
@@ -63,6 +64,8 @@ createViewer({
   cams:[[6.2,4.6,8.4],[5.6,3.0,6.8],[4.4,2.6,-3.4],[2.6,2.2,-3.6],[6.0,3.4,6.4],[6.4,4.2,7.6],[2.6,2.8,-3.0],[6.0,6.2,8.4],[6.6,5.0,7.8],[3.6,2.6,-4.6],[2.8,2.0,-3.8]],
   tgts:[[0,1,2],[0,0.4,2],[0,1.1,0.3],[0,1.2,0],[0,1.1,2],[0,1,2],[0,1.6,0.4],[0,0.4,2],[0,1.2,2],[0,1.1,0],[0,1.0,0]],
   thin:true, center:V(0,0,2), shadowRadius:4.2, fly:1.3, pull:0.06, detailDist:0.55, minDist:0.15, maxDist:16, fovTall:55,
+  look:{hemi:.34, sun:2.3, sunColor:0xfff1de, from:[.9,2.0,1.2], env:.95, exposure:1.0, soft:5},
+  floor:[{map:turf(),r:6.5,c:[0,2],edge:.45,roughness:1,env:.5}],
   materials:{
     base:{color:0xc3c9cc, metalness:.85, roughness:.34},
     foot:{color:0xb7bdc0, metalness:.85, roughness:.4},

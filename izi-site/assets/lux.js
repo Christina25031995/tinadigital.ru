@@ -1,5 +1,5 @@
 // Материалы для демо: шпон, камень, штукатурка и паркет рисуются в браузере, без картинок. Размер рисунка задан в метрах.
-import {THREE} from './viewer.js?v=122703';
+import {THREE} from './viewer.js?v=122704';
 const H=(x,y,s)=>{ let h=(x*374761393+y*668265263+s*1274126177)|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967295; };
 const N=(x,y,s=0)=>{ const i=Math.floor(x), j=Math.floor(y), a=x-i, b=y-j, u=a*a*(3-2*a), v=b*b*(3-2*b); const p=H(i,j,s), q=H(i+1,j,s), r=H(i,j+1,s), t=H(i+1,j+1,s); return p+(q-p)*u+(r-p+(p-q-r+t)*u)*v; };
 const F=(x,y,s,o=3)=>{ let v=0,a=.5,k=0; for(let i=0;i<o;i++){ v+=a*N(x,y,s+i); k+=a; a*=.5; x*=2.03; y*=2.03; } return v/k; };
@@ -21,3 +21,11 @@ export function marble(base,vein,{m=[2,1.4],o=[-1,1.05],px=[1280,896],seed=12}={
 // вид за окном: небо, дымка, дальние деревья не в фокусе
 export function view({m=[1.7,2.0],o=[-.85,.5]}={}){ return paint(340,400,m,(u,v)=>{ const t=v/m[1], hz=.42, far=cl((hz+.05*Math.sin(u*2.3+.6)+.03*Math.sin(u*5.1)-t)/.05+.5), near=cl((.27+.05*Math.sin(u*1.7+2.4)+.02*Math.sin(u*6.3)-t)/.07+.5), k=cl((t-hz)/(1-hz));
   let p=[mix(244,150,k),mix(232,180,k),mix(214,206,k)]; const c=cl((F(u*1.1,v*4.2,40,3)-.52)*2.6)*.5*(1-k*.4); p=[mix(p[0],252,c),mix(p[1],246,c),mix(p[2],238,c)]; const a=[142,158,160], b=[84,102,90]; return p.map((q,i)=>mix(mix(q,a[i],far*.9),b[i],near*.92)); },o); }
+// терраса: крупная каменная плита с тонким швом
+export function pavers(base,dark,{m=[2.4,1.6],o=[0,0],a=1.2,b=.8,seed=21}={}){ const p=hex(base), q=hex(dark); return paint(1200,800,m,(u,v)=>{ const i=Math.floor(u/a), j=Math.floor(v/b), x=u-i*a, y=v-j*b, s=seed+i*7+j*13; const band=F(x*1.4+s,y*9+F(x*2,y*2,s)*1.6,s,4), pit=N(x*46+s,y*150,s+3)>.86?.12:0, k=cl((band-.3)*.9+pit+(H(i,j,seed)-.5)*.12); const e=Math.min(x,a-x,y,b-y), t=e<.0032?.66:e<.006?.9:1; return [mix(p[0],q[0],k)*t,mix(p[1],q[1],k)*t,mix(p[2],q[2],k)*t]; },o); }
+// газон: короткие травинки поверх тёмной основы
+export function turf({m=[1.6,1.6],o=[0,0],px=1024,seed=4}={}){ const c=document.createElement('canvas'); c.width=c.height=px; const g=c.getContext('2d'); g.fillStyle='#3f4a37'; g.fillRect(0,0,px,px); g.lineCap='round';
+  for(let i=0;i<26000;i++){ const x=H(i,1,seed)*px, y=H(i,2,seed)*px, a=H(i,3,seed)*6.283, l=7+H(i,4,seed)*13, k=H(i,5,seed), z=i/26000; g.strokeStyle=`rgb(${60+z*38+k*22|0},${70+z*38+k*18|0},${50+z*28+k*14|0})`; g.lineWidth=1.1+k*1.1; const dx=Math.cos(a)*l, dy=Math.sin(a)*l; for(const ox of [0,x<22?px:x>px-22?-px:0]) for(const oy of [0,y<22?px:y>px-22?-px:0]){ g.beginPath(); g.moveTo(x+ox,y+oy); g.lineTo(x+ox+dx,y+oy+dy); g.stroke(); if(!ox&&!oy&&x>=22&&x<=px-22&&y>=22&&y<=px-22) break; } }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; t.userData={m,o}; return t; }
+// ковёр с петлевым ворсом
+export function rug(base,{m=[.8,.8],o=[0,0],seed=17}={}){ const a=hex(base); return paint(640,640,m,(u,v)=>{ const f=.86+.22*F(u*95,v*95,seed,2)+.07*(F(u*7,v*7,seed+3)-.5); return [a[0]*f,a[1]*f,a[2]*f]; },o); }

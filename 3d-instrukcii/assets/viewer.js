@@ -162,7 +162,13 @@ export function createViewer(cfg){
   Object.assign(sun.shadow.camera, {left:-SR,right:SR,top:SR,bottom:-SR,near:0.1,far:SR*8});
   sun.target.position.copy(cfg.center||V()); scene.add(sun, sun.target);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(SR*6,SR*6), new THREE.ShadowMaterial({opacity:.2}));
-  ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; ground.position.copy(cfg.center||V()); ground.position.y=0; if(LK.ground!==false) scene.add(ground);
+  ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; ground.position.copy(cfg.center||V()); ground.position.y=0; if(LK.ground!==false&&!cfg.floor) scene.add(ground);
+  // пол сцены: виден только сверху, к краям растворяется, рисуется первым и ничего не закрывает
+  (cfg.floor||[]).forEach((f,i)=>{ const g=new THREE.PlaneGeometry(f.r*2,f.r*2); g.rotateX(-Math.PI/2); g.translate(f.c?.[0]||0,0,f.c?.[1]||0); g.setAttribute('uv1',g.attributes.uv.clone()); worldUV(g,f.map.userData);
+    const c=document.createElement('canvas'); c.width=c.height=512; const x=c.getContext('2d'), q=x.createRadialGradient(256,256,0,256,256,256), e=f.edge??.35; q.addColorStop(0,'#fff'); q.addColorStop(e,'#fff'); if(e<.9){ q.addColorStop(e+(1-e)*.5,'#777'); } q.addColorStop(.995,'#000'); x.fillStyle='#000'; x.fillRect(0,0,512,512); x.fillStyle=q; x.beginPath(); x.arc(256,256,256,0,7); x.fill();
+    const a=new THREE.CanvasTexture(c); a.channel=1;
+    const m=new THREE.MeshStandardMaterial({map:f.map,alphaMap:a,roughness:f.roughness??.7,envMapIntensity:f.env??LK.env,depthWrite:false}); m.blending=THREE.CustomBlending; m.blendSrc=THREE.SrcAlphaFactor; m.blendDst=THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha=THREE.OneFactor; m.blendDstAlpha=THREE.OneMinusSrcAlphaFactor;
+    const o=new THREE.Mesh(g,m); o.receiveShadow=true; o.renderOrder=-20+i; scene.add(o); });
 
   const camera = new THREE.PerspectiveCamera(35,1,0.005,100);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -494,7 +500,7 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122703').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122704').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);
