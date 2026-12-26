@@ -30,7 +30,7 @@ function chart(pts){
 }
 
 /* ---------- кабинет производителя ---------- */
-let tab='ov', prod=0;
+let tab='', prod=0;
 function brand(root,j,o){
   const P=j.products, inf=o.info||{}, name=(p,n)=>(((inf[p.slug]||{}).steps||[])[n-1])||(p.names||[])[n-1]||'';
   const opens=P.reduce((s,p)=>s+p.opens,0), fin=P.reduce((s,p)=>s+p.finished,0), clicks=j.clicks.reduce((s,c)=>s+ +c.n,0), nreq=j.requests.filter(r=>r.status==='new').length;
@@ -38,7 +38,9 @@ function brand(root,j,o){
   const inPer=j.days===365?'за год':'за '+per[1];
   const cur=P[prod]||P[0];
   const kpi=(t,v,n)=>`<div class="kpi"><span>${t}</span><b>${v}</b><em>${n}</em></div>`;
-  const tabs=[['ov','Обзор'],['st','Время сборки'],['rv','Оценки шагов'],['rq','Заявки на детали',nreq],['cu','Покупатели'],['up','Допродажи'],['fk','Подлинность',j.auth.length]];
+  // «Инструкции» есть только там, где передан модуль загрузки и согласования (assets/jobs.js)
+  if(!tab||(tab==='in'&&!o.jobs)) tab=o.jobs?'in':'ov';
+  const tabs=[...(o.jobs?[['in','Инструкции',o.jobs.need]]:[]),['ov','Обзор'],['st','Время сборки'],['rv','Оценки шагов'],['rq','Заявки на детали',nreq],['cu','Покупатели'],['up','Допродажи'],['fk','Подлинность',j.auth.length]];
   const perTabs=['ov','st','rv','up'];
   const pick=P.length>1?`<div class="pick">${P.map((p,i)=>`<button type="button" data-prod="${i}" class="${p===cur?'on':''}">${E(p.title)}</button>`).join('')}</div>`:'';
   const none=`<p class="muted emp">Инструкций пока нет. После публикации первой здесь появятся шаги, время и&nbsp;оценки.</p>`;
@@ -49,9 +51,10 @@ function brand(root,j,o){
     <p class="note2">${drop?`Больше всего сборщиков теряется перед шагом ${drop.s.step}: ${N(drop.d)}. `:''}${slow&&slow.median_s?`Дольше всего идёт шаг ${slow.step}, ${T(slow.median_s)}. `:''}Время на&nbsp;шаг считаем по&nbsp;медиане.</p>`:none;
   const rated=steps?steps.filter(s=>s.votes):[], worst=rated.filter(s=>s.score<4).sort((a,b)=>a.score-b.score)[0];
   const rv=steps?`<table class="t"><tr><th>Шаг</th><th>Оценка</th><th>Голосов</th></tr>${steps.map(s=>`<tr><td>${s.step}. ${E(name(cur,s.step))||'Шаг '+s.step}</td><td>${s.votes?`<span class="stars">${stars(s.score)}</span> ${String(s.score).replace('.',',')}`:'<span class="muted">нет оценок</span>'}</td><td>${s.votes}</td></tr>`).join('')}</table>${worst?`<p class="note2">Хуже всего понятен шаг ${worst.step}. Его стоит переделать первым.</p>`:''}`:none;
-  root.innerHTML=`${j.pending?'<div class="panel ban"><b>Заявка на&nbsp;проверке.</b> Откроем кабинет в&nbsp;течение рабочего дня. Так он будет выглядеть, пока данных нет.</div>':''}${o.banner||''}
+  root.innerHTML=`${j.pending?'<div class="panel ban"><b>Заявка на&nbsp;проверке.</b> Откроем кабинет в&nbsp;течение рабочего дня. Файлы инструкций можно отправить уже сейчас.</div>':''}${o.banner||''}
   <div class="bl"><nav class="side">${tabs.map(([k,t,n])=>`<button type="button" data-t="${k}" class="${k===tab?'on':''}">${t}${n?` <i>${n}</i>`:''}</button>`).join('')}</nav><div>
   <div class="per" ${perTabs.includes(tab)?'':'hidden'}>${PER.map(([d,t])=>`<button type="button" data-d="${d}" class="${d===j.days?'on':''}">${t}</button>`).join('')}</div>
+  <section class="tab" data-s="in"></section>
   <section class="tab" data-s="ov">
     <div class="kpis">${kpi('Открыли инструкцию',N(opens),inPer)}${kpi('Закончили сборку',opens?Math.round(fin/opens*100)+'%':'0%',N(fin)+' '+pl(fin,'сборка','сборки','сборок'))}${kpi('Зарегистрировали товар',N(reg),inPer)}${kpi('Переходы в&nbsp;магазин',N(clicks),'из допродаж')}</div>
     <div class="grid2"><div class="panel chart"><h2>Открытия инструкций</h2>${chart(series(j.from,j.days,j.daily))}<p class="note2">${j.days>90?'По месяцам':j.days>30?'По неделям':'По дням'}. Закончили сборку те, кто дошёл до&nbsp;последнего шага.</p></div>
@@ -65,6 +68,7 @@ function brand(root,j,o){
   <section class="tab" data-s="up"><div class="panel"><h2>Переходы к&nbsp;товарам из&nbsp;инструкций</h2><table class="t"><tr><th>Что предлагаем</th><th>Где</th><th>Переходы</th></tr>${j.clicks.map(c=>`<tr><td>${E(c.item)}</td><td>${E(c.product)}, шаг ${c.step}</td><td>${N(c.n)}</td></tr>`).join('')||empty(3,'Пришлите, что подходит к&nbsp;товару: чехол, запчасти, вторую модель. Добавим в&nbsp;инструкцию и&nbsp;посчитаем переходы')}</table></div></section>
   <section class="tab" data-s="fk"><div class="panel"><h2>Подлинность и&nbsp;серийные номера</h2><p class="muted" style="font-size:14px;margin:0 0 12px">Номеров в&nbsp;базе: ${N(j.serials)}</p><table class="t"><tr><th>Дата</th><th>Номер</th><th>Что случилось</th><th class="hm">Город</th></tr>${j.auth.map(a=>`<tr><td>${D(a.created)}</td><td>${E(a.serial)}</td><td><span class="tag w">${a.kind==='repeat'?'Зарегистрирован повторно':'Номера нет в&nbsp;базе'}</span></td><td class="hm">${E(a.city)}</td></tr>`).join('')||empty(4,'Подозрительных номеров нет')}</table><p class="note2">Неизвестный номер может означать подделку, повторная регистрация: перепродажу или копию наклейки.</p></div></section>
   </div></div>`;
+  if(o.jobs) root.querySelector('[data-s=in]').append(o.jobs.el);
   const show=()=>{ root.querySelectorAll('.side button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab)); root.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.dataset.s===tab)); root.querySelector('.per').hidden=!perTabs.includes(tab); };
   show();
   root.querySelectorAll('.side button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; show(); });
@@ -117,10 +121,10 @@ const buyerFoot=()=>`<section class="bfoot"><div class="cwrap2"><h2>Всё о&nb
   <div><h3>Докупите то, что подойдёт</h3><p>Чехлы, запчасти и&nbsp;аксессуары именно к&nbsp;вашей модели, без поиска по&nbsp;маркетплейсам.</p></div>
   </div><p class="ask">Купили ещё один товар с&nbsp;QR‑кодом izi? Отсканируйте код, и&nbsp;он&nbsp;добавится в&nbsp;этот&nbsp;же кабинет. Вопрос по&nbsp;кабинету: ${TG}.</p></div></section>`;
 const brandFoot=()=>`<section class="bfoot"><div class="cwrap2"><h2>Что можно добавить к&nbsp;инструкции</h2><div class="g4">
-  <div><h3>Следующий товар</h3><p>Пришлите бумажную инструкцию или чертёж, соберём 3D‑модель и&nbsp;QR‑код.</p></div>
+  <div><h3>Следующий товар</h3><p>Загрузите бумажную инструкцию или чертёж в&nbsp;разделе «Инструкции», соберём 3D‑модель и&nbsp;QR‑код.</p></div>
   <div><h3>Серийные номера</h3><p>Пришлите список номеров, и&nbsp;покупатель сможет проверить, что товар настоящий.</p></div>
   <div><h3>Документы и&nbsp;уход</h3><p>Паспорт, срок гарантии и&nbsp;правила ухода появятся в&nbsp;кабинете каждого покупателя.</p></div>
   <div><h3>Допродажи</h3><p>Назовите товары, которые подходят к&nbsp;модели, и&nbsp;мы&nbsp;покажем их&nbsp;после сборки.</p></div>
-  </div><p class="ask">Всё это присылайте в&nbsp;${TG}.</p></div></section>`;
-window.IZI={E,D,N,brand,buyer,buyerFoot,brandFoot,setTab:t=>{tab=t;}};
+  </div><p class="ask">Всё это присылайте прямо здесь: в&nbsp;файлах и&nbsp;переписке по&nbsp;инструкции.</p></div></section>`;
+window.IZI={E,D,N,brand,buyer,buyerFoot,brandFoot,setTab:t=>{tab=t;},badge:n=>{ const b=document.querySelector('.side [data-t=in]'); if(b) b.innerHTML='Инструкции'+(n?` <i>${n}</i>`:''); }};
 })();

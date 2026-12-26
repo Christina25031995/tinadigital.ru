@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
-<link rel="stylesheet" href="/assets/site.css?v=12260040">
-<link rel="stylesheet" href="/assets/cab.css?v=12260040">
+<link rel="stylesheet" href="/assets/site.css?v=12261331">
+<link rel="stylesheet" href="/assets/cab.css?v=12261331">
 </head>
 <body class="cab">
 <header class="ctop">
@@ -22,22 +22,26 @@
   <div id="lkBody"><p class="muted">Загружаем…</p></div>
 </div>
 <div id="lkFoot"></div>
-<script src="/assets/cab.js?v=12260040"></script>
+<script src="/assets/cab.js?v=12261331"></script>
+<script src="/assets/qr.js?v=12261331"></script>
+<script src="/assets/jobs-api.js?v=12261331"></script>
+<script src="/assets/jobs.js?v=12261331"></script>
 <script>(()=>{
   if(!/izi-3d\.ru$/.test(location.hostname)&&!/^localhost|127\./.test(location.hostname)){location.replace('https://izi-3d.ru/lk/'+location.search);return;}
   if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search);return;}
   const API='/api/?a=',B='/',{E,D}=IZI,$=i=>document.getElementById(i),body=$('lkBody');
   const get=a=>fetch(API+a,{credentials:'same-origin'}).then(r=>r.json());
   const post=(a,d)=>fetch(API+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Izi':'1'},body:JSON.stringify(d||{})}).then(r=>r.json());
-  const Q=new URLSearchParams(location.search);let info={},days=30;
+  const Q=new URLSearchParams(location.search);let info={},days=30,J=null;const jobs=(role,products,badge)=>J||(J=IZIJOBS({role,products,base:B,info,badge:n=>{J&&(J.need=n);badge(n);}}));
   $('lkOut').onclick=async()=>{await post('logout');location.href='/vhod/#login';};
   $('lkPass').onclick=()=>{$('passf').hidden=!$('passf').hidden;};
   $('passf').onsubmit=async e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg'),j=await post('password',Object.fromEntries(new FormData(f)));m.textContent=j.ok?'Пароль изменён.':(j.error||'Ошибка');if(j.ok)f.reset();};
   const form=(el,fn,then)=>el&&(el.onsubmit=async e=>{e.preventDefault();const m=el.querySelector('.msg');m.textContent='';try{const j=await fn(Object.fromEntries(new FormData(el)));if(!j.ok)throw j.error;then();}catch(x){m.textContent=typeof x==='string'?x:'Не получилось, попробуйте ещё раз.';}});
 
   async function load(){
-    const me=await get('me');if(!me.user){location.replace('/vhod/'+location.search+'#login');return;}
-    info=await fetch(B+'assets/instr.json?v=12260040').then(r=>r.json()).catch(()=>({}));
+    const me=await get('me');if(!me.user){const h=location.hash.match(/^#job-(\d+)$/);if(h)sessionStorage.setItem('izi-job',h[1]);location.replace('/vhod/'+location.search+'#login');return;}
+    info=await fetch(B+'assets/instr.json?v=12261331').then(r=>r.json()).catch(()=>({}));
+    const wj=sessionStorage.getItem('izi-job');sessionStorage.removeItem('izi-job');if(wj&&!location.hash&&me.user.role!=='buyer')history.replaceState(null,'','#job-'+wj);if(/^#job-/.test(location.hash))sec='jobs';
     const u=me.user;$('lkWho').textContent=u.company||u.email;
     if(u.role==='buyer')return buyer(true);if(u.role==='brand')return brand();return admin();
   }
@@ -54,19 +58,20 @@
     $('lkTitle').textContent='Кабинет производителя';$('lkSub').innerHTML='Все инструкции, сборки, заявки и&nbsp;покупатели в&nbsp;одном месте.';
     const need=!u.inn||(j.offer&&u.offer_ver!==j.offer);
     const banner=need?`<div class="panel ban"><b>Дополните данные компании.</b> ${j.offer?'Нужны ИНН и&nbsp;согласие с&nbsp;офертой.':'Нужен ИНН.'}<form id="cof"><input class="field" style="width:220px;margin:0" name="inn" inputmode="numeric" placeholder="ИНН" value="${E(u.inn)}" required>${j.offer?`<label class="ag3" style="margin:0"><input type="checkbox" name="offer" value="1" required><span>Принимаю <a class="link" href="${B}oferta/" target="_blank" rel="noopener">оферту</a> и&nbsp;подтверждаю, что могу действовать от&nbsp;имени компании</span></label>`:''}<button class="btn2">Сохранить</button><p class="msg" style="flex-basis:100%"></p></form></div>`:'';
-    IZI.brand(body,j,{info,banner,exportHref:'/api/?a=export',period:d=>{days=d;brand();},status:(id,status)=>post('req_status',{id,status})});
+    IZI.brand(body,j,{info,banner,jobs:jobs('brand',j.products.filter(p=>+p.id),IZI.badge),exportHref:'/api/?a=export',period:d=>{days=d;brand();},status:(id,status)=>post('req_status',{id,status})});
     form($('cof'),d=>post('company',d),brand);
     $('lkFoot').innerHTML=IZI.brandFoot();
   }
-  let sec='leads',edit=0;
+  let sec='jobs',edit=0;
   async function admin(){
     const j=await get('admin');const c=j.counts;$('lkTitle').textContent='Админка izi';
     const P=j.products,p=P.find(x=>+x.id===edit)||{};
     const opt=j.brands.filter(b=>+b.approved).map(b=>`<option value="${b.id}" ${+b.id===+p.brand_id?'selected':''}>${E(b.company)}</option>`).join('');
     const none=(n,t)=>`<tr><td colspan="${n}" class="muted emp">${t}</td></tr>`;
-    const tabs=[['leads','Заявки с сайта',j.leads.length],['brands','Производители',j.brands.length],['buyers','Покупатели',c.buyers],['goods','Товары и номера',P.length],['an','Аналитика']];
+    const tabs=[['jobs','Инструкции',J&&J.need],['leads','Заявки с сайта',j.leads.length],['brands','Производители',j.brands.length],['buyers','Покупатели',c.buyers],['goods','Товары и номера',P.length],['an','Аналитика']];
     body.innerHTML=`<div class="per">${tabs.map(([k,t,n])=>`<button type="button" data-k="${k}" class="${k===sec?'on':''}">${t}${n?' · '+n:''}</button>`).join('')}</div><div id="ad"></div>`;
     const ad=$('ad'),V={
+      jobs:()=>'',
       leads:()=>`<div class="panel"><h2>Заявки с формы «Пилот на вашем товаре»</h2><div class="ox"><table class="t"><tr><th>Когда</th><th>Имя, компания</th><th>Товар</th><th>Контакт</th></tr>${j.leads.map(l=>`<tr><td>${new Date(l.ts).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</td><td>${E(l.name)}<br><span class="muted">${E(l.company)}</span></td><td>${E(l.product)}</td><td>${E(l.contact)}</td></tr>`).join('')||none(4,'Заявок нет')}</table></div></div>`,
       brands:()=>`<div class="panel"><div class="ox"><table class="t"><tr><th>Компания</th><th>ИНН</th><th>Где продаёт, товары</th><th>Дата</th><th>Кабинет</th></tr>${j.brands.map(b=>`<tr><td>${E(b.company)}<br><span class="muted">${E([b.name,b.email,b.phone].filter(Boolean).join(', '))}</span></td><td>${E(b.inn)||'<span class="muted">нет</span>'}<br><span class="muted">${b.offer_ver?'оферта '+D(b.offer_at):'без оферты'}</span></td><td>${E(b.where_sell)}<br><span class="muted">${E(b.note)}</span></td><td>${D(b.created)}</td><td><label><input type="checkbox" data-ap="${b.id}" ${+b.approved?'checked':''}> открыт</label></td></tr>`).join('')||none(5,'Регистраций нет')}</table></div></div>`,
       buyers:()=>`<div class="panel"><div class="ox"><table class="t"><tr><th>Покупатель</th><th>Телефон</th><th>Город</th><th>Товаров</th><th>Дата</th></tr>${j.buyers.map(b=>`<tr><td>${E(b.email)}</td><td>${E(b.phone)}</td><td>${E(b.city)}</td><td>${b.items}</td><td>${D(b.created)}</td></tr>`).join('')||none(5,'Покупателей нет')}</table></div></div>`,
@@ -75,6 +80,7 @@
         <div class="panel" style="margin-top:16px"><div class="ox"><table class="t"><tr><th>Товар</th><th>Адрес</th><th>Производитель</th><th>Номеров</th><th></th></tr>${P.map(x=>`<tr><td>${E(x.title)}</td><td>${E(x.slug)}</td><td>${E(x.company||'демо')}</td><td>${x.serials}</td><td><button type="button" class="btn2 ghost" data-ed="${x.id}">Изменить</button></td></tr>`).join('')||none(5,'Товаров нет')}</table></div></div>`,
       an:()=>'<p class="muted">Загружаем…</p>'};
     ad.innerHTML=V[sec]();
+    const JB=jobs('admin',[],n=>{const b=body.querySelector('[data-k=jobs]');if(b)b.textContent='Инструкции'+(n?' · '+n:'');});if(sec==='jobs')ad.append(JB.el);
     if(sec==='an'){const an=async()=>{const a=await get('brand&days='+days);IZI.brand(ad,a,{info,period:d=>{days=d;an();},status:(id,status)=>post('req_status',{id,status})});};await an();}
     body.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sec=b.dataset.k;edit=0;admin();});
     ad.querySelectorAll('[data-ap]').forEach(x=>x.onchange=()=>post('approve',{id:+x.dataset.ap,on:x.checked}));

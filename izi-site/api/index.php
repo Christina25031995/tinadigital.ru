@@ -12,47 +12,11 @@ const ADMIN_HASH = '$2y$12$BXoaupdV.iY7Zab7N48QweUDDoyPX/k2qkhf2/v0ypiBtQny.for.
 const NOTIFY = 'belovachristina@mail.ru';
 // Версия оферты для производителей. Пустая строка: оферта ещё не опубликована, согласие не требуем.
 const OFFER = '';
+require __DIR__ . '/store.php';
 
 function out($d, int $code = 200) { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
 function err(string $m, int $code = 400) { out(['ok' => false, 'error' => $m], $code); }
 
-function data_dir(): string {
-  if (getenv('IZI_DATA')) return getenv('IZI_DATA');
-  $up = dirname($_SERVER['DOCUMENT_ROOT'] ?: dirname(__DIR__));
-  $d = $up . '/izi-data';
-  if ((is_dir($d) || @mkdir($d, 0700)) && is_writable($d)) return $d;
-  $d = __DIR__ . '/data';
-  if (!is_dir($d)) { @mkdir($d, 0700); }
-  if (!file_exists("$d/.htaccess")) @file_put_contents("$d/.htaccess", "Require all denied\nDeny from all\n");
-  return $d;
-}
-function db(): PDO {
-  static $p = null; if ($p) return $p;
-  $p = new PDO('sqlite:' . data_dir() . '/izi.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
-  $p->exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;');
-  $p->exec("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, role TEXT NOT NULL, email TEXT UNIQUE NOT NULL, pass TEXT NOT NULL,
-      name TEXT DEFAULT '', company TEXT DEFAULT '', phone TEXT DEFAULT '', where_sell TEXT DEFAULT '', note TEXT DEFAULT '',
-      approved INTEGER DEFAULT 0, consent_pd TEXT, consent_mail TEXT, created TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY, brand_id INTEGER REFERENCES users(id), slug TEXT DEFAULT '', title TEXT NOT NULL, created TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS serials(serial TEXT PRIMARY KEY, product_id INTEGER NOT NULL REFERENCES products(id), created TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), product_id INTEGER REFERENCES products(id),
-      product_text TEXT DEFAULT '', serial TEXT DEFAULT '', created TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS requests(id INTEGER PRIMARY KEY, item_id INTEGER NOT NULL REFERENCES items(id), part TEXT NOT NULL, qty INTEGER DEFAULT 1,
-      status TEXT DEFAULT 'new', created TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, slug TEXT NOT NULL, sid TEXT NOT NULL, step INTEGER NOT NULL, total INTEGER NOT NULL, ms INTEGER DEFAULT 0, ts TEXT NOT NULL);
-    CREATE INDEX IF NOT EXISTS ev_slug ON events(slug, sid);
-    CREATE TABLE IF NOT EXISTS ratings(slug TEXT NOT NULL, sid TEXT NOT NULL, step INTEGER NOT NULL, score INTEGER NOT NULL, comment TEXT DEFAULT '', ts TEXT NOT NULL, PRIMARY KEY(slug,sid,step));
-    CREATE TABLE IF NOT EXISTS clicks(id INTEGER PRIMARY KEY, slug TEXT NOT NULL, sid TEXT NOT NULL, step INTEGER NOT NULL, item TEXT NOT NULL, ts TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS attempts(ip TEXT NOT NULL, ts INTEGER NOT NULL);");
-  // новые поля к уже существующей базе
-  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT'], 'items' => ['bought TEXT'],
-          'products' => ['warranty_m INTEGER', 'care TEXT', 'docs TEXT', 'shop TEXT']];
-  foreach ($add as $tb => $cols) {
-    $have = array_column($p->query("PRAGMA table_info($tb)")->fetchAll(), 'name');
-    foreach ($cols as $c) if (!in_array(explode(' ', $c)[0], $have, true)) $p->exec("ALTER TABLE $tb ADD COLUMN $c DEFAULT " . (substr($c, -7) === 'INTEGER' ? '0' : "''"));
-  }
-  return $p;
-}
 function now(): string { return date('c'); }
 function s($v, int $n = 200): string { return mb_substr(trim(str_replace(["\r", "\n", "\t"], ' ', (string)($v ?? ''))), 0, $n); }
 function body(): array {
@@ -62,10 +26,12 @@ function body(): array {
   return $b;
 }
 function mask(string $e): string { $p = strpos($e, '@'); return $p === false ? $e : mb_substr($e, 0, 1) . '***' . substr($e, $p); }
-function notify(string $subj, string $text): void {
+function mail_to(string $to, string $subj, string $text): void {
+  if (PHP_SAPI === 'cli-server') { file_put_contents(data_dir() . '/mail.log', "TO $to\n$subj\n$text\n----\n", FILE_APPEND); return; }
   $host = 'izi-3d.ru';
-  @mail(NOTIFY, '=?UTF-8?B?' . base64_encode($subj) . '?=', $text, "From: izi <noreply@$host>\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit", "-fnoreply@$host");
+  @mail($to, '=?UTF-8?B?' . base64_encode($subj) . '?=', $text, "From: izi <noreply@$host>\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit", "-fnoreply@$host");
 }
+function notify(string $subj, string $text): void { mail_to(NOTIFY, str_replace(["\r", "\n"], ' ', $subj), $text); }
 
 function phone_ok(string $p): ?string { $d = preg_replace('/\D/', '', $p); if (strlen($d) === 11 && $d[0] === '8') $d[0] = '7'; if (strlen($d) === 10) $d = '7' . $d; return strlen($d) >= 11 && strlen($d) <= 15 ? '+' . $d : null; }
 function inn_ok(string $i): bool {
@@ -156,6 +122,7 @@ function serial_norm(string $s): string { return strtoupper(preg_replace('/[^A-Z
 
 try {
   ensure_admin();
+  if (preg_match('/^jobs?(_|$)/', $a)) jobs_api($a, $method);
   switch ($a) {
   case 'me':
     $u = me(); out(['ok' => true, 'user' => $u]);
@@ -213,6 +180,27 @@ try {
     if (mb_strlen((string)($b['new'] ?? '')) < 8) err('Новый пароль не короче 8 символов');
     db()->prepare('UPDATE users SET pass=? WHERE id=?')->execute([password_hash((string)$b['new'], PASSWORD_DEFAULT), $u['id']]);
     out(['ok' => true]);
+
+  // Забыли пароль: одноразовая ссылка на почту, живёт час. Есть ли такой email в базе, не сообщаем.
+  case 'forgot':
+    if ($method !== 'POST') err('Только POST', 405);
+    throttle(); attempt(); $email = strtolower(s(body()['email'] ?? '', 120)); if (!filter_var($email, FILTER_VALIDATE_EMAIL)) err('Проверьте email');
+    db()->prepare('DELETE FROM resets WHERE ts < ?')->execute([time() - 3600]);
+    $q = db()->prepare("SELECT id FROM users WHERE email=? AND role<>'admin'"); $q->execute([$email]); $id = (int)$q->fetchColumn();
+    $q = db()->prepare('SELECT COUNT(*) FROM resets WHERE user_id=?'); $q->execute([$id]);
+    if ($id && (int)$q->fetchColumn() < 3) {
+      $tk = bin2hex(random_bytes(32)); db()->prepare('INSERT INTO resets(hash,user_id,ts) VALUES(?,?,?)')->execute([hash('sha256', $tk), $id, time()]);
+      mail_to($email, 'izi: новый пароль', "Чтобы задать новый пароль для кабинета izi, откройте ссылку:\n\nhttps://izi-3d.ru/vhod/#reset=$tk\n\nСсылка работает один час и только один раз. Если вы не просили новый пароль, ничего не делайте: старый продолжит работать.");
+    }
+    out(['ok' => true]);
+
+  case 'reset':
+    if ($method !== 'POST') err('Только POST', 405);
+    throttle(); $b = body(); if (mb_strlen((string)($b['password'] ?? '')) < 8) err('Пароль не короче 8 символов');
+    $q = db()->prepare("SELECT r.user_id FROM resets r JOIN users u ON u.id=r.user_id WHERE r.hash=? AND r.ts >= ? AND u.role<>'admin'"); $q->execute([hash('sha256', (string)($b['token'] ?? '')), time() - 3600]); $id = (int)$q->fetchColumn();
+    if (!$id) { attempt(); err('Ссылка устарела или уже использована. Запросите новую.'); }
+    db()->prepare('UPDATE users SET pass=? WHERE id=?')->execute([password_hash((string)$b['password'], PASSWORD_DEFAULT), $id]);
+    db()->prepare('DELETE FROM resets WHERE user_id=?')->execute([$id]); login_user($id); out(['ok' => true]);
 
   case 'check':
     $serial = serial_norm(s($_GET['serial'] ?? '', 40)); if ($serial === '') err('Введите номер');
@@ -369,8 +357,9 @@ try {
   case 'del_user':
     if ($method !== 'POST') err('Только POST', 405);
     need('admin'); $id = (int)(body()['id'] ?? 0);
-    $pdo = db(); $pdo->beginTransaction();
+    jobs_wipe_user($id); $pdo = db(); $pdo->beginTransaction();
     $pdo->prepare('DELETE FROM requests WHERE item_id IN (SELECT id FROM items WHERE user_id=?)')->execute([$id]);
+    $pdo->prepare('DELETE FROM resets WHERE user_id=?')->execute([$id]);
     $pdo->prepare('DELETE FROM items WHERE user_id=?')->execute([$id]);
     $pdo->prepare('UPDATE products SET brand_id=NULL WHERE brand_id=?')->execute([$id]);
     $pdo->prepare("DELETE FROM users WHERE id=? AND role<>'admin'")->execute([$id]);

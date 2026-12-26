@@ -108,18 +108,22 @@ export function createViewer(cfg){
   // серийный номер из QR (?sn=...): передаём дальше в регистрацию товара
   const SN = (Q.get('sn')||'').replace(/[^A-Za-z0-9-]/g,'').slice(0,40);
   const LOCAL = /^(localhost|127\.)/.test(location.hostname), HOST = LOCAL?'':'https://izi-3d.ru';
+  // проверка производителем: свой счётчик и допродажи в этом режиме выключены
+  const REV = /^(demo-)?\d+$/.test(Q.get('review')||'') ? Q.get('review') : '', HOOK = {}; if(REV) cfg.register=false;
   const TSLUG = (location.pathname.split('/').filter(Boolean).pop()||'').toLowerCase();
   const REG = HOST+'/vhod/?'+new URLSearchParams({...(SN?{sn:SN}:{}),p:cfg.title,i:TSLUG});
   const steps = [{intro:true, title:'Что понадобится', desc:cfg.introText, tools:cfg.tools, parts:[], hw:[]}, ...cfg.steps];
   const N = steps.length;
 
+  // «Выйти» возвращает туда, откуда пришли (каталог, кабинет), а по QR с коробки ведёт на главную
+  const HOME='/3d-instrukcii/'; let OUT=HOME; try{ const u=new URL(document.referrer); if(u.origin===location.origin&&u.pathname!==location.pathname) OUT=u.pathname+u.search+u.hash; }catch(e){}
   document.body.insertAdjacentHTML('beforeend', `
   <div id="stage"></div><div id="vrep" class="vrep" hidden></div>
-  <header class="vtop"><a href="/3d-instrukcii/" style="letter-spacing:-.02em;font-size:20px;font-weight:800;text-transform:none">izi</a><div class="prod"><b>${cfg.title}</b> · ${cfg.subtitle}</div></header>
+  <header class="vtop"><a href="/3d-instrukcii/" style="letter-spacing:-.02em;font-size:20px;font-weight:800;text-transform:none" aria-label="izi, на главную">izi</a><a class="out">Выйти</a><div class="prod"><b>${cfg.title}</b> · ${cfg.subtitle}</div></header>
   <div class="note">${cfg.note}</div>
   <aside class="vside"><section class="card"><div class="num"><b id="vn"></b><span id="vof"></span></div><div><h2 id="vt"></h2><p id="vd"></p></div></section>
   <section class="tray"><div class="parts" id="vparts"></div><div class="fix" id="vfix"></div><div class="shop" id="vshop"></div></section></aside>
-  <div class="rot"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="30" rx="3"/><path d="M8 30a16 16 0 0 0 16 12M8 30l-2 5M8 30l5 1"/></svg><b>Поверните телефон</b><span>Горизонтально модель крупнее</span><button type="button" id="vport">Смотреть вертикально</button></div>
+  <div class="rot"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="30" rx="3"/><path d="M8 30a16 16 0 0 0 16 12M8 30l-2 5M8 30l5 1"/></svg><b>Поверните телефон</b><span>Горизонтально модель крупнее</span><button type="button" id="vport">Смотреть вертикально</button><a class="out">Выйти из инструкции</a></div>
   <div class="views" role="group" aria-label="Ракурс"><button type="button" data-v="top">Сверху</button><button type="button" data-v="bottom">Снизу</button><button type="button" data-v="home">Вернуть вид</button></div>
   <div class="rate" id="vrate" hidden></div>
   <div class="hint">Крутите модель в любую сторону. Двойное нажатие приближает место.</div>
@@ -130,6 +134,7 @@ export function createViewer(cfg){
     <button id="vnext" class="next" aria-label="Далее"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </nav>`);
   const $ = id => document.getElementById(id);
+  document.querySelectorAll('.out').forEach(a=>{ a.href=OUT; });
   const stage = $('stage'); if(!new URLSearchParams(location.search).has('embed') || innerWidth>=900) document.body.classList.add('side');
 
   const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
@@ -314,7 +319,7 @@ export function createViewer(cfg){
     const c=b.getCenter(V()), dir=(one.view?one.view.clone():V().subVectors(camOver,tgtOver)).normalize(); setCamAnim(c.clone().addScaledVector(dir,fitDist(r)),c,.8);
   }
   // Анонимный счётчик шагов для кабинета производителя: без cookie, случайный номер сессии вкладки.
-  const TRK = !Q.has('embed') && FREEZE===null && (!LOCAL || location.port==='8766');
+  const TRK = !REV && !Q.has('embed') && FREEZE===null && (!LOCAL || location.port==='8766');
   const TSID = Math.random().toString(36).slice(2,12)+Date.now().toString(36);
   const beacon = (a,d) => { if(!TRK||!navigator.sendBeacon) return; try{ navigator.sendBeacon(HOST+'/api/?a='+a, JSON.stringify({slug:TSLUG,sid:TSID,...d})); }catch(e){} };
   let tPrev=-1, tAt=0;
@@ -322,7 +327,7 @@ export function createViewer(cfg){
   // оценка шага: появляется после шага, сборке не мешает, сама уходит
   const RATED=new Set(); let rateT=0;
   function askRate(s,last){
-    const el=$('vrate'); clearTimeout(rateT); if(Q.has('embed')||FREEZE!==null||s<1||RATED.has(s)&&!last){ el.hidden=true; return; }
+    const el=$('vrate'); clearTimeout(rateT); if(REV||Q.has('embed')||FREEZE!==null||s<1||RATED.has(s)&&!last){ el.hidden=true; return; }
     const hide=()=>{ el.hidden=true; }, reg = last&&cfg.register ? `<a class="rb" href="${REG}">Зарегистрировать товар</a>` : '';
     el.innerHTML=`<button type="button" class="x" aria-label="Закрыть">×</button><b>${last?'Готово, всё собрано! ':''}Шаг ${s} был понятен?</b><div class="st5">${[1,2,3,4,5].map(i=>`<button type="button" data-n="${i}" aria-label="Оценка ${i} из 5">★</button>`).join('')}</div>${reg}`;
     el.hidden=false; el.querySelector('.x').onclick=hide; if(!last) rateT=setTimeout(hide,12000);
@@ -351,7 +356,7 @@ export function createViewer(cfg){
     const shb = sh ? `<div class="sh"><i>Пригодится</i>${sh}</div>` : '';
     $('vshop').innerHTML = cfg.register ? wr+shb : shb+wr;
     $('vshop').querySelectorAll('[data-shop]').forEach(a=>a.onclick=e=>{ e.preventDefault(); beacon('click',{step:cur,item:a.dataset.shop}); });
-    $('vshop').style.display = (sh||wr) ? '' : 'none';
+    $('vshop').style.display = (sh||wr)&&!REV ? '' : 'none';
     [...$('vscrub').children].forEach((el,i)=>{ el.className = i<cur?'done':(i===cur?'cur':''); });
     $('vprev').disabled = cur===0;
     camOver.set(...cfg.cams[cur]); tgtOver.set(...cfg.tgts[cur]);
@@ -363,11 +368,12 @@ export function createViewer(cfg){
     if(FREEZE!==null){ const det = st.detail && FREEZE>=3.4; camera.position.copy(det?camDet:camOver); controls.target.copy(det?tgtDet:tgtOver); camAnim=null; }
     else setCamAnim(camOver,tgtOver,1);
     staticFasteners();
-    history.replaceState(null,'',`?step=${cur}${FREEZE!==null?'&t='+FREEZE:''}${SN?'&sn='+SN:''}`);
+    history.replaceState(null,'',`?step=${cur}${FREEZE!==null?'&t='+FREEZE:''}${SN?'&sn='+SN:''}${REV?'&review='+REV:''}`);
+    HOOK.step&&HOOK.step(cur);
   }
   let FOCUS=null, PIN=null;
   function setFocus(k){ FOCUS=k; [...$('vparts').children].forEach(el=>el.classList.toggle('sel', el.dataset.k===k)); applyFocus(); }
-  function select(k){ PIN=k; setFocus(k); if(k){ play(false); userCam=false; focusCam(k); } else { userCam=false; setCamAnim(camOver,tgtOver,.8); } }
+  function select(k){ PIN=k; setFocus(k); HOOK.pin&&HOOK.pin(k); if(k){ play(false); userCam=false; focusCam(k); } else { userCam=false; setCamAnim(camOver,tgtOver,.8); } }
   function applyFocus(){
     parts.forEach(p=>{ const on=!!FOCUS && FOCUS==='p:'+p.mk; if(on && !p.edge){ p.edge=new THREE.LineSegments(new THREE.EdgesGeometry(p.mesh.geometry,35), EDGE); p.mesh.add(p.edge); }
       if(p.edge) p.edge.visible=on; p.mesh.material=on?SEL[p.mat]:MAT[p.mat]; });
@@ -393,7 +399,7 @@ export function createViewer(cfg){
     if(g) PM.premultiply(g); PM.decompose(p.mesh.position,p.mesh.quaternion,p.mesh.scale);
     if(p.label){ p.label.visible=!st.intro && p.step===cur && done; p.label.position.copy(p.center).applyMatrix4(PM); } }
   function play(on){ playing=on; $('vplay').classList.toggle('on',on); t0=performance.now(); }
-  $('vnext').onclick=()=>{ if(cur===N-1&&!Q.has('embed')&&FREEZE===null) askRate(cur,true); else go(cur+1); }; $('vprev').onclick=()=>go(cur-1);
+  $('vnext').onclick=()=>{ if(REV&&cur===N-1) return; if(cur===N-1&&!Q.has('embed')&&FREEZE===null) askRate(cur,true); else go(cur+1); }; $('vprev').onclick=()=>go(cur-1);
   $('vplay').onclick=()=>{ PIN=null; setFocus(null); userCam=false; phase='parts'; play(true); setCamAnim(camOver,tgtOver,0.8); };
   $('vport').onclick=()=>{ document.body.classList.add('port'); resize(); };
   document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; controls.autoRotate=false; if(v==='home'){ PIN=null; setFocus(null); play(false); userCam=false; return setCamAnim(camOver,tgtOver,.8); }
@@ -457,6 +463,9 @@ export function createViewer(cfg){
       if(card) card.scrollIntoView({block:'nearest',behavior:'smooth'});
     }); }
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
+  if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
+    const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
+    import('./review.js?v=122619').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);

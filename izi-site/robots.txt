@@ -4,4 +4,5 @@ Disallow: /brand/
 Disallow: /lk/
 Disallow: /vhod/
 Disallow: /api/
+Disallow: /q/
 Sitemap: https://izi-3d.ru/sitemap.xml

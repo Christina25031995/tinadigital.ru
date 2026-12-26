@@ -369,3 +369,4 @@
 main > #kat:first-child{ padding-top:clamp(84px,11vh,112px); }
 @media (max-width:760px){ .kat{ grid-template-columns:1fr 1fr; gap:20px 14px; } .kat img{ max-height:none; min-height:0; } }
 @media (max-width:760px){ section[id]{ scroll-margin-top:44px; } }
+.who[hidden],.tabs2[hidden]{ display:none; }
