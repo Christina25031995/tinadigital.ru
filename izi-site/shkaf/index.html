@@ -61,7 +61,7 @@ createViewer({ register:true, spin:false, detailFromBolt:true, detailDist:.3,
       const J=V(-W+T+.010+k*.007,y,-.006-k*.004).add(H), L=V(-W+.020+k*.010,y,DZ-.003).applyMatrix4(doorA(c,t)), d=V().subVectors(L,J); return frame(J,d).multiply(new M4().makeScale(1,1,Math.max(.004,d.length()))); }
     if(g==='lift'){ const J=V(W-T-.033,YT-.075,-.085), L=V(W-T-.033,YT-.150,DZ-.012).applyMatrix4(doorC(c,t)), d=V().subVectors(L,J); return frame(J,d).multiply(new M4().makeScale(1,1,d.length())); }
     return null; },
-  materials:{ ...HI, base:{color:0x7f9488,roughness:.55}, body:{color:0xe9e6e0,roughness:.6}, back:{color:0xd8d4cc,roughness:.8}, wall:{color:0xe3ddd2,roughness:.95}, handle:{color:0x2b2d2f,metalness:.6,roughness:.4}, plastic:{color:0x9aa1a6,roughness:.5}, shelf:{color:0xe2ded6,roughness:.6} },
+  materials:{ ...HI, base:{color:0x1f5876,roughness:.55}, body:{color:0xc99a68,roughness:.6}, back:{color:0xb98a5a,roughness:.8}, wall:{color:0xe6d3bb,roughness:.95}, handle:{color:0xb98a3a,metalness:.6,roughness:.4}, plastic:{color:0xb4babd,roughness:.5}, shelf:{color:0xc99a68,roughness:.6} },
   build(api){
     const P=(g,o={})=>api.part(g,-1,{move:V(),...o}), S=(n,g,o={})=>api.part(g,n-1,{move:V(),only:true,...o});
     P(box(-1.0,1.05,-D-.03,1.0,2.45,-D-.004),{mat:'wall'});

@@ -31,7 +31,7 @@ const camTurn=t=>Math.PI*.5*(1-2*0)*ease(t,4.6,6.4);
 
 createViewer({ register:true, spin:false,
   title:'Пластиковое окно', subtitle:'регулировка створки и прижима',
-  note:'Демо по открытым описаниям поворотно-откидной фурнитуры. Сдвиг показан крупнее, чем в жизни.',
+  note:'Демо по открытым описаниям фурнитуры. Сдвиг показан крупнее, чем в жизни.',
   introTitle:'Что не так с окном?', introText:'Выберите, что мешает, и увидите только нужные шаги.', doneText:'Готово, окно отрегулировано! ',
   routes:[{t:'Створка задевает снизу',s:[1,5]},{t:'Цепляет верхний угол у ручки',s:[2,5]},{t:'Цепляет нижний угол у ручки',s:[3,5]},{t:'Дует из закрытого окна',s:[4,5]}],
   tools:[['screwdriver',K]],
@@ -59,8 +59,8 @@ createViewer({ register:true, spin:false,
     if(g==='wind') return tr(0,0,0.016*Math.sin(Math.min(t,60)*4));
     if(g==='paper') return tr(-0.05*ease(t,2.2,3.4)-0.05*ease(t,4.2,5.4),0,0);
     return null; },
-  materials:{ ...HI, base:{color:0xdde2e5,roughness:.38}, frame:{color:0xc3cacf,roughness:.42}, wall:{color:0x8ea399,roughness:.95}, sill:{color:0xdfe3e4,roughness:.4}, rubber:{color:0x1b1c1d,roughness:.85},
-    glass:{color:0x9fc6dc,transparent:true,opacity:.22,roughness:.08,metalness:.1,depthWrite:false}, sky:{color:0xbfdcec,roughness:1}, cap:{color:0xaab2b7,roughness:.5} },
+  materials:{ ...HI, base:{color:0xeceff0,roughness:.38}, frame:{color:0xdfe3e5,roughness:.42}, wall:{color:0xcf8f6d,roughness:.95}, sill:{color:0xb87a48,roughness:.4}, rubber:{color:0x1b1c1d,roughness:.85},
+    glass:{color:0x9fc6dc,transparent:true,opacity:.22,roughness:.08,metalness:.1,depthWrite:false}, sky:{color:0x8fc6e8,roughness:1}, cap:{color:0xaab2b7,roughness:.5} },
   build(api){
     const P=(g,o={})=>api.part(g,-1,{move:V(),...o}), S=(n,g,o={})=>api.part(g,n-1,{move:V(),only:true,...o}), L={group:'sash'};
     const X=HW+.050, Z0=-.075;

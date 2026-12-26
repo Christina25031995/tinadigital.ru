@@ -73,9 +73,9 @@ createViewer({ register:true, spin:false,
     if(g==='paper') return tr(-0.05*ease(t,2.2,3.4)-0.05*ease(t,4.2,5.4),0,0);
     return null; },
   materials:{ ...HI,
-    base:{color:0xb9966c,roughness:.6}, groove:{color:0x8a6c49,roughness:.8}, core:{color:0x8f979d,metalness:.55,roughness:.45}, out:{color:0x6d757b,metalness:.4,roughness:.55},
-    frame:{color:0x6a7278,metalness:.5,roughness:.45}, rubber:{color:0x191a1b,roughness:.85}, wall:{color:0xf0efec,roughness:.95}, floor:{color:0xc8a57c,roughness:.7},
-    alu:{color:0xc9ced2,metalness:.9,roughness:.35}, ghost:{color:0xb99670,transparent:true,opacity:.28,roughness:.2,depthWrite:false}, wood:{color:0xd9a35f,roughness:.8} },
+    base:{color:0xa8683a,roughness:.6}, groove:{color:0x74431f,roughness:.8}, core:{color:0x8f979d,metalness:.55,roughness:.45}, out:{color:0x1c5a48,metalness:.4,roughness:.55},
+    frame:{color:0x1f6350,metalness:.5,roughness:.45}, rubber:{color:0x191a1b,roughness:.85}, wall:{color:0xe2cfb4,roughness:.95}, floor:{color:0xc8a57c,roughness:.7},
+    alu:{color:0xc9ced2,metalness:.9,roughness:.35}, ghost:{color:0xa8683a,transparent:true,opacity:.28,roughness:.2,depthWrite:false}, wood:{color:0xd9a35f,roughness:.8} },
   build(api){
     const P=(g,o={})=>api.part(g,-1,{move:V(),...o}), S=(step,g,o={})=>api.part(g,step-1,{move:V(),only:true,...o}), L={group:'leaf'};
     // стена, пол, короб
