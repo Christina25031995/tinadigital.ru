@@ -147,3 +147,4 @@ table.t{ width:100%; border-collapse:collapse; font-size:14px; }
 .bl,#lkBody{ scroll-margin-top:84px; }
 .dz b span{ display:inline; margin:0; } .dz .tm2{ display:none; } @media (pointer:coarse),(max-width:600px){ .dz .dm{ display:none; } .dz .tm2{ display:inline; } }
 .bts{ display:flex; flex-wrap:wrap; gap:8px; }
+.side button{ gap:8px; }
