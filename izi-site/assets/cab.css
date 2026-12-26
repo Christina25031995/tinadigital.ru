@@ -152,3 +152,12 @@ table.t{ width:100%; border-collapse:collapse; font-size:14px; }
 .per{ flex-wrap:wrap; } .per button{ white-space:nowrap; }
 .tm .btn2{ margin:1px 6px 6px 1px; } .tm label{ white-space:nowrap; }
 @media (max-width:700px){ .tm tr:first-child{ display:none; } .tm,.tm tbody,.tm tr,.tm td{ display:block; width:auto; } .tm tr{ padding:12px 0; border-bottom:1px solid var(--hair); } .tm td{ border:0; padding:4px 0; } }
+
+/* документы товара */
+.dl li em{ font-style:normal; color:var(--mute); font-size:13px; } .dl .rep{ position:relative; margin:0; font-size:14px; color:var(--ink); cursor:pointer; text-decoration:underline; text-underline-offset:4px; padding:8px 0; } .rep input{ position:absolute; opacity:0; width:1px; height:1px; } .rep:focus-within{ outline:2px solid var(--accent); outline-offset:3px; }
+.oldv{ margin-top:14px; font-size:14px; } .oldv summary{ cursor:pointer; padding:6px 0; } .oldv ul{ list-style:none; margin:6px 0 0; padding:0; } .oldv li{ padding:5px 0; }
+.dox aside{ display:grid; gap:16px; } #dqr{ max-width:200px; } #dqr svg{ width:100%; display:block; border-radius:10px; box-shadow:0 0 0 1px var(--line); } .dox .nb p{ margin:0; line-height:1.45; color:var(--mute); } .in2{ display:flex; gap:8px; } .cab .in2 .field{ margin:0; } #dsel{ max-width:460px; margin:0; } .dox .pick{ margin:0; }
+.docp{ max-width:760px !important; } .docp .panel{ margin-top:16px; } .docp .panel p{ margin:0 0 14px; font-size:15px; line-height:1.5; } .docp .pp{ margin:20px 0 0; font-size:15px; line-height:1.5; }
+.dcs{ list-style:none; margin:0; padding:0; } .dcs li+li{ border-top:1px solid var(--line); } .dcs a{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 16px; padding:15px 0; color:var(--ink); text-decoration:none; font-size:16px; } .dcs a:hover b{ text-decoration:underline; text-underline-offset:4px; } .dcs b{ font-weight:600; } .dcs span{ color:var(--mute); font-size:14px; } .cr{ margin:0; padding-left:18px; font-size:15px; line-height:1.6; }
+@media (max-width:600px){ .dl li{ flex-wrap:wrap; gap:2px 14px; position:relative; padding-right:40px; } .dl li>span{ flex-basis:100% !important; } .dl li>button{ position:absolute; right:0; top:8px; } }
+.dox aside .note2{ margin:10px 0 14px; }

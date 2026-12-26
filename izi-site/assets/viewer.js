@@ -346,11 +346,16 @@ export function createViewer(cfg){
       el.querySelector('.st5').insertAdjacentHTML('afterend','<form><input name="c" maxlength="300" placeholder="Что было непонятно?"><button>Отправить</button></form>'); el.querySelector('b').textContent='Поможете нам исправить?';
       el.querySelector('form').onsubmit=e=>{ e.preventDefault(); beacon('rate',{step:s,score:n,comment:e.target.c.value}); el.querySelector('form').remove(); el.querySelector('b').textContent='Спасибо, исправим!'; if(!last) rateT=setTimeout(hide,1400); }; });
   }
+  // паспорт и гарантия: ссылка на первом экране, если у товара есть документы
+  let DOCS = cfg.docs||'';
+  const docLink=()=>{ if(DOCS && cur===0 && !REV && !$('vd').querySelector('.docl')) $('vd').insertAdjacentHTML('beforeend',`<a class="docl" href="${DOCS}">Паспорт и гарантия</a>`); };
+  if(!DOCS && !REV && (LOCAL||/(^|\.)izi-3d\.ru$/.test(location.hostname))) fetch('/d/?i='+TSLUG+'&has=1').then(r=>r.json()).then(j=>{ if(j.n){ DOCS='/d/?i='+TSLUG; docLink(); } }).catch(()=>{});
   function go(n){
     cur=(n+N)%N; if(cur===0||ROUTE&&!ROUTE.includes(cur)) setRoute(-1); const st=steps[cur], sq=seq(), at=sq.indexOf(cur), last=sq[sq.length-1];
     if(cur!==tPrev){ const now=performance.now(); if(tPrev>0 && cur===sq[sq.indexOf(tPrev)+1]){ track(tPrev, Math.round(now-tAt)); askRate(tPrev); } else $('vrate').hidden=true; if(cur>0) track(cur, 0); tPrev=cur; tAt=now; }
     $('vn').textContent = RT.length&&st.intro ? '?' : at; $('vof').textContent = RT.length&&st.intro ? '' : 'из '+(sq.length-1);
     $('vt').textContent = st.title; $('vrep').hidden=!st.rep; $('vrep').textContent=st.rep?('×'+st.rep):''; $('vd').textContent = st.desc||'';
+    docLink();
     FOCUS=null; PIN=null;
     if(st.intro && RT.length){ $('vd').insertAdjacentHTML('beforeend',`<span class="why">${RT.map((r,i)=>`<button type="button" data-w="${i}">${r.t}</button>`).join('')}<button type="button" class="all">Показать все шаги</button></span>`);
       $('vd').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.w; beacon('click',{step:0,item:RT[i].t.slice(0,60)}); setRoute(i); go(RT[i].s[0]); }); $('vd').querySelector('.all').onclick=()=>go(1); }
@@ -483,7 +488,7 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122701').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122702').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);

@@ -39,8 +39,8 @@ function brand(root,j,o){
   const cur=P[prod]||P[0];
   const kpi=(t,v,n)=>`<div class="kpi"><span>${t}</span><b>${v}</b><em>${n}</em></div>`;
   // «Инструкции» есть только там, где передан модуль загрузки и согласования (assets/jobs.js)
-  if(!tab||(tab==='in'&&!o.jobs)) tab=o.jobs?'in':'ov';
-  const tabs=[...(o.jobs?[['in','Инструкции',o.jobs.need]]:[]),['ov','Обзор'],['st','Время сборки'],['rv','Оценки шагов'],['rq','Заявки на детали',nreq],['cu','Покупатели'],['up','Допродажи'],['fk','Подлинность',j.auth.length]];
+  if(!tab||(tab==='in'&&!o.jobs)||(tab==='dc'&&!o.docs)) tab=o.jobs?'in':'ov';
+  const tabs=[...(o.jobs?[['in','Инструкции',o.jobs.need]]:[]),...(o.docs?[['dc','Документы']]:[]),['ov','Обзор'],['st','Время сборки'],['rv','Оценки шагов'],['rq','Заявки на детали',nreq],['cu','Покупатели'],['up','Допродажи'],['fk','Подлинность',j.auth.length]];
   const perTabs=['ov','st','rv','up'];
   const pick=P.length>1?`<div class="pick">${P.map((p,i)=>`<button type="button" data-prod="${i}" class="${p===cur?'on':''}">${E(p.title)}</button>`).join('')}</div>`:'';
   const none=`<p class="muted emp">Инструкций пока нет. После публикации первой здесь появятся шаги, время и&nbsp;оценки.</p>`;
@@ -54,7 +54,7 @@ function brand(root,j,o){
   root.innerHTML=`${j.pending?'<div class="panel ban"><b>Заявка на&nbsp;проверке.</b> Откроем кабинет в&nbsp;течение рабочего дня. Файлы инструкций можно отправить уже сейчас.</div>':''}${o.banner||''}
   <div class="bl"><nav class="side">${tabs.map(([k,t,n])=>`<button type="button" data-t="${k}" class="${k===tab?'on':''}">${t}${n?` <i>${n}</i>`:''}</button>`).join('')}</nav><div>
   <div class="per" ${perTabs.includes(tab)?'':'hidden'}>${PER.map(([d,t])=>`<button type="button" data-d="${d}" class="${d===j.days?'on':''}">${t}</button>`).join('')}</div>
-  <section class="tab" data-s="in"></section>
+  <section class="tab" data-s="in"></section><section class="tab" data-s="dc"></section>
   <section class="tab" data-s="ov">
     <div class="kpis">${kpi('Открыли инструкцию',N(opens),inPer)}${kpi('Закончили сборку',opens?Math.round(fin/opens*100)+'%':'0%',N(fin)+' '+pl(fin,'сборка','сборки','сборок'))}${kpi('Зарегистрировали товар',N(reg),inPer)}${kpi('Переходы в&nbsp;магазин',N(clicks),'из допродаж')}</div>
     <div class="grid2"><div class="panel chart"><h2>Открытия инструкций</h2>${chart(series(j.from,j.days,j.daily))}<p class="note2">${j.days>90?'По месяцам':j.days>30?'По неделям':'По дням'}. Закончили сборку те, кто дошёл до&nbsp;последнего шага.</p></div>
@@ -69,6 +69,7 @@ function brand(root,j,o){
   <section class="tab" data-s="fk"><div class="panel"><h2>Подлинность и&nbsp;серийные номера</h2><p class="muted" style="font-size:14px;margin:0 0 12px">Номеров в&nbsp;базе: ${N(j.serials)}</p><table class="t"><tr><th>Дата</th><th>Номер</th><th>Что случилось</th><th class="hm">Город</th></tr>${j.auth.map(a=>`<tr><td>${D(a.created)}</td><td>${E(a.serial)}</td><td><span class="tag w">${a.kind==='repeat'?'Зарегистрирован повторно':'Номера нет в&nbsp;базе'}</span></td><td class="hm">${E(a.city)}</td></tr>`).join('')||empty(4,'Подозрительных номеров нет')}</table><p class="note2">Неизвестный номер может означать подделку, повторная регистрация: перепродажу или копию наклейки.</p></div></section>
   </div></div>`;
   if(o.jobs) root.querySelector('[data-s=in]').append(o.jobs.el);
+  if(o.docs) root.querySelector('[data-s=dc]').append(o.docs.el);
   const show=()=>{ root.querySelectorAll('.side button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab)); root.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.dataset.s===tab)); root.querySelector('.per').hidden=!perTabs.includes(tab); };
   show();
   root.querySelectorAll('.side button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; show(); });
@@ -82,7 +83,7 @@ function cities(b){ const c={}; b.forEach(x=>{ if(x.city) c[x.city]=(c[x.city]||
 /* ---------- кабинет покупателя ---------- */
 function buyer(root,j,o){
   const B=o.base, inf=o.info||{};
-  const card=i=>{ const name=i.title||i.product_text||'Товар', w=until(i.bought,i.warranty_m), docs=links(i.docs), shop=links(i.shop);
+  const card=i=>{ const name=i.title||i.product_text||'Товар', w=until(i.bought,i.warranty_m), docs=[...(i.files||[]).map(f=>[f.title,f.u||'/d/?'+i.pid+'&f='+f.id]),...links(i.docs)], shop=links(i.shop);
     const tags=[+i.verified?`<span class="tag">✓ Оригинал${i.company?', '+E(i.company):''}</span>`:i.serial?'<span class="tag w">Номера нет в&nbsp;базе производителя</span>':'', w?`<span class="tag">Гарантия до&nbsp;${w}</span>`:i.bought?`<span class="tag n">Куплен ${D(i.bought)}</span>`:''].join('');
     return `<article class="panel prod" data-item="${i.id}"><div class="ph">${i.slug?`<img src="${o.img(i.slug)}" alt="${E(name)}" onerror="this.remove()">`:''}</div><div>
       <h3>${E(name)}</h3><div class="meta">${i.serial?'Серийный номер '+E(i.serial)+' · ':''}добавлен ${D(i.created)}</div><div class="tags">${tags}</div>
@@ -117,14 +118,14 @@ const TG='<a class="link" href="https://t.me/tina_digital" target="_blank" rel="
 const buyerFoot=()=>`<section class="bfoot"><div class="cwrap2"><h2>Всё о&nbsp;покупке в&nbsp;одном месте</h2><div class="g4">
   <div><h3>Активируйте гарантию</h3><p>Укажите дату покупки в&nbsp;карточке товара, и&nbsp;срок гарантии всегда будет перед глазами.</p></div>
   <div><h3>Закажите деталь</h3><p>Потерялся болт или сломалась ножка? Отправьте заявку из&nbsp;кабинета, производитель увидит ваш товар и&nbsp;номер детали.</p></div>
-  <div><h3>Храните документы здесь</h3><p>3D‑инструкция не&nbsp;потеряется при переезде. Паспорт и&nbsp;правила ухода тоже будут в&nbsp;карточке, когда их&nbsp;добавит производитель.</p></div>
+  <div><h3>Храните документы здесь</h3><p>3D‑инструкция не&nbsp;потеряется при переезде. Паспорт и&nbsp;гарантия лежат в&nbsp;карточке товара, если производитель их&nbsp;добавил.</p></div>
   <div><h3>Докупите то, что подойдёт</h3><p>Чехлы, запчасти и&nbsp;аксессуары именно к&nbsp;вашей модели, без поиска по&nbsp;маркетплейсам.</p></div>
   </div><p class="ask">Купили ещё один товар с&nbsp;QR‑кодом izi? Отсканируйте код, и&nbsp;он&nbsp;добавится в&nbsp;этот&nbsp;же кабинет. Вопрос по&nbsp;кабинету: ${TG}.</p></div></section>`;
 const brandFoot=()=>`<section class="bfoot"><div class="cwrap2"><h2>Что можно добавить к&nbsp;инструкции</h2><div class="g4">
   <div><h3>Следующий товар</h3><p>Загрузите бумажную инструкцию или чертёж в&nbsp;разделе «Инструкции», соберём 3D‑модель и&nbsp;QR‑код.</p></div>
   <div><h3>Серийные номера</h3><p>Пришлите список номеров, и&nbsp;покупатель сможет проверить, что товар настоящий.</p></div>
-  <div><h3>Документы и&nbsp;уход</h3><p>Паспорт, срок гарантии и&nbsp;правила ухода появятся в&nbsp;кабинете каждого покупателя.</p></div>
+  <div><h3>Документы и&nbsp;уход</h3><p>Загрузите паспорт и&nbsp;гарантию в&nbsp;разделе «Документы». Покупатель откроет их&nbsp;по&nbsp;QR‑коду без регистрации.</p></div>
   <div><h3>Допродажи</h3><p>Назовите товары, которые подходят к&nbsp;модели, и&nbsp;мы&nbsp;покажем их&nbsp;после сборки.</p></div>
-  </div><p class="ask">Всё это присылайте прямо здесь: в&nbsp;файлах и&nbsp;переписке по&nbsp;инструкции.</p></div></section>`;
+  </div><p class="ask">Остальное присылайте прямо здесь: в&nbsp;файлах и&nbsp;переписке по&nbsp;инструкции.</p></div></section>`;
 window.IZI={E,D,N,brand,buyer,buyerFoot,brandFoot,setTab:t=>{tab=t;},badge:n=>{ const b=document.querySelector('.side [data-t=in]'); if(b) b.innerHTML='Инструкции'+(n?` <i>${n}</i>`:''); }};
 })();

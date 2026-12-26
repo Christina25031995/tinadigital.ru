@@ -195,3 +195,5 @@ body.embed .out,body.rev .vtop .out{display:none} .rot .out{color:var(--ink);fon
 .note,.hint{background:rgba(255,255,255,.82);border-radius:10px;padding:5px 10px;color:var(--dim,#5c6166)}
 .note{right:20px;top:12px} .views{top:72px}
 @media (max-height:500px) and (orientation:landscape){ .views{top:8px} }
+
+.docl{display:block;width:max-content;margin-top:10px;padding:6px 0;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}

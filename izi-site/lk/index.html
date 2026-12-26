@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
-<link rel="stylesheet" href="/assets/site.css?v=12261430">
-<link rel="stylesheet" href="/assets/cab.css?v=12261430">
+<link rel="stylesheet" href="/assets/site.css?v=12261441">
+<link rel="stylesheet" href="/assets/cab.css?v=12261441">
 </head>
 <body class="cab">
 <header class="ctop">
@@ -22,17 +22,18 @@
   <div id="lkBody"><p class="muted">Загружаем…</p></div>
 </div>
 <div id="lkFoot"></div>
-<script src="/assets/cab.js?v=12261430"></script>
-<script src="/assets/qr.js?v=12261430"></script>
-<script src="/assets/jobs-api.js?v=12261430"></script>
-<script src="/assets/jobs.js?v=12261430"></script>
+<script src="/assets/cab.js?v=12261441"></script>
+<script src="/assets/qr.js?v=12261441"></script>
+<script src="/assets/jobs-api.js?v=12261441"></script>
+<script src="/assets/jobs.js?v=12261441"></script>
+<script src="/assets/docs.js?v=12261441"></script>
 <script>(()=>{
   if(!/izi-3d\.ru$/.test(location.hostname)&&!/^localhost|127\./.test(location.hostname)){location.replace('https://izi-3d.ru/lk/'+location.search);return;}
   if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search);return;}
   const API='/api/?a=',B='/',{E,D}=IZI,$=i=>document.getElementById(i),body=$('lkBody');
   const get=a=>fetch(API+a,{credentials:'same-origin'}).then(r=>r.json());
   const post=(a,d)=>fetch(API+a,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Izi':'1'},body:JSON.stringify(d||{})}).then(r=>r.json());
-  const Q=new URLSearchParams(location.search);let info={},days=30,J=null;const jobs=(role,products,badge)=>J||(J=IZIJOBS({role,products,base:B,info,badge:n=>{J&&(J.need=n);badge(n);}}));
+  const Q=new URLSearchParams(location.search);let info={},days=30,J=null,DC=null;const docs=role=>DC||(DC=IZIDOCS({role,base:B}));const jobs=(role,products,badge)=>J||(J=IZIJOBS({role,products,base:B,info,badge:n=>{J&&(J.need=n);badge(n);}}));
   $('lkOut').onclick=async()=>{await post('logout');location.href='/vhod/#login';};
   $('lkPass').onclick=()=>{$('passf').hidden=!$('passf').hidden;};
   $('passf').onsubmit=async e=>{e.preventDefault();const f=e.target,m=f.querySelector('.msg'),j=await post('password',Object.fromEntries(new FormData(f)));m.textContent=j.ok?'Пароль изменён.':(j.error||'Ошибка');if(j.ok)f.reset();};
@@ -40,7 +41,7 @@
 
   async function load(){
     const me=await get('me');if(!me.user){const h=location.hash.match(/^#job-(\d+)$/);if(h)sessionStorage.setItem('izi-job',h[1]);location.replace('/vhod/'+location.search+'#login');return;}
-    info=await fetch(B+'assets/instr.json?v=12261430').then(r=>r.json()).catch(()=>({}));
+    info=await fetch(B+'assets/instr.json?v=12261441').then(r=>r.json()).catch(()=>({}));
     const wj=sessionStorage.getItem('izi-job');sessionStorage.removeItem('izi-job');if(wj&&!location.hash&&me.user.role!=='buyer')history.replaceState(null,'','#job-'+wj);if(/^#job-/.test(location.hash))sec='jobs';
     const u=me.user;$('lkWho').textContent=u.company||u.email;
     if(u.role==='buyer')return buyer(true);if(u.role==='brand')return brand();return admin();
@@ -48,7 +49,7 @@
   async function buyer(first){
     const sn=(Q.get('sn')||'').toUpperCase().replace(/[^A-Z0-9-]/g,''),pn=Q.get('p')||'',sl=Q.get('i')||'';let j=await get('buyer');
     // вошёл по QR уже с кабинетом: товар добавляем сами, если его ещё нет
-    if(first&&(sn||pn)){ if(!j.items.some(i=>sn?i.serial===sn:(sl?i.slug===sl:(i.title||i.product_text)===pn))){await post('add_item',{serial:sn,product:pn,slug:sl});j=await get('buyer');} history.replaceState(null,'','/lk/'); }
+    if(first&&(sn||pn)){ if(!j.items.some(i=>sn?i.serial===sn:(/^id-/.test(sl)?+i.pid===+sl.slice(3):sl?i.slug===sl:(i.title||i.product_text)===pn))){await post('add_item',{serial:sn,product:pn,slug:sl});j=await get('buyer');} history.replaceState(null,'','/lk/'); }
     $('lkTitle').textContent='Мои товары';$('lkSub').innerHTML='Инструкции, гарантия, уход и&nbsp;запчасти в&nbsp;одном месте.';
     IZI.buyer(body,j,{base:B,info,img:s=>'/assets/3d/katalog/'+encodeURIComponent(s)+'.jpg',post,check:s=>get('check&serial='+encodeURIComponent(s)),reload:()=>buyer()});
     $('lkFoot').innerHTML=IZI.buyerFoot();
@@ -58,7 +59,7 @@
     $('lkTitle').textContent='Кабинет производителя';$('lkSub').innerHTML='Все инструкции, сборки, заявки и&nbsp;покупатели в&nbsp;одном месте.';
     const need=!u.inn||(j.offer&&u.offer_ver!==j.offer);
     const banner=need?`<div class="panel ban"><b>Дополните данные компании.</b> ${j.offer?'Нужны ИНН и&nbsp;согласие с&nbsp;офертой.':'Нужен ИНН.'}<form id="cof"><input class="field" style="width:220px;margin:0" name="inn" inputmode="numeric" placeholder="ИНН" value="${E(u.inn)}" required>${j.offer?`<label class="ag3" style="margin:0"><input type="checkbox" name="offer" value="1" required><span>Принимаю <a class="link" href="${B}oferta/" target="_blank" rel="noopener">оферту</a> и&nbsp;подтверждаю, что могу действовать от&nbsp;имени компании</span></label>`:''}<button class="btn2">Сохранить</button><p class="msg" style="flex-basis:100%"></p></form></div>`:'';
-    IZI.brand(body,j,{info,banner,jobs:jobs('brand',j.products.filter(p=>+p.id),IZI.badge),exportHref:'/api/?a=export',period:d=>{days=d;brand();},status:(id,status)=>post('req_status',{id,status})});
+    IZI.brand(body,j,{info,banner,jobs:jobs('brand',j.products.filter(p=>+p.id),IZI.badge),docs:j.pending?null:docs('brand'),exportHref:'/api/?a=export',period:d=>{days=d;brand();},status:(id,status)=>post('req_status',{id,status})});
     form($('cof'),d=>post('company',d),brand);
     $('lkFoot').innerHTML=IZI.brandFoot();
   }
@@ -68,7 +69,7 @@
     const P=j.products,p=P.find(x=>+x.id===edit)||{};
     const opt=j.brands.filter(b=>+b.approved).map(b=>`<option value="${b.id}" ${+b.id===+p.brand_id?'selected':''}>${E(b.company)}</option>`).join('');
     const none=(n,t)=>`<tr><td colspan="${n}" class="muted emp">${t}</td></tr>`;
-    const tabs=[['jobs','Инструкции',J&&J.need],['leads','Заявки с сайта',j.leads.length],['brands','Производители',j.brands.length],['buyers','Покупатели',c.buyers],['goods','Товары и номера',P.length],['an','Аналитика'],['team','Команда']];
+    const tabs=[['jobs','Инструкции',J&&J.need],['leads','Заявки с сайта',j.leads.length],['brands','Производители',j.brands.length],['buyers','Покупатели',c.buyers],['goods','Товары и номера',P.length],['docs','Документы'],['an','Аналитика'],['team','Команда']];
     body.innerHTML=`<div class="per">${tabs.map(([k,t,n])=>`<button type="button" data-k="${k}" class="${k===sec?'on':''}">${t}${n?' · '+n:''}</button>`).join('')}</div><div id="ad"></div>`;
     const ad=$('ad'),V={
       jobs:()=>'',
@@ -78,9 +79,9 @@
       goods:()=>`<div class="two2" style="margin-top:0"><form class="panel" id="pf"><h2>${p.id?'Изменить товар':'Подключить инструкцию'}</h2><select class="field" name="brand"><option value="">Без производителя (демо)</option>${opt}</select><input class="field" name="title" placeholder="Название товара" value="${E(p.title)}" required><input class="field" name="slug" placeholder="Адрес инструкции, например gril" value="${E(p.slug)}"><input class="field" name="warranty_m" type="number" min="0" max="240" placeholder="Гарантия, месяцев" value="${+p.warranty_m||''}"><textarea class="field" name="care" rows="3" placeholder="Уход: каждый совет с новой строки">${E(p.care)}</textarea><textarea class="field" name="docs" rows="2" placeholder="Документы: Паспорт | https://ссылка">${E(p.docs)}</textarea><textarea class="field" name="shop" rows="2" placeholder="Подойдёт к товару: Чехол | https://ссылка">${E(p.shop)}</textarea><button class="btn2">${p.id?'Сохранить':'Добавить'}</button>${p.id?' <button type="button" class="btn2 ghost" id="pcl">Отмена</button>':''}<p class="msg"></p></form>
         <form class="panel" id="sf"><h2>Серийные номера</h2><select class="field" name="product" required>${P.map(x=>`<option value="${x.id}">${E(x.title)}</option>`).join('')}</select><textarea class="field" name="list" rows="5" placeholder="Номера через пробел или с новой строки" required></textarea><button class="btn2">Загрузить</button><p class="msg"></p></form></div>
         <div class="panel" style="margin-top:16px"><div class="ox"><table class="t"><tr><th>Товар</th><th>Адрес</th><th>Производитель</th><th>Номеров</th><th></th></tr>${P.map(x=>`<tr><td>${E(x.title)}</td><td>${E(x.slug)}</td><td>${E(x.company||'демо')}</td><td>${x.serials}</td><td><button type="button" class="btn2 ghost" data-ed="${x.id}">Изменить</button></td></tr>`).join('')||none(5,'Товаров нет')}</table></div></div>`,
-      an:()=>'<p class="muted">Загружаем…</p>',team:()=>'<p class="muted">Загружаем…</p>'};
+      docs:()=>'',an:()=>'<p class="muted">Загружаем…</p>',team:()=>'<p class="muted">Загружаем…</p>'};
     ad.innerHTML=V[sec]();
-    const JB=jobs('admin',[],n=>{const b=body.querySelector('[data-k=jobs]');if(b)b.textContent='Инструкции'+(n?' · '+n:'');});if(sec==='jobs')ad.append(JB.el);
+    const JB=jobs('admin',[],n=>{const b=body.querySelector('[data-k=jobs]');if(b)b.textContent='Инструкции'+(n?' · '+n:'');});if(sec==='jobs')ad.append(JB.el);if(sec==='docs'){ad.append(docs('admin').el);docs('admin').reload();}
     if(sec==='an'){const an=async()=>{const a=await get('brand&days='+days);IZI.brand(ad,a,{info,period:d=>{days=d;an();},status:(id,status)=>post('req_status',{id,status})});};await an();}
     if(sec==='team')await team(ad);
     body.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sec=b.dataset.k;edit=0;admin();});

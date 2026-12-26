@@ -5,4 +5,6 @@ Disallow: /lk/
 Disallow: /vhod/
 Disallow: /api/
 Disallow: /q/
+Disallow: /d/
+Disallow: /dokumenty/
 Sitemap: https://izi-3d.ru/sitemap.xml

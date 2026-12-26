@@ -46,6 +46,8 @@ function date_ok($d): string { $d = s($d, 10); return preg_match('/^20\d\d-\d\d-
 function product_for(string $serial, string $slug): ?int {
   if ($serial !== '' && ($p = product_by_serial($serial))) return (int)$p['id'];
   if ($slug === '') return null;
+  // со страницы документов приходит номер товара: у него может не быть 3D-инструкции
+  if (preg_match('/^id-(\d+)$/', $slug, $m)) { $q = db()->prepare('SELECT id FROM products WHERE id=?'); $q->execute([(int)$m[1]]); $id = $q->fetchColumn(); return $id ? (int)$id : null; }
   $q = db()->prepare('SELECT id FROM products WHERE slug=? ORDER BY brand_id IS NULL, id DESC'); $q->execute([$slug]);
   $id = $q->fetchColumn(); return $id ? (int)$id : null;
 }
@@ -130,6 +132,7 @@ function serial_norm(string $s): string { return strtoupper(preg_replace('/[^A-Z
 try {
   ensure_admin();
   if (preg_match('/^jobs?(_|$)/', $a)) jobs_api($a, $method);
+  if (preg_match('/^docs?(_|$)/', $a)) docs_api($a, $method);
   switch ($a) {
   case 'me':
     $u = me(); out(['ok' => true, 'user' => $u]);
@@ -217,8 +220,8 @@ try {
   // ---------- покупатель ----------
   case 'buyer':
     $u = need('buyer');
-    $q = db()->prepare('SELECT i.id,i.product_text,i.serial,i.created,i.bought,p.title,p.slug,p.warranty_m,p.care,p.docs,p.shop,b.company,(SELECT COUNT(*) FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id) verified FROM items i LEFT JOIN products p ON p.id=i.product_id LEFT JOIN users b ON b.id=p.brand_id WHERE i.user_id=? ORDER BY i.id DESC');
-    $q->execute([$u['id']]); $items = $q->fetchAll();
+    $q = db()->prepare('SELECT i.id,i.product_id pid,i.product_text,i.serial,i.created,i.bought,p.title,p.slug,p.warranty_m,p.care,p.docs,p.shop,b.company,(SELECT COUNT(*) FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id) verified FROM items i LEFT JOIN products p ON p.id=i.product_id LEFT JOIN users b ON b.id=p.brand_id WHERE i.user_id=? ORDER BY i.id DESC');
+    $q->execute([$u['id']]); $items = $q->fetchAll(); foreach ($items as &$x) $x['files'] = $x['pid'] ? docs_live((int)$x['pid']) : []; unset($x);
     $r = db()->prepare('SELECT r.id,r.part,r.qty,r.status,r.created,COALESCE(p.title,i.product_text) product FROM requests r JOIN items i ON i.id=r.item_id LEFT JOIN products p ON p.id=i.product_id WHERE i.user_id=? ORDER BY r.id DESC');
     $r->execute([$u['id']]);
     $c = db()->prepare('SELECT consent_mail FROM users WHERE id=?'); $c->execute([$u['id']]);

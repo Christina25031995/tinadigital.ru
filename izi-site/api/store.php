@@ -2,6 +2,7 @@
 // izi: где лежит база и как она устроена.
 declare(strict_types=1);
 require_once __DIR__ . '/jobs.php';
+require_once __DIR__ . '/docs.php';
 
 function data_dir(): string {
   if (getenv('IZI_DATA')) return getenv('IZI_DATA');
@@ -34,12 +35,12 @@ function db(): PDO {
     CREATE TABLE IF NOT EXISTS attempts(ip TEXT NOT NULL, ts INTEGER NOT NULL);");
   // новые поля к уже существующей базе
   $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT', 'mute INTEGER'], 'items' => ['bought TEXT'],
-          'products' => ['warranty_m INTEGER', 'care TEXT', 'docs TEXT', 'shop TEXT']];
+          'products' => ['warranty_m INTEGER', 'care TEXT', 'docs TEXT', 'shop TEXT', 'paper TEXT']];
   foreach ($add as $tb => $cols) {
     $have = array_column($p->query("PRAGMA table_info($tb)")->fetchAll(), 'name');
     foreach ($cols as $c) if (!in_array(explode(' ', $c)[0], $have, true)) $p->exec("ALTER TABLE $tb ADD COLUMN $c DEFAULT " . (substr($c, -7) === 'INTEGER' ? '0' : "''"));
   }
-  jobs_schema($p);
+  jobs_schema($p); docs_schema($p);
   return $p;
 }
 // Кому из команды приходят письма о заявках, файлах и правках. Если никому, письма получает владелец.
