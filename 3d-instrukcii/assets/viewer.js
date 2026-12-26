@@ -32,6 +32,10 @@ export const v2 = (x,y) => new THREE.Vector2(x,y);
 export function profileBar(shape, a, b, up){ const len=a.distanceTo(b); const g=new THREE.ExtrudeGeometry(shape,{depth:len,bevelEnabled:false}); return orient(g,a,b,up); }
 // профиль вдоль кривой
 export function profileCurve(shape, curve, steps=48){ return new THREE.ExtrudeGeometry(shape,{steps, bevelEnabled:false, extrudePath:curve}); }
+// развёртка по мировым координатам: рисунок шпона, камня и паркета в реальном масштабе. m: [ширина, высота] в метрах
+export function worldUV(geo,{m,o=[0,0]}){ const p=geo.attributes.position, n=geo.attributes.normal, a=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++){ const x=Math.abs(n.getX(i)), y=Math.abs(n.getY(i)), z=Math.abs(n.getZ(i)); const u=z>=x&&z>=y?p.getX(i):x>=y?p.getZ(i):p.getX(i), v=y>x&&y>z?p.getZ(i):p.getY(i); a[i*2]=(u-o[0])/m[0]; a[i*2+1]=(v-o[1])/m[1]; }
+  geo.setAttribute('uv',new THREE.BufferAttribute(a,2)); }
 export function box(x0,y0,z0,x1,y1,z1){ const g=new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)); g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); return g; }
 export function rod(a, b, r, seg=10){ const g=new THREE.CylinderGeometry(r,r,a.distanceTo(b),seg,1); g.rotateX(Math.PI/2); g.translate(0,0,a.distanceTo(b)/2); return orient(g,a,b); }
 
@@ -115,15 +119,15 @@ export function createViewer(cfg){
   const steps = [{intro:true, title:cfg.introTitle||'Что понадобится', desc:cfg.introText, tools:cfg.tools, parts:[], hw:[]}, ...cfg.steps];
   const N = steps.length;
 
-  // «Выйти» возвращает туда, откуда пришли (каталог, кабинет), а по QR с коробки ведёт на главную
+  // «Закрыть инструкцию» возвращает туда, откуда пришли (каталог, кабинет), а по QR с коробки ведёт на главную
   const HOME='/3d-instrukcii/'; let OUT=HOME; try{ const u=new URL(document.referrer); if(u.origin===location.origin&&u.pathname!==location.pathname) OUT=u.pathname+u.search+u.hash; }catch(e){}
   document.body.insertAdjacentHTML('beforeend', `
   <div id="stage"></div><div id="vrep" class="vrep" hidden></div>
-  <header class="vtop"><a href="/3d-instrukcii/" style="letter-spacing:-.02em;font-size:20px;font-weight:800;text-transform:none" aria-label="izi, на главную">izi</a><a class="out">Выйти</a><div class="prod"><b>${cfg.title}</b> · ${cfg.subtitle}</div></header>
+  <header class="vtop"><a href="/3d-instrukcii/" style="letter-spacing:-.02em;font-size:20px;font-weight:800;text-transform:none" aria-label="izi, на главную">izi</a><a class="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Закрыть инструкцию</a><div class="prod"><b>${cfg.title}</b> · ${cfg.subtitle}</div></header>
   <div class="note">${cfg.note}</div>
   <aside class="vside"><section class="card"><div class="num"><b id="vn"></b><span id="vof"></span></div><div><h2 id="vt"></h2><p id="vd"></p></div></section>
   <section class="tray"><div class="parts" id="vparts"></div><div class="fix" id="vfix"></div><div class="shop" id="vshop"></div></section></aside>
-  <div class="rot"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="30" rx="3"/><path d="M8 30a16 16 0 0 0 16 12M8 30l-2 5M8 30l5 1"/></svg><b>Поверните телефон</b><span>Горизонтально модель крупнее</span><button type="button" id="vport">Смотреть вертикально</button><a class="out">Выйти из инструкции</a></div>
+  <div class="rot"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="30" rx="3"/><path d="M8 30a16 16 0 0 0 16 12M8 30l-2 5M8 30l5 1"/></svg><b>Поверните телефон</b><span>Горизонтально модель крупнее</span><button type="button" id="vport">Смотреть вертикально</button><a class="out">Закрыть инструкцию</a></div>
   <div class="views" role="group" aria-label="Ракурс"><button type="button" data-v="top">Сверху</button><button type="button" data-v="bottom">Снизу</button><button type="button" data-v="pan" aria-pressed="false">Двигать</button><button type="button" data-v="home">Вернуть вид</button></div>
   <div class="rate" id="vrate" hidden></div>
   <div class="hint">Мышь крутит, колесо приближает, правая кнопка двигает. Двойной клик приближает место.</div>
@@ -145,18 +149,20 @@ export function createViewer(cfg){
   stage.appendChild(renderer.domElement);
   const labelR = new CSS2DRenderer(); labelR.domElement.style.cssText='position:absolute;inset:0;pointer-events:none'; stage.appendChild(labelR.domElement);
 
+  // свет сцены: cfg.look меняет настроение, без него всё как раньше
+  const LK = {hemi:.5, sun:1.6, sunColor:0xffffff, from:[.8,2.2,1.2], env:1, ...(cfg.look||{})}; if(cfg.look){ document.body.classList.add('lux'); renderer.shadowMap.type=THREE.PCFShadowMap; if(LK.exposure) renderer.toneMappingExposure=LK.exposure; }
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd0d4d0, 0.5));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd0d4d0, LK.hemi));
+  const sun = new THREE.DirectionalLight(LK.sunColor, LK.sun);
   const SR = cfg.shadowRadius || 3;
-  sun.position.set(SR*0.8, SR*2.2, SR*1.2); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048,2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01;
+  sun.position.set(SR*LK.from[0], SR*LK.from[1], SR*LK.from[2]); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048,2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01; if(cfg.look) sun.shadow.radius = LK.soft||4;
   Object.assign(sun.shadow.camera, {left:-SR,right:SR,top:SR,bottom:-SR,near:0.1,far:SR*8});
   sun.target.position.copy(cfg.center||V()); scene.add(sun, sun.target);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(SR*6,SR*6), new THREE.ShadowMaterial({opacity:.2}));
-  ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; ground.position.copy(cfg.center||V()); ground.position.y=0; scene.add(ground);
+  ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; ground.position.copy(cfg.center||V()); ground.position.y=0; if(LK.ground!==false) scene.add(ground);
 
   const camera = new THREE.PerspectiveCamera(35,1,0.005,100);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -169,7 +175,7 @@ export function createViewer(cfg){
   // материалы
   const ACC = new THREE.Color(0xff6b1a);
   const MAT = {}, SEL = {};
-  for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); SEL[k]=new THREE.MeshStandardMaterial(p); SEL[k].emissive=ACC.clone(); SEL[k].emissiveIntensity=.22; }
+  for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); SEL[k]=new THREE.MeshStandardMaterial(p); SEL[k].emissive=ACC.clone(); SEL[k].emissiveIntensity=.22; if(LK.env!==1){ MAT[k].envMapIntensity=SEL[k].envMapIntensity=p.envMapIntensity??LK.env; } }
   const FMAT = new THREE.MeshStandardMaterial({color:0xd4d8db, metalness:1, roughness:.28});
   const FDARK = new THREE.MeshStandardMaterial({color:0x222222, metalness:.5, roughness:.6});
   const FHOLE = new THREE.MeshBasicMaterial({color:0x0b0b0b}); const FRIM = new THREE.MeshStandardMaterial({color:0xb8bec3, metalness:.9, roughness:.3});
@@ -180,7 +186,7 @@ export function createViewer(cfg){
   const api = {
     V, THREE,
     part(geo, step, o={}){ // step: индекс в cfg.steps (0..)
-      const s = step+1, mesh = new THREE.Mesh(geo, MAT[o.mat||'base']); mesh.castShadow=true; mesh.receiveShadow=true; mesh.visible=false; scene.add(mesh);
+      const s = step+1, mt=MAT[o.mat||'base']; if(mt.map&&mt.map.userData.m) worldUV(geo,mt.map.userData); const mesh = new THREE.Mesh(geo, mt); mesh.castShadow=true; mesh.receiveShadow=true; mesh.visible=false; scene.add(mesh);
       geo.computeBoundingBox(); const c=V(); geo.boundingBox.getCenter(c);
       const p={mesh, step:s, center:c, mk:o.mk||null, mat:o.mat||'base', move:o.move||null, group:o.group||null, label:null, screw:o.screw||null, delay:o.delay||0, view:o.view||null, main:!!o.label, only:!!o.only, show:o.show||null, off:o.off||null, base:false};
       if(o.label && o.mk){ const d=document.createElement('div'); d.className='lbl'; d.textContent=o.mk; p.label=new CSS2DObject(d); p.label.visible=false; scene.add(p.label); }
@@ -488,7 +494,7 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122702').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122703').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);

@@ -6,13 +6,14 @@
 <title>3D-инструкция: дверцы кухонного шкафа, навеска и регулировка | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122702">
+<link rel="stylesheet" href="../assets/viewer.css?v=122703">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122702';
-import {M4, HI, ease, tr, join, rbox, hingeY, frame, driver, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122702';
+import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122703';
+import {M4, HI, ease, tr, join, rbox, hingeY, frame, driver, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122703';
+import {veneer, chevron, plaster, marble, view} from '../assets/lux.js?v=122703';
 /* Регулировка как часть основной инструкции: шаги 1–2 навеска, дальше регулировка. Её же можно открыть отдельно (?why=).
    Четырёхшарнирная петля и подъёмник показаны обобщённо, сторону вращения уточняем по фурнитуре фабрики. */
 const W=.6, T=.016, D=.30, YB=1.40, YT=2.12, YR=1.76, DZ=.002, DT=.016, G=.0015, HY=[2.02,1.50], OP=100*Math.PI/180;
@@ -61,7 +62,8 @@ createViewer({ register:true, spin:false, detailFromBolt:true, detailDist:.3,
       const J=V(-W+T+.010+k*.007,y,-.006-k*.004).add(H), L=V(-W+.020+k*.010,y,DZ-.003).applyMatrix4(doorA(c,t)), d=V().subVectors(L,J); return frame(J,d).multiply(new M4().makeScale(1,1,Math.max(.004,d.length()))); }
     if(g==='lift'){ const J=V(W-T-.033,YT-.075,-.085), L=V(W-T-.033,YT-.150,DZ-.012).applyMatrix4(doorC(c,t)), d=V().subVectors(L,J); return frame(J,d).multiply(new M4().makeScale(1,1,d.length())); }
     return null; },
-  materials:{ ...HI, base:{color:0x1f5876,roughness:.55}, body:{color:0xc99a68,roughness:.6}, back:{color:0xb98a5a,roughness:.8}, wall:{color:0xe6d3bb,roughness:.95}, handle:{color:0xb98a3a,metalness:.6,roughness:.4}, plastic:{color:0xb4babd,roughness:.5}, shelf:{color:0xc99a68,roughness:.6} },
+  look:{hemi:.28, sun:2.5, sunColor:0xfff1de, from:[-.55,1.5,1.7], env:.62, exposure:1.0, soft:5, ground:false},
+  materials:{ ...HI, steel:{...HI.steel,envMapIntensity:1.05}, zinc:{...HI.zinc,envMapIntensity:1}, base:{map:veneer(0x2a1b11,0x523a28,0x806049,{m:[1.2,.72],o:[-.6,1.4],leaf:.3,px:[1200,720],seed:6}),roughness:.5}, body:{color:0x3a3c3e,roughness:.6}, back:{color:0x45474a,roughness:.75}, wall:{map:marble(0xe6e1d9,0x8a8177),roughness:.3}, handle:{color:0xd2ae76,metalness:.8,roughness:.34,envMapIntensity:1.25}, plastic:{color:0x9da2a5,roughness:.5}, shelf:{color:0x3a3c3e,roughness:.6} },
   build(api){
     const P=(g,o={})=>api.part(g,-1,{move:V(),...o}), S=(n,g,o={})=>api.part(g,n-1,{move:V(),only:true,...o});
     P(box(-1.0,1.05,-D-.03,1.0,2.45,-D-.004),{mat:'wall'});

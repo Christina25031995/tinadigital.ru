@@ -6,13 +6,14 @@
 <title>3D-инструкция: регулировка пластикового окна | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122702">
+<link rel="stylesheet" href="../assets/viewer.css?v=122703">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122702';
-import {M4, HI, ease, tr, join, rbox, hingeY, frame, hexKey, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122702';
+import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122703';
+import {M4, HI, ease, tr, join, rbox, hingeY, frame, hexKey, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122703';
+import {veneer, chevron, plaster, marble, view} from '../assets/lux.js?v=122703';
 /* Поворотно-откидная створка. Ключ 4 мм, направления и метка зима/лето — по открытым описаниям регулировки распространённой фурнитуры.
    Сдвиг створки в анимации увеличен. Комната со стороны +Z, створка открывается на зрителя, петли справа. */
 const HW=0.36, Y0=0.90, Y1=2.16, OV=0.014, ZF=0.022, PX=HW+0.013, PZ=0.030, OPEN=100*Math.PI/180;
@@ -59,14 +60,15 @@ createViewer({ register:true, spin:false,
     if(g==='wind') return tr(0,0,0.016*Math.sin(Math.min(t,60)*4));
     if(g==='paper') return tr(-0.05*ease(t,2.2,3.4)-0.05*ease(t,4.2,5.4),0,0);
     return null; },
-  materials:{ ...HI, base:{color:0xeceff0,roughness:.38}, frame:{color:0xdfe3e5,roughness:.42}, wall:{color:0xcf8f6d,roughness:.95}, sill:{color:0xb87a48,roughness:.4}, rubber:{color:0x1b1c1d,roughness:.85},
-    glass:{color:0x9fc6dc,transparent:true,opacity:.22,roughness:.08,metalness:.1,depthWrite:false}, sky:{color:0x8fc6e8,roughness:1}, cap:{color:0xaab2b7,roughness:.5} },
+  look:{hemi:.28, sun:2.5, sunColor:0xfff1de, from:[-.55,1.5,1.7], env:.62, exposure:1.0, soft:5, ground:false},
+  materials:{ ...HI, steel:{...HI.steel,envMapIntensity:1.05}, zinc:{...HI.zinc,envMapIntensity:1}, base:{color:0x303335,roughness:.5,metalness:.15}, frame:{color:0x292b2d,roughness:.55,metalness:.15}, wall:{map:plaster(0xcdc4b7),roughness:.96}, sill:{map:marble(0xe9e5de,0x8f877c,{m:[1,.7],o:[-.5,0],px:[640,448]}),roughness:.28}, rubber:{color:0x111213,roughness:.85},
+    glass:{color:0xbfd0d4,transparent:true,opacity:.14,roughness:.05,metalness:.1,depthWrite:false}, sky:{map:view(),roughness:1}, cap:{color:0x4a4d50,metalness:.5,roughness:.4}, lock:{color:0xd0d3d5,metalness:.9,roughness:.3,envMapIntensity:1.1} },
   build(api){
     const P=(g,o={})=>api.part(g,-1,{move:V(),...o}), S=(n,g,o={})=>api.part(g,n-1,{move:V(),only:true,...o}), L={group:'sash'};
     const X=HW+.050, Z0=-.075;
     P(box(-X-.3,.5,-.62,X+.3,2.5,-.60),{mat:'sky',show:(t,c)=>c!==2});
     // стена с проёмом, подоконник, рама
-    [-1,1].forEach(s=>P(box(s*X,.35,-.20,s*(X+.45),2.62,-.004),{mat:'wall'})); P(box(-X,Y1+.05,-.20,X,2.62,-.004),{mat:'wall'}); P(box(-X,.35,-.20,X,Y0-.05,-.004),{mat:'wall'});
+    [-1,1].forEach(s=>P(box(s*X,.35,-.20,s*(X+.62),2.62,-.004),{mat:'wall'})); P(box(-X,Y1+.05,-.20,X,2.62,-.004),{mat:'wall'}); P(box(-X,.35,-.20,X,Y0-.05,-.004),{mat:'wall'});
     P(rbox(-X-.06,Y0-.078,-.02,X+.06,Y0-.052,.17,.006),{mat:'sill'});
     const ring=(x0,y0,x1,y1,w,z0,z1)=>join(box(x0,y0,z0,x0+w,y1,z1),box(x1-w,y0,z0,x1,y1,z1),box(x0+w,y0,z0,x1-w,y0+w,z1),box(x0+w,y1-w,z0,x1-w,y1,z1));
     P(ring(-X,Y0-.05,X,Y1+.05,.050-.006,Z0,.002),{mat:'frame'}); P(ring(-HW-.006,Y0-.006,HW+.006,Y1+.006,.026,Z0,-.034),{mat:'frame'});
@@ -78,7 +80,7 @@ createViewer({ register:true, spin:false,
     // фурнитура по торцу створки
     P(join(box(-HW-.0016,Y0+.05,ZF-.042,-HW,Y1-.05,ZF-.022),box(-HW+.05,Y0-.0016,ZF-.042,HW-.05,Y0,ZF-.022),box(-HW+.05,Y1,ZF-.042,HW-.05,Y1+.0016,ZF-.022)),{mat:'steel',...L});
     // ручка
-    const hx=-HW+.028, hy=1.55; P(join(rbox(hx-.015,hy-.034,ZF,hx+.015,hy+.034,ZF+.011,.004),rod(V(hx,hy,ZF+.01),V(hx,hy,ZF+.038),.0085,20),rbox(hx-.010,hy-.125,ZF+.030,hx+.010,hy+.011,ZF+.046,.006)),{mat:'base',...L});
+    const hx=-HW+.028, hy=1.55; P(join(rbox(hx-.015,hy-.034,ZF,hx+.015,hy+.034,ZF+.011,.004),rod(V(hx,hy,ZF+.01),V(hx,hy,ZF+.038),.0085,20),rbox(hx-.010,hy-.125,ZF+.030,hx+.010,hy+.011,ZF+.046,.006)),{mat:'lock',...L});
     // нижняя петля: угловая часть на створке, опора на раме, накладка
     const hyb=Y0-.012, W4=V(PX,hyb+.066,PZ);
     P(join(rod(V(PX,hyb-.030,PZ),V(PX,hyb+.004,PZ),.0085,28),box(PX-.001,hyb-.026,.002,PX+.020,hyb+.000,PZ+.004)),{mat:'steel'});

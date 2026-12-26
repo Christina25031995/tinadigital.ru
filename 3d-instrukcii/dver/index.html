@@ -6,13 +6,14 @@
 <title>3D-инструкция: регулировка входной двери | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122702">
+<link rel="stylesheet" href="../assets/viewer.css?v=122703">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122702';
-import {M4, HI, ease, tr, join, rbox, hingeY, frame, hexKey, driver, spanner, nutHex, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122702';
+import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122703';
+import {M4, HI, ease, tr, join, rbox, hingeY, frame, hexKey, driver, spanner, nutHex, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122703';
+import {veneer, chevron, plaster, marble, view} from '../assets/lux.js?v=122703';
 /* Скрытые петли: ход и порядок по открытой инструкции производителя петель (высота ±2,5 мм, вбок ±1,5 мм, глубина ±1 мм,
    гайки А, винт В, винты С, порядок петель сверху вниз). Автоматический порог: врезной, две регулировки (вылет кнопкой, наклон латунным винтом).
    Сдвиг полотна в анимации увеличен, чтобы его было видно. */
@@ -72,15 +73,17 @@ createViewer({ register:true, spin:false,
     if(g==='wind') return tr(0,0,0.018*Math.sin(Math.min(t,60)*4));
     if(g==='paper') return tr(-0.05*ease(t,2.2,3.4)-0.05*ease(t,4.2,5.4),0,0);
     return null; },
-  materials:{ ...HI,
-    base:{color:0xa8683a,roughness:.6}, groove:{color:0x74431f,roughness:.8}, core:{color:0x8f979d,metalness:.55,roughness:.45}, out:{color:0x1c5a48,metalness:.4,roughness:.55},
-    frame:{color:0x1f6350,metalness:.5,roughness:.45}, rubber:{color:0x191a1b,roughness:.85}, wall:{color:0xe2cfb4,roughness:.95}, floor:{color:0xc8a57c,roughness:.7},
-    alu:{color:0xc9ced2,metalness:.9,roughness:.35}, ghost:{color:0xa8683a,transparent:true,opacity:.28,roughness:.2,depthWrite:false}, wood:{color:0xd9a35f,roughness:.8} },
+  look:{hemi:.28, sun:2.5, sunColor:0xfff1de, from:[-.55,1.5,1.7], env:.62, exposure:1.0, soft:5},
+  materials:{ ...HI, steel:{...HI.steel,envMapIntensity:1.05}, zinc:{...HI.zinc,envMapIntensity:1},
+    base:{map:veneer(0x2a1b11,0x523a28,0x806049),roughness:.52}, groove:{color:0xd2ae76,metalness:.55,roughness:.4,envMapIntensity:1.2}, core:{color:0x54575a,metalness:.6,roughness:.45}, out:{color:0x7a7065,metalness:.2,roughness:.6},
+    frame:{color:0x33363a,metalness:.3,roughness:.5}, rubber:{color:0x141516,roughness:.85}, wall:{map:plaster(0xc9c0b3),roughness:.96}, skirt:{color:0xc4bbae,roughness:.7}, floor:{map:chevron(0x8d6b4b,0xc6a57f),roughness:.5},
+    alu:{color:0xc9ced2,metalness:.9,roughness:.35}, ghost:{color:0x6b4630,transparent:true,opacity:.28,roughness:.2,depthWrite:false}, wood:{color:0xd8b98d,roughness:.8}, lock:{color:0xd2ae76,metalness:.8,roughness:.34,envMapIntensity:1.25} },
   build(api){
     const P=(g,o={})=>api.part(g,-1,{move:V(),...o}), S=(step,g,o={})=>api.part(g,step-1,{move:V(),only:true,...o}), L={group:'leaf'};
     // стена, пол, короб
-    [-1,1].forEach(s=>P(box(s*(HW+G+.055),0,-0.17,s*(HW+G+.42),2.42,-0.012),{mat:'wall'})); P(box(-(HW+G+.055),Y1+G+.055,-0.17,HW+G+.055,2.42,-0.012),{mat:'wall'});
-    P(box(-1.05,-0.03,-0.75,1.25,-0.0008,1.15),{mat:'floor'});
+    [-1,1].forEach(s=>P(box(s*(HW+G+.055),0,-0.17,s<0?-1.05:1.25,2.5,-0.012),{mat:'wall'})); P(box(-(HW+G+.055),Y1+G+.055,-0.17,HW+G+.055,2.5,-0.012),{mat:'wall'});
+    P(box(-1.05,0,-.012,-(HW+G+.06),.09,-.002),{mat:'skirt'}); P(box(HW+G+.06,0,-.012,1.25,.09,-.002),{mat:'skirt'});
+    P(box(-1.05,-0.03,-0.17,1.25,-0.0008,1.15),{mat:'floor'});
     [-1,1].forEach(s=>{ P(box(s*(HW+G),0,-0.115,s*(HW+G+.06),Y1+G+.06,0),{mat:'frame'}); P(box(s*(HW-.013),0,-0.115,s*(HW+G),Y1+G,-0.079),{mat:'frame'}); P(box(s*(HW-.011),0.004,-0.079,s*(HW-.001),Y1,-0.0705),{mat:'rubber'}); });
     P(box(-HW-G,Y1+G,-0.115,HW+G,Y1+G+.06,0),{mat:'frame'}); P(box(-HW-G,Y1-.013,-0.115,HW+G,Y1+G,-0.079),{mat:'frame'}); P(box(-HW,Y1-.011,-0.079,HW,Y1-.001,-0.0705),{mat:'rubber'});
     // полотно: нижние 9 см отдельно, чтобы показать порог насквозь
@@ -88,11 +91,11 @@ createViewer({ register:true, spin:false,
     P(box(-HW,YC,-0.060,HW,Y1,-0.011),{mat:'core',...L}); P(rbox(-HW,YC,-0.011,HW,Y1,0,.002),{...L}); P(box(-HW,YC,-0.070,HW,Y1,-0.060),{mat:'out',...L});
     P(box(-HW,Y0,-0.060,HW,YC,-0.011),{mat:'core',show:solid,...L}); P(box(-HW,Y0,-0.011,HW,YC,0),{show:solid,...L}); P(box(-HW,Y0,-0.070,HW,YC,-0.060),{mat:'out',...L});
     P(box(-HW,Y0,-0.060,HW,YC,0),{mat:'ghost',show:xr,...L});
-    [[-.31,.2,.31,.93],[-.31,1.13,.31,1.92]].forEach(([a,b,c,d])=>{ const w=.007,z0=-.001,z1=.0004; P(join(box(a,b,z0,c,b+w,z1),box(a,d-w,z0,c,d,z1),box(a,b,z0,a+w,d,z1),box(c-w,b,z0,c,d,z1)),{mat:'groove',...L}); });
+    [.52,1.0,1.48].forEach(y=>P(join(box(y===1?-HW+.105:-HW+.001,y-.002,-.001,HW-.001,y+.002,.0003)),{mat:'groove',...L}));
     // ручка и замок
     const lx=-HW+.062; const ros=new THREE.CylinderGeometry(.026,.026,.009,40); ros.rotateX(Math.PI/2); ros.translate(lx,1.0,.0045);
-    P(join(ros,rod(V(lx,1.0,.006),V(lx,1.0,.05),.009,20),rod(V(lx-.004,1.0,.05),V(lx+.115,1.0,.05),.0085,20)),{mat:'steel',...L});
-    const r2=new THREE.CylinderGeometry(.024,.024,.007,40); r2.rotateX(Math.PI/2); r2.translate(lx,.9,.0035); P(join(r2,box(lx-.004,.882,.007,lx+.004,.918,.0095)),{mat:'steel',...L});
+    P(join(ros,rod(V(lx,1.0,.006),V(lx,1.0,.05),.009,20),rod(V(lx-.004,1.0,.05),V(lx+.115,1.0,.05),.0085,20)),{mat:'lock',...L});
+    const r2=new THREE.CylinderGeometry(.024,.024,.007,40); r2.rotateX(Math.PI/2); r2.translate(lx,.9,.0035); P(join(r2,box(lx-.004,.882,.007,lx+.004,.918,.0095)),{mat:'lock',...L});
     P(join(box(-HW-.0012,.82,-.047,-HW,1.12,-.023),box(-HW-.011,.985,-.043,-HW,1.015,-.027)),{mat:'steel',...L});
     // скрытые петли
     const eL=V(1,0,0), eJ=V(-1,0,0), JX=HW+G;
