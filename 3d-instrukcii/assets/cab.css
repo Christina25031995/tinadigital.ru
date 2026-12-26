@@ -148,3 +148,7 @@ table.t{ width:100%; border-collapse:collapse; font-size:14px; }
 .dz b span{ display:inline; margin:0; } .dz .tm2{ display:none; } @media (pointer:coarse),(max-width:600px){ .dz .dm{ display:none; } .dz .tm2{ display:inline; } }
 .bts{ display:flex; flex-wrap:wrap; gap:8px; }
 .side button{ gap:8px; }
+/* админка: разделы переносятся на новую строку, «Команда» на телефоне карточками */
+.per{ flex-wrap:wrap; } .per button{ white-space:nowrap; }
+.tm .btn2{ margin:1px 6px 6px 1px; } .tm label{ white-space:nowrap; }
+@media (max-width:700px){ .tm tr:first-child{ display:none; } .tm,.tm tbody,.tm tr,.tm td{ display:block; width:auto; } .tm tr{ padding:12px 0; border-bottom:1px solid var(--hair); } .tm td{ border:0; padding:4px 0; } }

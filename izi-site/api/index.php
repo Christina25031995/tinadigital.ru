@@ -31,7 +31,7 @@ function mail_to(string $to, string $subj, string $text): void {
   $host = 'izi-3d.ru';
   @mail($to, '=?UTF-8?B?' . base64_encode($subj) . '?=', $text, "From: izi <noreply@$host>\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit", "-fnoreply@$host");
 }
-function notify(string $subj, string $text): void { mail_to(NOTIFY, str_replace(["\r", "\n"], ' ', $subj), $text); }
+function notify(string $subj, string $text): void { foreach (staff_emails(NOTIFY) as $to) mail_to($to, str_replace(["\r", "\n"], ' ', $subj), $text); }
 
 function phone_ok(string $p): ?string { $d = preg_replace('/\D/', '', $p); if (strlen($d) === 11 && $d[0] === '8') $d[0] = '7'; if (strlen($d) === 10) $d = '7' . $d; return strlen($d) >= 11 && strlen($d) <= 15 ? '+' . $d : null; }
 function inn_ok(string $i): bool {
@@ -94,7 +94,14 @@ session_start();
 function me(): ?array {
   if (empty($_SESSION['uid'])) return null;
   $q = db()->prepare('SELECT id,role,email,name,company,approved,phone,city,inn,offer_ver FROM users WHERE id=?'); $q->execute([$_SESSION['uid']]);
-  return $q->fetch() ?: null;
+  $u = $q->fetch(); if (!$u) return null;
+  $u['owner'] = $u['role'] === 'admin' && $u['email'] === ADMIN_EMAIL; return $u;
+}
+function owner(): array { $u = need('admin'); if (!$u['owner']) err('Это может сделать только владелец', 403); return $u; }
+// Ссылка для установки пароля. $hours: сколько работает (сама проверка в reset считает час от ts).
+function pass_link(int $id, int $hours): string {
+  $tk = bin2hex(random_bytes(32)); db()->prepare('INSERT INTO resets(hash,user_id,ts) VALUES(?,?,?)')->execute([hash('sha256', $tk), $id, time() + ($hours - 1) * 3600]);
+  return "https://izi-3d.ru/vhod/#reset=$tk";
 }
 function need(string $role): array {
   $u = me(); if (!$u) err('Войдите в кабинет', 401);
@@ -186,18 +193,18 @@ try {
     if ($method !== 'POST') err('Только POST', 405);
     throttle(); attempt(); $email = strtolower(s(body()['email'] ?? '', 120)); if (!filter_var($email, FILTER_VALIDATE_EMAIL)) err('Проверьте email');
     db()->prepare('DELETE FROM resets WHERE ts < ?')->execute([time() - 3600]);
-    $q = db()->prepare("SELECT id FROM users WHERE email=? AND role<>'admin'"); $q->execute([$email]); $id = (int)$q->fetchColumn();
+    $q = db()->prepare("SELECT id FROM users WHERE email=? AND email<>?"); $q->execute([$email, ADMIN_EMAIL]); $id = (int)$q->fetchColumn();
     $q = db()->prepare('SELECT COUNT(*) FROM resets WHERE user_id=?'); $q->execute([$id]);
     if ($id && (int)$q->fetchColumn() < 3) {
-      $tk = bin2hex(random_bytes(32)); db()->prepare('INSERT INTO resets(hash,user_id,ts) VALUES(?,?,?)')->execute([hash('sha256', $tk), $id, time()]);
-      mail_to($email, 'izi: новый пароль', "Чтобы задать новый пароль для кабинета izi, откройте ссылку:\n\nhttps://izi-3d.ru/vhod/#reset=$tk\n\nСсылка работает один час и только один раз. Если вы не просили новый пароль, ничего не делайте: старый продолжит работать.");
+      $link = pass_link($id, 1);
+      mail_to($email, 'izi: новый пароль', "Чтобы задать новый пароль для кабинета izi, откройте ссылку:\n\n$link\n\nСсылка работает один час и только один раз. Если вы не просили новый пароль, ничего не делайте: старый продолжит работать.");
     }
     out(['ok' => true]);
 
   case 'reset':
     if ($method !== 'POST') err('Только POST', 405);
     throttle(); $b = body(); if (mb_strlen((string)($b['password'] ?? '')) < 8) err('Пароль не короче 8 символов');
-    $q = db()->prepare("SELECT r.user_id FROM resets r JOIN users u ON u.id=r.user_id WHERE r.hash=? AND r.ts >= ? AND u.role<>'admin'"); $q->execute([hash('sha256', (string)($b['token'] ?? '')), time() - 3600]); $id = (int)$q->fetchColumn();
+    $q = db()->prepare("SELECT r.user_id FROM resets r JOIN users u ON u.id=r.user_id WHERE r.hash=? AND r.ts >= ? AND u.email<>?"); $q->execute([hash('sha256', (string)($b['token'] ?? '')), time() - 3600, ADMIN_EMAIL]); $id = (int)$q->fetchColumn();
     if (!$id) { attempt(); err('Ссылка устарела или уже использована. Запросите новую.'); }
     db()->prepare('UPDATE users SET pass=? WHERE id=?')->execute([password_hash((string)$b['password'], PASSWORD_DEFAULT), $id]);
     db()->prepare('DELETE FROM resets WHERE user_id=?')->execute([$id]); login_user($id); out(['ok' => true]);
@@ -328,6 +335,37 @@ try {
     if (is_file($lf)) foreach (array_slice(array_reverse(file($lf, FILE_IGNORE_NEW_LINES)), 0, 100) as $l) { $c = explode("\t", $l) + array_fill(0, 6, ''); $leads[] = ['ts' => $c[0], 'kind' => $c[1], 'company' => $c[2], 'product' => $c[3], 'contact' => $c[4], 'name' => $c[5]]; }
     out(['ok' => true, 'user' => me(), 'brands' => $brands, 'products' => $products, 'counts' => $counts, 'buyers' => $buyers, 'leads' => $leads]);
 
+  // ---------- команда ----------
+  case 'team':
+    $u = need('admin'); $q = db()->prepare("SELECT id,name,email,mute,pass<>'' ready,email=? owner FROM users WHERE role='admin' ORDER BY owner DESC, id"); $q->execute([ADMIN_EMAIL]);
+    out(['ok' => true, 'me' => $u['id'], 'owner' => $u['owner'], 'team' => $q->fetchAll()]);
+
+  case 'team_add':
+    if ($method !== 'POST') err('Только POST', 405);
+    owner(); $b = body(); $email = strtolower(s($b['email'] ?? '', 120)); $name = s($b['name'] ?? '', 60);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) err('Проверьте email'); if ($email === ADMIN_EMAIL) err('Это ваш адрес');
+    $q = db()->prepare('SELECT id,role FROM users WHERE email=?'); $q->execute([$email]); $x = $q->fetch();
+    if ($x && $x['role'] === 'brand') err('На эту почту открыт кабинет производителя. Укажите другую.');
+    if ($x && $x['role'] === 'buyer' && empty($b['force'])) out(['ok' => false, 'buyer' => true, 'error' => 'На эту почту открыт кабинет покупателя.']);
+    if ($x) { $id = (int)$x['id']; if ($x['role'] === 'buyer') db()->prepare("UPDATE users SET role='admin',approved=1,name=?,pass='' WHERE id=?")->execute([$name, $id]); }
+    else { if ($name === '') err('Напишите имя'); db()->prepare("INSERT INTO users(role,email,pass,name,approved,created) VALUES('admin',?,'',?,1,?)")->execute([$email, $name, now()]); $id = (int)db()->lastInsertId(); }
+    db()->prepare('DELETE FROM resets WHERE user_id=?')->execute([$id]);
+    mail_to($email, 'izi: ваш вход в админку', "Вас добавили в команду izi. Задайте пароль по ссылке, и админка сразу откроется:\n\n" . pass_link($id, 72) . "\n\nСсылка работает три дня и один раз. Потом входите на https://izi-3d.ru/vhod/ с этой почтой.");
+    out(['ok' => true]);
+
+  case 'team_mute':
+    if ($method !== 'POST') err('Только POST', 405);
+    $u = need('admin'); $b = body(); $id = (int)($b['id'] ?? 0); if (!$u['owner'] && $id !== (int)$u['id']) err('Это может сделать только владелец', 403);
+    db()->prepare("UPDATE users SET mute=? WHERE id=? AND role='admin'")->execute([empty($b['on']) ? 1 : 0, $id]); out(['ok' => true]);
+
+  case 'team_del':
+    if ($method !== 'POST') err('Только POST', 405);
+    owner(); $id = (int)(body()['id'] ?? 0); $q = db()->prepare("SELECT 1 FROM users WHERE id=? AND role='admin' AND email<>?"); $q->execute([$id, ADMIN_EMAIL]); if (!$q->fetch()) err('Не найдено', 404);
+    db()->prepare('DELETE FROM resets WHERE user_id=?')->execute([$id]);
+    // раньше был покупателем с товарами: возвращаем кабинет покупателя, а не удаляем
+    $q = db()->prepare('SELECT 1 FROM items WHERE user_id=?'); $q->execute([$id]);
+    db()->prepare($q->fetch() ? "UPDATE users SET role='buyer' WHERE id=?" : 'DELETE FROM users WHERE id=?')->execute([$id]); out(['ok' => true]);
+
   case 'approve':
     if ($method !== 'POST') err('Только POST', 405);
     need('admin'); $b = body();
@@ -356,7 +394,7 @@ try {
 
   case 'del_user':
     if ($method !== 'POST') err('Только POST', 405);
-    need('admin'); $id = (int)(body()['id'] ?? 0);
+    owner(); $id = (int)(body()['id'] ?? 0);
     jobs_wipe_user($id); $pdo = db(); $pdo->beginTransaction();
     $pdo->prepare('DELETE FROM requests WHERE item_id IN (SELECT id FROM items WHERE user_id=?)')->execute([$id]);
     $pdo->prepare('DELETE FROM resets WHERE user_id=?')->execute([$id]);

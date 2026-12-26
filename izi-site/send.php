@@ -1,5 +1,5 @@
 <?php
-// Заявка с сайта izi → почта Тины. Адрес получателя только здесь, на сервере.
+// Заявка с сайта izi → почта команды (раздел «Команда» в админке).
 header('Content-Type: application/json; charset=utf-8');
 $o = $_SERVER['HTTP_ORIGIN'] ?? ''; if (in_array($o, ['https://tinadigital.ru', 'https://izi-3d.ru', 'http://izi-3d.ru'])) header('Access-Control-Allow-Origin: ' . $o);
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !empty($_POST['site'])) { echo '{"ok":false}'; exit; }
@@ -20,6 +20,8 @@ $host = preg_replace('/[^a-z0-9.-]/i', '', $_SERVER['HTTP_HOST'] ?? 'izi-3d.ru')
 $body = "$kind izi\n\nКомпания: $company\nТовар: $product\nКонтакт: $contact\nИмя: $name\n\nСтраница: " . ($_SERVER['HTTP_REFERER'] ?? '') . "\nВремя: " . date('d.m.Y H:i');
 $subj = '=?UTF-8?B?' . base64_encode("izi: $kind, $company") . '?=';
 $hdr = "From: izi <noreply@$host>\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit";
-$ok = mail('belovachristina@mail.ru', $subj, $body, $hdr, "-fnoreply@$host");
+$to = ['belovachristina@mail.ru'];
+if (is_file(__DIR__ . '/api/store.php')) try { require __DIR__ . '/api/store.php'; $to = staff_emails($to[0]); } catch (Throwable $e) { error_log('izi send: ' . $e->getMessage()); }
+$ok = false; foreach ($to as $t) $ok = (PHP_SAPI === 'cli-server' ? (bool)file_put_contents(data_dir() . '/mail.log', "TO $t\n$body\n----\n", FILE_APPEND) : mail($t, $subj, $body, $hdr, "-fnoreply@$host")) || $ok;
 @file_put_contents(__DIR__ . '/.leads.log', date('c') . "\t$kind\t$company\t$product\t$contact\t$name\n", FILE_APPEND);
 echo json_encode(['ok' => (bool)$ok]);

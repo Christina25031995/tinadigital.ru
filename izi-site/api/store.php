@@ -33,7 +33,7 @@ function db(): PDO {
     CREATE TABLE IF NOT EXISTS resets(hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, ts INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS attempts(ip TEXT NOT NULL, ts INTEGER NOT NULL);");
   // новые поля к уже существующей базе
-  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT'], 'items' => ['bought TEXT'],
+  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT', 'mute INTEGER'], 'items' => ['bought TEXT'],
           'products' => ['warranty_m INTEGER', 'care TEXT', 'docs TEXT', 'shop TEXT']];
   foreach ($add as $tb => $cols) {
     $have = array_column($p->query("PRAGMA table_info($tb)")->fetchAll(), 'name');
@@ -41,4 +41,9 @@ function db(): PDO {
   }
   jobs_schema($p);
   return $p;
+}
+// Кому из команды приходят письма о заявках, файлах и правках. Если никому, письма получает владелец.
+function staff_emails(string $owner): array {
+  try { $e = db()->query("SELECT email FROM users WHERE role='admin' AND mute=0 AND pass<>''")->fetchAll(PDO::FETCH_COLUMN); } catch (Throwable $x) { error_log('izi staff: ' . $x->getMessage()); $e = []; }
+  return $e ?: [$owner];
 }
