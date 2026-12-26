@@ -49,12 +49,6 @@ function docs_api(string $a, string $method): void {
     foreach ($ps as &$p) { $q->execute([$p['id']]); $p['files'] = $q->fetchAll(); } unset($p);
     out(['ok' => true, 'products' => $ps]);
 
-  case 'doc_product':
-    // Товар без 3D-инструкции: только документы и гарантия.
-    if ($adm) err('Нет доступа', 403); $t = s(body()['title'] ?? '', 150); if ($t === '') err('Напишите название товара');
-    $q = db()->prepare('SELECT COUNT(*) FROM products WHERE brand_id=?'); $q->execute([$u['id']]); if ((int)$q->fetchColumn() >= 300) err('Слишком много товаров. Напишите нам, увеличим.');
-    db()->prepare('INSERT INTO products(brand_id,title,created) VALUES(?,?,?)')->execute([$u['id'], $t, now()]); out(['ok' => true, 'id' => (int)db()->lastInsertId()]);
-
   case 'doc_info':
     $b = body(); $pid = $prod($b['product'] ?? 0);
     db()->prepare('UPDATE products SET warranty_m=?, care=?, paper=? WHERE id=?')->execute([max(0, min(240, (int)($b['warranty_m'] ?? 0))), txt($b['care'] ?? '', 2000), s($b['paper'] ?? '', 150), $pid]); out(['ok' => true]);

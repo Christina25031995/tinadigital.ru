@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
-<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12261441">
-<link rel="stylesheet" href="/3d-instrukcii/assets/cab.css?v=12261441">
+<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12261445">
+<link rel="stylesheet" href="/3d-instrukcii/assets/cab.css?v=12261445">
 </head>
 <body class="cab">
 <header class="ctop">
@@ -22,11 +22,11 @@
   <div id="lkBody"><p class="muted">Загружаем…</p></div>
 </div>
 <div id="lkFoot"></div>
-<script src="/3d-instrukcii/assets/cab.js?v=12261441"></script>
-<script src="/3d-instrukcii/assets/qr.js?v=12261441"></script>
-<script src="/3d-instrukcii/assets/jobs-api.js?v=12261441"></script>
-<script src="/3d-instrukcii/assets/jobs.js?v=12261441"></script>
-<script src="/3d-instrukcii/assets/docs.js?v=12261441"></script>
+<script src="/3d-instrukcii/assets/cab.js?v=12261445"></script>
+<script src="/3d-instrukcii/assets/qr.js?v=12261445"></script>
+<script src="/3d-instrukcii/assets/jobs-api.js?v=12261445"></script>
+<script src="/3d-instrukcii/assets/jobs.js?v=12261445"></script>
+<script src="/3d-instrukcii/assets/docs.js?v=12261445"></script>
 <script>(()=>{
   if(!/izi-3d\.ru$/.test(location.hostname)&&!/^localhost|127\./.test(location.hostname)){location.replace('https://izi-3d.ru/lk/'+location.search);return;}
   if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search);return;}
@@ -41,7 +41,7 @@
 
   async function load(){
     const me=await get('me');if(!me.user){const h=location.hash.match(/^#job-(\d+)$/);if(h)sessionStorage.setItem('izi-job',h[1]);location.replace('/vhod/'+location.search+'#login');return;}
-    info=await fetch(B+'assets/instr.json?v=12261441').then(r=>r.json()).catch(()=>({}));
+    info=await fetch(B+'assets/instr.json?v=12261445').then(r=>r.json()).catch(()=>({}));
     const wj=sessionStorage.getItem('izi-job');sessionStorage.removeItem('izi-job');if(wj&&!location.hash&&me.user.role!=='buyer')history.replaceState(null,'','#job-'+wj);if(/^#job-/.test(location.hash))sec='jobs';
     const u=me.user;$('lkWho').textContent=u.company||u.email;
     if(u.role==='buyer')return buyer(true);if(u.role==='brand')return brand();return admin();
