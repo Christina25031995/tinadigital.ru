@@ -165,3 +165,4 @@ table.t{ width:100%; border-collapse:collapse; font-size:14px; }
 .lkout{ font:inherit; font-size:14px; font-weight:600; color:var(--ink); background:#fff; border:1px solid rgba(22,25,27,.22); border-radius:20px; min-height:40px; padding:0 16px; cursor:pointer; white-space:nowrap; } .lkout:hover{ background:var(--ink); color:#fff; }
 .srow{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 20px; margin-bottom:12px; }
 @media (max-width:600px){ .lkout{ font-size:13px; padding:0 13px; } }
+.t tr.new td{ background:#fff3ec; } .t tr.new td:first-child{ box-shadow:inset 3px 0 0 var(--accent); padding-left:12px; } .t td a[href^="tel:"]{ white-space:nowrap; }

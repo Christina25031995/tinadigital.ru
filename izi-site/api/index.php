@@ -333,10 +333,25 @@ try {
     $products = db()->query("SELECT p.id,p.title,p.slug,p.brand_id,p.warranty_m,p.care,p.docs,p.shop,u.company,(SELECT COUNT(*) FROM serials s WHERE s.product_id=p.id) serials FROM products p LEFT JOIN users u ON u.id=p.brand_id ORDER BY p.id DESC")->fetchAll();
     $counts = db()->query("SELECT (SELECT COUNT(*) FROM users WHERE role='buyer') buyers, (SELECT COUNT(*) FROM requests) requests, (SELECT COUNT(DISTINCT sid) FROM events) opens")->fetch();
     $buyers = db()->query("SELECT id,email,name,phone,city,created,(SELECT COUNT(*) FROM items i WHERE i.user_id=users.id) items FROM users WHERE role='buyer' ORDER BY id DESC LIMIT 300")->fetchAll();
-    // заявки с формы «Пилот» пишет send.php
-    $leads = []; $lf = dirname(__DIR__) . '/.leads.log';
-    if (is_file($lf)) foreach (array_slice(array_reverse(file($lf, FILE_IGNORE_NEW_LINES)), 0, 100) as $l) { $c = explode("\t", $l) + array_fill(0, 6, ''); $leads[] = ['ts' => $c[0], 'kind' => $c[1], 'company' => $c[2], 'product' => $c[3], 'contact' => $c[4], 'name' => $c[5]]; }
+    $leads = leads_all();
     out(['ok' => true, 'user' => me(), 'brands' => $brands, 'products' => $products, 'counts' => $counts, 'buyers' => $buyers, 'leads' => $leads]);
+
+  case 'lead_done':
+    if ($method !== 'POST') err('Только POST', 405);
+    $u = need('admin'); $b = body(); $k = s($b['k'] ?? '', 32); if (!in_array($k, array_column(leads_all(1000), 'k'), true)) err('Не найдено', 404);
+    $on = !empty($b['on']); db()->prepare("INSERT INTO lead_state(k,done,who) VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET done=excluded.done, who=excluded.who")->execute([$k, $on ? now() : '', $on ? ($u['name'] ?: $u['email']) : '']);
+    out(['ok' => true]);
+
+  // Планировщик дёргает раз в 15 минут. Одно повторное письмо на заявку, без ответа дольше 2 часов, с 9 до 21 по Москве.
+  case 'remind':
+    date_default_timezone_set('Europe/Moscow'); $h = $LOCAL && isset($_GET['h']) ? (int)$_GET['h'] : (int)date('G'); $n = 0;
+    if ($h >= 9 && $h < 21) foreach (leads_all() as $l) {
+      $age = time() - (int)strtotime($l['ts']); if ($l['done'] !== '' || $l['reminded'] !== '' || $age < 7200 || $age > 3 * 86400) continue;
+      $q = db()->prepare("INSERT INTO lead_state(k,reminded) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET reminded=excluded.reminded WHERE lead_state.reminded=''"); $q->execute([$l['k'], now()]);
+      if (!$q->rowCount()) continue;
+      notify('izi: ждёт ответа, ' . ($l['name'] ?: $l['company']), "Заявке больше двух часов, отметки об ответе нет.\n\nИмя: {$l['name']}\nКонтакт: {$l['contact']}\nКто: " . ($l['who'] ?: $l['company']) . "\nТовар: {$l['product']}\n\nОтветили? Отметьте в админке: https://izi-3d.ru/lk/#leads"); $n++;
+    }
+    out(['ok' => true, 'sent' => $n]);
 
   // ---------- команда ----------
   case 'team':

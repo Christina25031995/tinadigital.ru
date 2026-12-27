@@ -32,6 +32,7 @@ function db(): PDO {
     CREATE TABLE IF NOT EXISTS ratings(slug TEXT NOT NULL, sid TEXT NOT NULL, step INTEGER NOT NULL, score INTEGER NOT NULL, comment TEXT DEFAULT '', ts TEXT NOT NULL, PRIMARY KEY(slug,sid,step));
     CREATE TABLE IF NOT EXISTS clicks(id INTEGER PRIMARY KEY, slug TEXT NOT NULL, sid TEXT NOT NULL, step INTEGER NOT NULL, item TEXT NOT NULL, ts TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS resets(hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, ts INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS lead_state(k TEXT PRIMARY KEY, done TEXT DEFAULT '', who TEXT DEFAULT '', reminded TEXT DEFAULT '');
     CREATE TABLE IF NOT EXISTS attempts(ip TEXT NOT NULL, ts INTEGER NOT NULL);");
   // новые поля к уже существующей базе
   $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT', 'mute INTEGER'], 'items' => ['bought TEXT'],
@@ -47,4 +48,16 @@ function db(): PDO {
 function staff_emails(string $owner): array {
   try { $e = db()->query("SELECT email FROM users WHERE role='admin' AND mute=0 AND pass<>''")->fetchAll(PDO::FETCH_COLUMN); } catch (Throwable $x) { error_log('izi staff: ' . $x->getMessage()); $e = []; }
   return $e ?: [$owner];
+}
+// Заявки с формы: строки пишет send.php в .leads.log, отметки «ответили» и «напомнили» лежат в базе.
+function leads_all(int $n = 100): array {
+  $f = dirname(__DIR__) . '/.leads.log'; if (!is_file($f)) return [];
+  $st = []; foreach (db()->query('SELECT * FROM lead_state') as $r) $st[$r['k']] = $r;
+  $out = [];
+  foreach (array_slice(array_reverse(file($f, FILE_IGNORE_NEW_LINES)), 0, $n) as $l) {
+    $c = explode("\t", $l) + array_fill(0, 7, ''); $k = md5($l);
+    $out[] = ['k' => $k, 'ts' => $c[0], 'kind' => $c[1], 'company' => $c[2], 'product' => $c[3], 'contact' => $c[4], 'name' => $c[5], 'who' => $c[6],
+              'done' => $st[$k]['done'] ?? '', 'by' => $st[$k]['who'] ?? '', 'reminded' => $st[$k]['reminded'] ?? ''];
+  }
+  return $out;
 }
