@@ -15,6 +15,7 @@ const OFFER = '';
 // Как покупатель хочет получить деталь
 const WAYS = ['cdek' => 'Пункт СДЭК', 'post' => 'Почта России', 'yandex' => 'Пункт Яндекс Доставки', 'door' => 'Курьер до двери'];
 require __DIR__ . '/store.php';
+require __DIR__ . '/backup.php';
 
 function out($d, int $code = 200) { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
 function err(string $m, int $code = 400) { out(['ok' => false, 'error' => $m], $code); }
@@ -378,12 +379,18 @@ try {
       if (!$q->rowCount()) continue;
       notify('izi: ждёт ответа, ' . ($l['name'] ?: $l['company']), "Заявке больше двух часов, отметки об ответе нет.\n\nИмя: {$l['name']}\nКонтакт: {$l['contact']}\nКто: " . ($l['who'] ?: $l['company']) . "\nТовар: {$l['product']}\n\nОтветили? Отметьте в админке: https://izi-3d.ru/lk/#leads"); $n++;
     }
-    out(['ok' => true, 'sent' => $n]);
+    out(['ok' => true, 'sent' => $n, 'backup' => backup_daily()]);
+
+  // ---------- копия базы ----------
+  case 'backup':
+    owner(); $f = backup_list()[0] ?? ''; if ($f === '') err('Копии пока нет', 404);
+    header('Content-Type: application/octet-stream'); header('Content-Disposition: attachment; filename="' . basename($f) . '"'); header('Content-Length: ' . filesize($f)); header('Cache-Control: no-store');
+    while (ob_get_level()) ob_end_clean(); readfile($f); exit;
 
   // ---------- команда ----------
   case 'team':
     $u = need('admin'); $q = db()->prepare("SELECT id,name,email,mute,pass<>'' ready,email=? owner FROM users WHERE role='admin' ORDER BY owner DESC, id"); $q->execute([ADMIN_EMAIL]);
-    out(['ok' => true, 'me' => $u['id'], 'owner' => $u['owner'], 'team' => $q->fetchAll()]);
+    out(['ok' => true, 'me' => $u['id'], 'owner' => $u['owner'], 'team' => $q->fetchAll(), 'backup' => $u['owner'] ? ['n' => count($l = backup_list()), 'at' => $l ? date('c', filemtime($l[0])) : '', 'kb' => $l ? (int)ceil(filesize($l[0]) / 1024) : 0] : null]);
 
   case 'team_add':
     if ($method !== 'POST') err('Только POST', 405);
