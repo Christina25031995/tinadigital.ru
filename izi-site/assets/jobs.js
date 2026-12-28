@@ -107,7 +107,7 @@ window.IZIJOBS=(o)=>{ // o: role, demo, base, info, products, badge(n)
     on('#take',async()=>{ await api.post('job_take',{id}); await reload(); });
     on('#ret',async()=>{ const seenN=ok+new Set(dr.map(x=>+x.step)).size; if(seenN<steps&&!confirm(`Вы посмотрели ${seenN} из ${steps} шагов. Отправить правки сейчас?`)) return; await api.post('job_return',{id}); await reload(); });
     sub('#apr',async d=>{ await api.post('job_approve',{id,name:d.name}); await reload(); });
-    sub('#rev',async d=>{ const st=((o.info||{})[d.slug]||{}).steps||[]; await api.post('job_review',{id,slug:d.slug,steps:st.length,recheck:(d.recheck||'').split(/\D+/).filter(Boolean).map(Number)}); await reload(); });
+    sub('#rev',async d=>{ const st=((o.info||{})[d.slug]||{}).steps||[]; if('recheck' in d&&!d.recheck.trim()&&!confirm('Кроме шагов с правками ничего не менялось? Остальные шаги останутся принятыми, производитель их не перепроверит.')) return; await api.post('job_review',{id,slug:d.slug,steps:st.length,recheck:(d.recheck||'').split(/\D+/).filter(Boolean).map(Number)}); await reload(); });
     sub('#mf',async d=>{ await api.post('job_msg',{id,text:d.text}); $('#mt').value=''; await reload(); });
     $$('.af').forEach(f=>f.onsubmit=act(f.querySelector('button'),async()=>{ const x=X.find(y=>+y.id===+f.dataset.fix); await api.post('job_fix_done',{id,fix:+x.id,on:x.status!=='done',reply:f.reply.value}); await reload(); }));
     on('#qrd',async()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('#qr').innerHTML],{type:'image/svg+xml'})); a.download=`izi-qr-${j.slug}.svg`; a.click(); });

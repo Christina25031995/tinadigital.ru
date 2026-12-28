@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
-<link rel="stylesheet" href="/assets/site.css?v=12281422">
-<link rel="stylesheet" href="/assets/cab.css?v=12281422">
+<link rel="stylesheet" href="/assets/site.css?v=12282109">
+<link rel="stylesheet" href="/assets/cab.css?v=12282109">
 </head>
 <body class="cab">
 <header class="ctop">
@@ -22,11 +22,11 @@
   <div id="lkBody"><p class="muted">Загружаем…</p></div>
 </div>
 <div id="lkFoot"></div>
-<script src="/assets/cab.js?v=12281422"></script>
-<script src="/assets/qr.js?v=12281422"></script>
-<script src="/assets/jobs-api.js?v=12281422"></script>
-<script src="/assets/jobs.js?v=12281422"></script>
-<script src="/assets/docs.js?v=12281422"></script>
+<script src="/assets/cab.js?v=12282109"></script>
+<script src="/assets/qr.js?v=12282109"></script>
+<script src="/assets/jobs-api.js?v=12282109"></script>
+<script src="/assets/jobs.js?v=12282109"></script>
+<script src="/assets/docs.js?v=12282109"></script>
 <script>(()=>{
   if(!/izi-3d\.ru$/.test(location.hostname)&&!/^localhost|127\./.test(location.hostname)){location.replace('https://izi-3d.ru/lk/'+location.search);return;}
   if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search);return;}
@@ -41,9 +41,9 @@
 
   async function load(){
     const me=await get('me');if(!me.user){const h=location.hash.match(/^#job-(\d+)$/);if(h)sessionStorage.setItem('izi-job',h[1]);if(location.hash==='#zayavki')sessionStorage.setItem('izi-rq','1');location.replace('/vhod/'+location.search+'#login');return;}
-    info=await fetch(B+'assets/instr.json?v=12281422').then(r=>r.json()).catch(()=>({}));
+    info=await fetch(B+'assets/instr.json?v=12282109').then(r=>r.json()).catch(()=>({}));
     const wj=sessionStorage.getItem('izi-job');sessionStorage.removeItem('izi-job');if(wj&&!location.hash&&me.user.role!=='buyer')history.replaceState(null,'','#job-'+wj);if(/^#job-/.test(location.hash))sec='jobs';
-    const rq=location.hash==='#zayavki'||sessionStorage.getItem('izi-rq');sessionStorage.removeItem('izi-rq');if(rq&&me.user.role==='brand'){IZI.setTab('rq');history.replaceState(null,'','/lk/');}
+    const rq=location.hash==='#zayavki'||sessionStorage.getItem('izi-rq');sessionStorage.removeItem('izi-rq');if(rq&&me.user.role==='admin'){sec='rq';history.replaceState(null,'','/lk/');}if(rq&&me.user.role==='brand'){IZI.setTab('rq');history.replaceState(null,'','/lk/');}
     const u=me.user;$('lkWho').textContent=u.company||u.email;
     if(u.role==='buyer')return buyer(true);if(u.role==='brand')return brand();return admin();
   }
@@ -53,7 +53,7 @@
     // вошёл по QR уже с кабинетом: товар добавляем сами, если его ещё нет
     if(first&&(sn||pn)){ if(!j.items.some(i=>sn?i.serial===sn:(/^id-/.test(sl)?+i.pid===+sl.slice(3):sl?i.slug===sl:(i.title||i.product_text)===pn))){await post('add_item',{serial:sn,product:pn,slug:sl});j=await get('buyer');} history.replaceState(null,'','/lk/'); }
     $('lkTitle').textContent='Мои товары';$('lkSub').innerHTML='Инструкции, гарантия, уход и&nbsp;запчасти в&nbsp;одном месте.';
-    IZI.buyer(body,j,{base:B,info,img:s=>'/assets/3d/katalog/'+encodeURIComponent(s)+'.jpg',post,check:s=>get('check&serial='+encodeURIComponent(s)),ver:'12281422',reload:t=>buyer(false,t)});bn=j.items.length;
+    IZI.buyer(body,j,{base:B,info,img:s=>'/assets/3d/katalog/'+encodeURIComponent(s)+'.jpg',post,check:s=>get('check&serial='+encodeURIComponent(s)),ver:'12282109',reload:t=>buyer(false,t)});bn=j.items.length;
     if(note)body.insertAdjacentHTML('afterbegin','<p class="oknote" role="status">'+note+'</p>');
     $('lkFoot').innerHTML=IZI.buyerFoot();
   }
@@ -75,11 +75,12 @@
     const P=j.products,p=P.find(x=>+x.id===edit)||{};
     const opt=j.brands.filter(b=>+b.approved).map(b=>`<option value="${b.id}" ${+b.id===+p.brand_id?'selected':''}>${E(b.company)}</option>`).join('');
     const none=(n,t)=>`<tr><td colspan="${n}" class="muted emp">${t}</td></tr>`;
-    const tabs=[['jobs','Инструкции',J&&J.need],['leads','Заявки с сайта',j.leads.filter(l=>!l.done&&l.kind!=='Похоже на бота').length],['brands','Производители',j.brands.length],['buyers','Покупатели',c.buyers],['goods','Товары и номера',P.length],['docs','Документы'],['an','Аналитика'],['team','Команда']];
+    const tabs=[['jobs','Инструкции',J&&J.need],['leads','Заявки с сайта',j.leads.filter(l=>!l.done&&l.kind!=='Похоже на бота').length],['rq','Детали',j.free.filter(r=>r.status==='new').length],['brands','Производители',j.brands.length],['buyers','Покупатели',c.buyers],['goods','Товары и номера',P.length],['docs','Документы'],['an','Аналитика'],['team','Команда']];
     body.innerHTML=`<div class="per">${tabs.map(([k,t,n])=>`<button type="button" data-k="${k}" class="${k===sec?'on':''}">${t}${n?' · '+n:''}</button>`).join('')}</div><div id="ad"></div>`;
     const ad=$('ad'),V={
       jobs:()=>'',
       leads:()=>`<div class="panel"><h2>Заявки с формы «Пилот на вашем товаре»</h2><div class="ox"><table class="t"><tr><th>Когда</th><th>Имя, компания</th><th>Товар</th><th>Контакт</th><th>Ответ</th></tr>${j.leads.map(l=>`<tr class="${l.done||l.kind==='Похоже на бота'?'':'new'}"><td>${new Date(l.ts).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</td><td>${E(l.name)}<br><span class="muted">${E([l.kind==='Похоже на бота'?l.kind:'',l.who,l.company].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', '))}</span></td><td>${E(l.product)}</td><td>${/@/.test(l.contact)?`<a href="mailto:${E(l.contact)}">${E(l.contact)}</a>`:`<a href="tel:${E(l.contact.replace(/[^\d+]/g,''))}">${E(l.contact)}</a>`}</td><td>${l.done?`<span class="muted">${E(l.by)}, ${new Date(l.done).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}</span><br><button type="button" class="btn2 ghost" data-ld="${l.k}" data-on="">Вернуть</button>`:`<button type="button" class="btn2" data-ld="${l.k}" data-on="1">Ответили</button>`}</td></tr>`).join('')||none(5,'Заявок нет')}</table></div></div>`,
+      rq:()=>`<div class="panel"><h2>Заявки на&nbsp;детали без производителя</h2><p class="muted sm">У&nbsp;этих товаров нет открытого кабинета производителя, поэтому заявку видим только мы. Остальные заявки в&nbsp;разделе «Аналитика».</p><div class="ox"><table class="t"><tr><th>Дата</th><th>Товар</th><th>Деталь</th><th class="hm">Покупатель</th><th>Статус</th></tr>${j.free.map(r=>IZI.rqRow(r,{track:1})).join('')||none(5,'Таких заявок нет')}</table></div></div>`,
       brands:()=>`<div class="panel"><div class="ox"><table class="t"><tr><th>Компания</th><th>ИНН</th><th>Где продаёт, товары</th><th>Дата</th><th>Кабинет</th></tr>${j.brands.map(b=>`<tr><td>${E(b.company)}<br><span class="muted">${E([b.name,b.email,b.phone].filter(Boolean).join(', '))}</span></td><td>${E(b.inn)||'<span class="muted">нет</span>'}<br><span class="muted">${b.offer_ver?'оферта '+D(b.offer_at):'без оферты'}</span></td><td>${E(b.where_sell)}<br><span class="muted">${E(b.note)}</span></td><td>${D(b.created)}</td><td><label><input type="checkbox" data-ap="${b.id}" ${+b.approved?'checked':''}> открыт</label></td></tr>`).join('')||none(5,'Регистраций нет')}</table></div></div>`,
       buyers:()=>`<div class="panel"><div class="ox"><table class="t"><tr><th>Покупатель</th><th>Телефон</th><th>Город</th><th>Товаров</th><th>Дата</th></tr>${j.buyers.map(b=>`<tr><td>${E(b.email)}</td><td>${E(b.phone)}</td><td>${E(b.city)}</td><td>${b.items}</td><td>${D(b.created)}</td></tr>`).join('')||none(5,'Покупателей нет')}</table></div></div>`,
       goods:()=>`<div class="two2" style="margin-top:0"><form class="panel" id="pf"><h2>${p.id?'Изменить товар':'Подключить инструкцию'}</h2><select class="field" name="brand"><option value="">Без производителя (демо)</option>${opt}</select><input class="field" name="title" placeholder="Название товара" value="${E(p.title)}" required><input class="field" name="slug" placeholder="Адрес инструкции, например gril" value="${E(p.slug)}"><input class="field" name="warranty_m" type="number" min="0" max="240" placeholder="Гарантия, месяцев" value="${+p.warranty_m||''}"><textarea class="field" name="care" rows="3" placeholder="Уход: каждый совет с новой строки">${E(p.care)}</textarea><textarea class="field" name="docs" rows="2" placeholder="Документы: Паспорт | https://ссылка">${E(p.docs)}</textarea><textarea class="field" name="shop" rows="2" placeholder="Подойдёт к товару: Чехол | https://ссылка">${E(p.shop)}</textarea><button class="btn2">${p.id?'Сохранить':'Добавить'}</button>${p.id?' <button type="button" class="btn2 ghost" id="pcl">Отмена</button>':''}<p class="msg"></p></form>
@@ -95,13 +96,16 @@
     ad.querySelectorAll('[data-ap]').forEach(x=>x.onchange=()=>post('approve',{id:+x.dataset.ap,on:x.checked}));
     ad.querySelectorAll('[data-ed]').forEach(x=>x.onclick=()=>{edit=+x.dataset.ed;admin().then(()=>scrollTo(0,0));});
     if($('pcl'))$('pcl').onclick=()=>{edit=0;admin();};
-    form($('pf'),d=>post('product',{...d,id:edit}),()=>{edit=0;admin();});form($('sf'),d=>post('serials',d),admin);
+    form($('pf'),async d=>{let r=await post('product',{...d,id:edit});if(r.confirm&&confirm(r.confirm))r=await post('product',{...d,id:edit,force:1});return r;},()=>{edit=0;admin();});
+    let sr=null;form($('sf'),async d=>sr=await post('serials',d),()=>admin().then(()=>{const m=$('sf')&&$('sf').querySelector('.msg');if(m)m.textContent=`Добавили номеров: ${sr.added}.`+(sr.busy?` Уже записаны за другим товаром: ${sr.busy} (${sr.sample.join(', ')}).`:'')+(sr.left?` Не загрузили ${sr.left}: за один раз помещается 20 000.`:'');}));
+    if(sec==='rq'){ad.querySelectorAll('select[data-id]').forEach(x=>x.onchange=async()=>{await post('req_status',{id:+x.dataset.id,status:x.value});admin();});ad.querySelectorAll('[data-trk]').forEach(x=>x.onchange=async()=>{await post('req_status',{id:+x.dataset.trk,track:x.value.trim()});admin();});}
   }
   async function team(ad){
     const t=await get('team');if(!t.ok)throw t.error;
     ad.innerHTML=`<div class="panel"><h2>Команда</h2><div class="ox"><table class="t tm"><tr><th>Кто</th><th>Письма о заявках, файлах и правках</th><th></th></tr>${t.team.map(p=>`<tr><td>${E(p.name||p.email)}${+p.owner?' <span class="tag n">владелец</span>':+p.ready?'':' <span class="tag w">ещё не задал пароль</span>'}<br><span class="muted">${E(p.email)}</span></td><td><label><input type="checkbox" data-mute="${p.id}" ${+p.mute?'':'checked'} ${t.owner||+p.id===+t.me?'':'disabled'}> получает письма</label></td><td>${t.owner&&!+p.owner?`${+p.ready?'':`<button type="button" class="btn2 ghost" data-inv="${E(p.email)}">Прислать ссылку ещё раз</button> `}<button type="button" class="btn2 ghost" data-out="${p.id}" data-n="${E(p.name||p.email)}">Убрать</button>`:''}</td></tr>`).join('')}</table></div><p class="msg"></p></div>
       ${t.owner?`<form class="panel" id="tf" style="margin-top:16px;max-width:520px"><h2>Добавить человека</h2><p class="muted sm">Он увидит всю админку: инструкции, заявки, производителей и покупателей. Добавлять и убирать людей можете только вы.</p><input class="field" name="name" placeholder="Имя" maxlength="60" required><input class="field" name="email" type="email" placeholder="Его почта" required><button class="btn2 acc">Отправить приглашение</button><p class="msg"></p></form>`:''}
-      ${t.backup?`<div class="panel" style="margin-top:16px;max-width:520px"><h2>Копия базы</h2><p class="muted sm">Сохраняется сама раз в&nbsp;сутки, хранятся 14&nbsp;последних. Внутри кабинеты, заявки и&nbsp;переписка. Файлы производителей в&nbsp;копию не&nbsp;входят.</p>${t.backup.err?`<p class="msg">Последняя попытка не удалась: ${E(t.backup.err)}</p>`:''}${t.backup.n?`<p style="margin:12px 0">Последняя: ${new Date(t.backup.at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}, ${t.backup.kb}&nbsp;КБ. Всего копий: ${t.backup.n}.</p><a class="btn2" href="/api/?a=backup">Скачать последнюю</a><p class="muted sm" style="margin:12px 0 0">В&nbsp;файле личные данные покупателей. Храните его только у&nbsp;себя.</p>`:'<p>Первая копия появится в&nbsp;течение 15&nbsp;минут.</p>'}</div>`:''}`;
+      ${t.backup?`<div class="panel" style="margin-top:16px;max-width:520px"><h2>Копия базы</h2><p class="muted sm">Сохраняется сама раз в&nbsp;сутки, хранятся 14&nbsp;последних. Внутри кабинеты, заявки и&nbsp;переписка. Файлы производителей в&nbsp;копию не&nbsp;входят.</p>${t.backup.err?`<p class="msg">Последняя попытка не удалась: ${E(t.backup.err)}</p>`:''}${t.backup.n?`<p style="margin:12px 0">Последняя: ${new Date(t.backup.at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}, ${t.backup.kb}&nbsp;КБ. Всего копий: ${t.backup.n}.</p><a class="btn2" href="/api/?a=backup">Скачать последнюю</a><p class="muted sm" style="margin:12px 0 0">В&nbsp;файле личные данные покупателей. Храните его только у&nbsp;себя.</p>`:'<p>Первая копия появится в&nbsp;течение 15&nbsp;минут.</p>'}</div>`:''}
+      ${t.owner&&t.journal.length?`<div class="panel" style="margin-top:16px"><h2>Журнал доступа</h2><p class="muted sm">Кто менял команду, производителей и&nbsp;выгружал покупателей.</p><div class="ox"><table class="t"><tr><th>Когда</th><th>Кто</th><th>Что</th></tr>${t.journal.map(x=>`<tr><td>${new Date(x.ts).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</td><td>${E(x.who)}</td><td>${E(x.act)}</td></tr>`).join('')}</table></div></div>`:''}`;
     const m=ad.querySelector('.msg'),add=async d=>{let r=await post('team_add',d);if(r.buyer){if(!confirm('На эту почту открыт кабинет покупателя. Сделать её входом в админку? Кабинет покупателя с этой почтой закроется.'))return{ok:false,error:'Укажите другую почту.'};r=await post('team_add',{...d,force:1});}return r;};
     form($('tf'),add,()=>team(ad).then(()=>{ad.querySelector('.msg').textContent='Приглашение отправлено. Ссылка в письме работает три дня.';}));
     ad.querySelectorAll('[data-mute]').forEach(x=>x.onchange=async()=>{const r=await post('team_mute',{id:+x.dataset.mute,on:x.checked});if(!r.ok){x.checked=!x.checked;m.textContent=r.error;}});

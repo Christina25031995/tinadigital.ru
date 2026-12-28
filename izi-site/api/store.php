@@ -9,10 +9,8 @@ function data_dir(): string {
   $up = dirname($_SERVER['DOCUMENT_ROOT'] ?: dirname(__DIR__));
   $d = $up . '/izi-data';
   if ((is_dir($d) || @mkdir($d, 0700)) && is_writable($d)) return $d;
-  $d = __DIR__ . '/data';
-  if (!is_dir($d)) { @mkdir($d, 0700); }
-  if (!file_exists("$d/.htaccess")) @file_put_contents("$d/.htaccess", "Require all denied\nDeny from all\n");
-  return $d;
+  // внутри папки сайта базу не храним: лучше кабинет временно не откроется, чем данные окажутся в открытом доступе
+  throw new RuntimeException('папка данных недоступна');
 }
 function db(): PDO {
   static $p = null; if ($p) return $p;
@@ -33,17 +31,22 @@ function db(): PDO {
     CREATE TABLE IF NOT EXISTS clicks(id INTEGER PRIMARY KEY, slug TEXT NOT NULL, sid TEXT NOT NULL, step INTEGER NOT NULL, item TEXT NOT NULL, ts TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS resets(hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, ts INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS lead_state(k TEXT PRIMARY KEY, done TEXT DEFAULT '', who TEXT DEFAULT '', reminded TEXT DEFAULT '');
+    CREATE TABLE IF NOT EXISTS hits(k TEXT PRIMARY KEY, t INTEGER NOT NULL, n INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS journal(id INTEGER PRIMARY KEY, ts TEXT NOT NULL, who TEXT NOT NULL, act TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS attempts(ip TEXT NOT NULL, ts INTEGER NOT NULL);");
   // новые поля к уже существующей базе
-  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT', 'mute INTEGER'], 'items' => ['bought TEXT', 'slug TEXT', 'scan INTEGER'], 'requests' => ['way TEXT', 'city TEXT', 'addr TEXT', 'fio TEXT', 'phone TEXT', 'note TEXT', 'track TEXT'],
-          'products' => ['warranty_m INTEGER', 'care TEXT', 'docs TEXT', 'shop TEXT', 'paper TEXT']];
+  jobs_schema($p); docs_schema($p);
+  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT', 'mute INTEGER', 'consent_ver TEXT'], 'items' => ['bought TEXT', 'slug TEXT', 'scan INTEGER'], 'requests' => ['way TEXT', 'city TEXT', 'addr TEXT', 'fio TEXT', 'phone TEXT', 'note TEXT', 'track TEXT'],
+          'products' => ['warranty_m INTEGER', 'care TEXT', 'docs TEXT', 'shop TEXT', 'paper TEXT'],
+          'jobs' => ['ver TEXT'], 'job_msgs' => ['uid INTEGER'], 'job_steps' => ['uid INTEGER', 'ver TEXT']];
   foreach ($add as $tb => $cols) {
     $have = array_column($p->query("PRAGMA table_info($tb)")->fetchAll(), 'name');
     foreach ($cols as $c) if (!in_array(explode(' ', $c)[0], $have, true)) $p->exec("ALTER TABLE $tb ADD COLUMN $c DEFAULT " . (substr($c, -7) === 'INTEGER' ? '0' : "''"));
   }
-  jobs_schema($p); docs_schema($p);
   return $p;
 }
+// Кто и что сделал с доступом и данными: видит владелец в разделе «Команда».
+function journal(array $u, string $act): void { db()->prepare('INSERT INTO journal(ts,who,act) VALUES(?,?,?)')->execute([date('c'), ($u['name'] ?? '') ?: (($u['company'] ?? '') ?: $u['email']), $act]); }
 function izi_session(): void {
   $local = PHP_SAPI === 'cli-server';
   session_name('izi_s');
