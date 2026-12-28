@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>МИОТ, бордо и голубой, коричневые точки</title>
+<title>МИОТ, бордо и голубой, точки «Хвоя»</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css"><style>
 .bw2{display:block;font-size:15px;font-weight:700;letter-spacing:.12em;margin-bottom:16px;color:var(--ink)}
@@ -199,7 +199,7 @@ function draw(ts){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  if(!RM)requestAnimationFrame(draw)}
 hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});hero.addEventListener('pointerleave',()=>{mx=my=-1e4});
 let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;layout()}});addEventListener('load',layout);layout();requestAnimationFrame(draw)})();</script><div class="pick" role="group" aria-label="Цвет точек"><span></span></div><script>
-(function(){const C=[["#6B1F2A", "3. Коричневые точки", "#DFE8F1", "#2A1518", "#7A5238", "#2A1518", "#2A1518", "#6B1F2A"]];
+(function(){const C=[["#6B1F2A", "Хвоя", "#DFE8F1", "#2A1518", "#1F5F4B", "#2A1518", "#2A1518", "#6B1F2A"]];
 const q=new URLSearchParams(location.search),p=document.querySelector('.pick'),l=p.querySelector('span');if(q.has('clean'))document.documentElement.classList.add('clean');
 const B=C.map(([c,n],i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',C[i][4]);b.setAttribute('aria-label',(i+1)+'. '+n);b.onclick=()=>{set(i);q.set('c',i+1);history.replaceState(null,'','?'+q)};p.insertBefore(b,l);return b});
 function set(i){const r=document.documentElement.style,c=C[i];r.setProperty('--violet',c[0]);r.setProperty('--bg2',c[2]);r.setProperty('--ink',c[3]);r.setProperty('--pt',c[4]);r.setProperty('--h',c[5]);r.setProperty('--btn',c[6]);r.setProperty('--btnh',c[7]);l.textContent=C[i][1];B.forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
