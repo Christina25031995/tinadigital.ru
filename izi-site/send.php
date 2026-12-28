@@ -18,13 +18,16 @@ if ($role === 'buyer') {
   if ($company === '' || $contact === '' || empty($_POST['agree'])) { echo '{"ok":false}'; exit; }
 }
 $who = $who ?? '';
-$kind = $role === 'buyer' ? 'Регистрация покупателя' : ($role === 'brand' ? 'Регистрация производителя' : ($who === 'Покупатель' ? 'Вопрос покупателя' : 'Заявка на пилот'));
+// Бот: нет выбора «кто вы», форма отправлена без касания или быстрее 4 секунд, имя повторено в поле товара. Письмо не шлём, заявку в админке оставляем с пометкой.
+$same = $name !== '' && mb_strtolower($name) === mb_strtolower($product);
+$bot = $role === '' && ($who === '' || (int)($_POST['h'] ?? 0) !== 1 || (int)($_POST['t'] ?? 0) < 4 || $same);
+$kind = $bot ? 'Похоже на бота' : ($role === 'buyer' ? 'Регистрация покупателя' : ($role === 'brand' ? 'Регистрация производителя' : ($who === 'Покупатель' ? 'Вопрос покупателя' : 'Заявка на пилот')));
 $host = preg_replace('/[^a-z0-9.-]/i', '', $_SERVER['HTTP_HOST'] ?? 'izi-3d.ru');
 $body = "$kind izi\n\nКто: $who\nКомпания: $company\nТовар: $product\nКонтакт: $contact\nИмя: $name\n\nОтветили? Отметьте в админке: https://izi-3d.ru/lk/#leads\nСтраница: " . s0($_SERVER['HTTP_REFERER'] ?? '') . "\nВремя: " . date('d.m.Y H:i');
 $subj = '=?UTF-8?B?' . base64_encode("izi: $kind, " . ($name ?: $company)) . '?=';
 $hdr = "From: izi <noreply@$host>\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit";
 $to = ['belovachristina@mail.ru'];
 if (is_file(__DIR__ . '/api/store.php')) try { require __DIR__ . '/api/store.php'; $to = staff_emails($to[0]); } catch (Throwable $e) { error_log('izi send: ' . $e->getMessage()); }
-$ok = false; foreach ($to as $t) $ok = (PHP_SAPI === 'cli-server' ? (bool)file_put_contents(data_dir() . '/mail.log', "TO $t\n$body\n----\n", FILE_APPEND) : mail($t, $subj, $body, $hdr, "-fnoreply@$host")) || $ok;
+$ok = $bot; if (!$bot) foreach ($to as $t) $ok = (PHP_SAPI === 'cli-server' ? (bool)file_put_contents(data_dir() . '/mail.log', "TO $t\n$body\n----\n", FILE_APPEND) : mail($t, $subj, $body, $hdr, "-fnoreply@$host")) || $ok;
 @file_put_contents(__DIR__ . '/.leads.log', date('c') . "\t$kind\t$company\t$product\t$contact\t$name\t$who\n", FILE_APPEND);
 echo json_encode(['ok' => (bool)$ok]);

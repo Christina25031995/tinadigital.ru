@@ -346,7 +346,7 @@ try {
   case 'remind':
     date_default_timezone_set('Europe/Moscow'); $h = $LOCAL && isset($_GET['h']) ? (int)$_GET['h'] : (int)date('G'); $n = 0;
     if ($h >= 9 && $h < 21) foreach (leads_all() as $l) {
-      $age = time() - (int)strtotime($l['ts']); if ($l['done'] !== '' || $l['reminded'] !== '' || $age < 7200 || $age > 3 * 86400) continue;
+      $age = time() - (int)strtotime($l['ts']); if ($l['kind'] === 'Похоже на бота' || $l['done'] !== '' || $l['reminded'] !== '' || $age < 7200 || $age > 3 * 86400) continue;
       $q = db()->prepare("INSERT INTO lead_state(k,reminded) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET reminded=excluded.reminded WHERE lead_state.reminded=''"); $q->execute([$l['k'], now()]);
       if (!$q->rowCount()) continue;
       notify('izi: ждёт ответа, ' . ($l['name'] ?: $l['company']), "Заявке больше двух часов, отметки об ответе нет.\n\nИмя: {$l['name']}\nКонтакт: {$l['contact']}\nКто: " . ($l['who'] ?: $l['company']) . "\nТовар: {$l['product']}\n\nОтветили? Отметьте в админке: https://izi-3d.ru/lk/#leads"); $n++;
