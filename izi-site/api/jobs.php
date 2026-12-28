@@ -42,7 +42,7 @@ function jobs_api(string $a, string $method): void {
 
   switch ($a) {
   case 'jobs':
-    $q = db()->prepare("SELECT j.id,j.title,j.status,j.slug,j.steps,j.round,j.product_id,j.ok_at,j.created,j.updated,b.company,
+    $q = db()->prepare("SELECT j.id,j.title,j.status,j.slug,j.steps,j.round,j.product_id,j.ok_at,j.created,j.updated,j.brand_id,b.company," . ($adm ? 'b.email brand_email,' : '') . "
         (SELECT COUNT(*) FROM job_files f WHERE f.job_id=j.id AND f.done=1 AND f.shot=0) files,
         (SELECT COUNT(*) FROM job_steps s WHERE s.job_id=j.id) oks,
         (SELECT COUNT(*) FROM job_fixes x WHERE x.job_id=j.id AND x.status IN ('open','draft')) fixes,

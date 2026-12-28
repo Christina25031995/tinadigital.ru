@@ -26,7 +26,7 @@ export async function review(v,ref,fixId){
     else if(!s) h=`<p><b>Проверено ${n} из ${T} шагов.</b> На каждом шаге нажмите «Всё верно» или напишите, что поправить.</p><button type="button" class="b1" data-go>${n?'Продолжить':'Начать'}</button>`;
     else h=`${fixes(s)}${okOf(s)?`<div class="rw"><span class="okd">✓ Шаг принят</span><button type="button" class="lk" data-un>Отменить</button></div>`:`<div class="rw">${drafts().some(f=>+f.step===s)?'<button type="button" class="b1" data-go>Дальше</button>':'<button type="button" class="b1 g" data-ok>Всё верно</button>'}<button type="button" class="b2" data-fix>${drafts().some(f=>+f.step===s)?'Ещё правка':'Есть правка'}</button></div>`}`;
     if(can()&&!form) h+=`<div class="ft"><span>Проверено ${n} из ${T}${d?`, правок: ${d}`:''}</span>${n>=T?(d?`<button type="button" class="b1" data-send>Отправить правки (${d})</button>`:`<a class="b1" href="${back}">Согласовать инструкцию</a>`):''}</div><p class="er" role="alert"></p>`;
-    box.innerHTML=h; wire(s); }
+    box.innerHTML=`<p class="rj">Вы проверяете: <b>${E(r.job.title)}</b>${s?`, шаг ${s} из ${T}`:''}</p>`+h; wire(s); }
   function wire(s){ const on=(q,fn)=>{ const b=box.querySelector(q); if(b) b.onclick=fn; };
     const forward=()=>{ const n=nextOpen(s); if(n) v.go(n); else draw(); };
     on('[data-go]',()=>{ const n=nextOpen(s); v.go(n||1); });
