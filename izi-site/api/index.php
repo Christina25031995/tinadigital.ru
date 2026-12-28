@@ -259,7 +259,7 @@ try {
   case 'request':
     if ($method !== 'POST') err('Только POST', 405);
     $u = need('buyer'); $b = body();
-    $q = db()->prepare('SELECT i.id, COALESCE(p.title,i.product_text) t FROM items i LEFT JOIN products p ON p.id=i.product_id WHERE i.id=? AND i.user_id=?');
+    $q = db()->prepare('SELECT i.id, COALESCE(p.title,i.product_text) t, b.email brand_email FROM items i LEFT JOIN products p ON p.id=i.product_id LEFT JOIN users b ON b.id=p.brand_id AND b.role=\'brand\' AND b.approved=1 WHERE i.id=? AND i.user_id=?');
     $q->execute([(int)($b['item'] ?? 0), $u['id']]); $it = $q->fetch(); if (!$it) err('Выберите товар');
     $part = s($b['part'] ?? '', 150); if ($part === '') err('Какая деталь нужна?');
     $qty = max(1, min(99, (int)($b['qty'] ?? 1)));
@@ -271,7 +271,10 @@ try {
     $q = db()->prepare("SELECT 1 FROM requests WHERE item_id=? AND part=? AND qty=? AND status='new' AND created>?"); $q->execute([$it['id'], $part, $qty, date('c', time() - 60)]); if ($q->fetch()) out(['ok' => true]); // двойное нажатие
     db()->prepare('INSERT INTO requests(item_id,part,qty,way,city,addr,fio,phone,note,created) VALUES(?,?,?,?,?,?,?,?,?,?)')->execute([$it['id'], $part, $qty, $way, $city, $addr, $fio, $ph, $note, now()]);
     db()->prepare('UPDATE items SET scan=0 WHERE id=?')->execute([$it['id']]);
-    notify('izi: заявка на деталь', "Товар: {$it['t']}\nДеталь: $part × $qty\nКуда: " . WAYS[$way] . ", $city, $addr\nПолучатель: $fio, $ph" . ($note !== '' ? "\nКомментарий: $note" : '') . "\nПочта: {$u['email']}");
+    // производителю без адреса и телефона покупателя: они только в кабинете
+    $bm = (string)($it['brand_email'] ?? '');
+    if ($bm !== '') mail_to($bm, str_replace(["\r", "\n"], ' ', "izi: заявка на деталь, {$it['t']}"), "Покупатель просит прислать деталь.\n\nТовар: {$it['t']}\nДеталь: $part, $qty шт\nПолучение: " . WAYS[$way] . ", $city\n\nАдрес и телефон получателя в кабинете, раздел «Заявки на детали»:\nhttps://izi-3d.ru/lk/#zayavki\n\nПосле отправки впишите там трек-номер, покупатель увидит его у себя.\n\nЭто письмо отправлено автоматически.");
+    notify('izi: заявка на деталь', "Товар: {$it['t']}\nДеталь: $part × $qty\nКуда: " . WAYS[$way] . ", $city, $addr\nПолучатель: $fio, $ph" . ($note !== '' ? "\nКомментарий: $note" : '') . "\nПочта: {$u['email']}\n\n" . ($bm !== '' ? 'Производителю письмо отправлено.' : 'Производителю письмо не ушло: у товара нет действующего кабинета производителя. Передайте заявку сами.'));
     out(['ok' => true]);
 
   case 'mail_pref':
