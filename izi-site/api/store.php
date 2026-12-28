@@ -35,7 +35,7 @@ function db(): PDO {
     CREATE TABLE IF NOT EXISTS lead_state(k TEXT PRIMARY KEY, done TEXT DEFAULT '', who TEXT DEFAULT '', reminded TEXT DEFAULT '');
     CREATE TABLE IF NOT EXISTS attempts(ip TEXT NOT NULL, ts INTEGER NOT NULL);");
   // новые поля к уже существующей базе
-  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT', 'mute INTEGER'], 'items' => ['bought TEXT', 'slug TEXT', 'scan INTEGER'],
+  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT', 'mute INTEGER'], 'items' => ['bought TEXT', 'slug TEXT', 'scan INTEGER'], 'requests' => ['way TEXT', 'city TEXT', 'addr TEXT', 'fio TEXT', 'phone TEXT', 'note TEXT', 'track TEXT'],
           'products' => ['warranty_m INTEGER', 'care TEXT', 'docs TEXT', 'shop TEXT', 'paper TEXT']];
   foreach ($add as $tb => $cols) {
     $have = array_column($p->query("PRAGMA table_info($tb)")->fetchAll(), 'name');

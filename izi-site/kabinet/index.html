@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
-<link rel="stylesheet" href="/assets/site.css?v=12281355">
-<link rel="stylesheet" href="/assets/cab.css?v=12281355">
+<link rel="stylesheet" href="/assets/site.css?v=12281358">
+<link rel="stylesheet" href="/assets/cab.css?v=12281358">
 </head>
 <body class="cab">
 <header class="ctop">
@@ -19,15 +19,15 @@
 <main>
 <div class="cwrap"><h1>Мои товары</h1><p class="sub2">Инструкции, гарантия, уход и&nbsp;запчасти в&nbsp;одном месте.</p><div id="body"></div></div>
 <div id="foot"></div>
-<script src="/assets/cab.js?v=12281355"></script>
+<script src="/assets/cab.js?v=12281358"></script>
 <script>(async()=>{
-  const info=await fetch('/assets/instr.json?v=12281355').then(r=>r.json()).catch(()=>({})), today=()=>new Date().toLocaleDateString('sv');
-  const A='/', S={mail_ok:true,items:[
+  const info=await fetch('/assets/instr.json?v=12281358').then(r=>r.json()).catch(()=>({})), today=()=>new Date().toLocaleDateString('sv');
+  const A='/', S={mail_ok:true,user:{city:'Гатчина',phone:'',name:''},items:[
     {id:1,title:'Теплица‑арка 3 × 4 м',slug:'teplica',serial:'TP-24-08812',verified:1,created:'2026-05-14',bought:'2026-05-12',warranty_m:24,files:[{title:'Паспорт изделия',u:A+'assets/docs/pasport-primer.pdf'},{title:'Гарантия',u:A+'assets/docs/garantiya-primer.pdf'}],care:'Весной подтяните винты на стыках дуг.\nМойте поликарбонат мягкой губкой без абразива.\nЗимой счищайте снег с крыши, если слой больше 30 см.',shop:'Автомат проветривания | '+A+'teplica/?step=10\nКапельный полив | '+A+'teplica/?step=10'},
     {id:2,title:'Угольный гриль на колёсах',slug:'gril',serial:'GR-25-01377',verified:1,created:'2026-06-04',bought:'',warranty_m:24,care:'После каждого раза вычищайте золу из зольника 8.\nПеред сезоном проверьте затяжку болтов колёс.\nХраните под чехлом, решётку смазывайте маслом.',shop:'Чехол для гриля | '+A+'gril/?step=9'}],
     requests:[{part:'Гайка M4',qty:2,product:'Теплица‑арка 3 × 4 м',status:'sent',created:'2026-05-14'}]};
   const post=async(a,d)=>{ const it=S.items.find(i=>i.id===+d.item);
-    if(a==='request') S.requests.unshift({part:d.part,qty:+d.qty,product:it.title,status:'new',created:today()});
+    if(a==='request') S.requests.unshift({way:d.way,city:d.city,addr:d.addr,fio:d.fio,phone:d.phone,part:d.part,qty:+d.qty,product:it.title,status:'new',created:today()});
     if(a==='warranty') it.bought=d.bought;
     if(a==='add_item'){ if(!d.serial&&!d.product) return {ok:false,error:'Укажите товар или серийный номер'}; S.items.push({id:S.items.length+1,product_text:d.product||'Товар',serial:d.serial,created:today()}); }
     return {ok:true}; };
