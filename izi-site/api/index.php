@@ -390,7 +390,7 @@ try {
   // ---------- команда ----------
   case 'team':
     $u = need('admin'); $q = db()->prepare("SELECT id,name,email,mute,pass<>'' ready,email=? owner FROM users WHERE role='admin' ORDER BY owner DESC, id"); $q->execute([ADMIN_EMAIL]);
-    out(['ok' => true, 'me' => $u['id'], 'owner' => $u['owner'], 'team' => $q->fetchAll(), 'backup' => $u['owner'] ? ['n' => count($l = backup_list()), 'at' => $l ? date('c', filemtime($l[0])) : '', 'kb' => $l ? (int)ceil(filesize($l[0]) / 1024) : 0] : null]);
+    out(['ok' => true, 'me' => $u['id'], 'owner' => $u['owner'], 'team' => $q->fetchAll(), 'backup' => $u['owner'] ? ['n' => count($l = backup_list()), 'at' => $l ? date('c', filemtime($l[0])) : '', 'kb' => $l ? (int)ceil(filesize($l[0]) / 1024) : 0, 'err' => (string)@file_get_contents(data_dir() . '/.backup-err')] : null]);
 
   case 'team_add':
     if ($method !== 'POST') err('Только POST', 405);
