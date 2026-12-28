@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D-инструкция: детское кресло Chairman Kids 105</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
+<link rel="stylesheet" href="../assets/viewer.css?v=122704">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import {createViewer, thickShape, v2, THREE, V, box, rod, mergeGeometries} from '../assets/viewer.js?v=122704';
+import {chevron} from '../assets/lux.js?v=122704';
+/* Источник: бумажная схема Chairman Kids 105 (vers. 04.22), лист про кожух газлифта и инструкция по эксплуатации.
+   Размеры из карточки товара: ширина 390, глубина сиденья 380, крестовина 560, сиденье 420–550, общая высота 810–940 мм.
+   Формы пластин, расстояния между отверстиями и диаметры газлифта сняты с рисунков на глаз. Модель стоит в верхнем положении. */
+const E=x=>x<=0?0:x>=1?1:x*x*(3-2*x), TAU=Math.PI*2, U=0.495, DROP=0.13;
+const nz=g=>{ const q=g.index?g.toNonIndexed():g; q.deleteAttribute('uv'); return q; };
+const merge=a=>mergeGeometries(a.map(nz));
+const T=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z);
+const lathe=(pts,x=0,z=0,seg=48)=>{ const g=new THREE.LatheGeometry(pts.map(p=>v2(...p)),seg); g.translate(x,0,z); return g; };
+// труба: стенка между ro и ri, от y0 до y1, фаска c
+const pipe=(ro,ri,y0,y1,c=.0015,rt=ro)=>lathe([[ri,y0],[ro-c,y0],[ro,y0+c],[rt,y1-c],[rt-c,y1],[ri,y1],[ri,y0]]);
+// замкнутое тело по сечениям: each ring — массив точек, концы закрыты
+function loft(rings,uv){ const n=rings[0].length, P=[], I=[], u=[]; rings.forEach(r=>r.forEach(p=>{ P.push(p.x,p.y,p.z); if(uv) u.push(...uv(p)); }));
+  const mid=r=>r.reduce((a,p)=>a.add(p),V()).multiplyScalar(1/n);
+  for(let k=0;k+1<rings.length;k++) for(let i=0;i<n;i++){ const j=(i+1)%n,a=k*n+i,b=k*n+j,c=a+n,d=b+n; I.push(a,b,d,a,d,c); }
+  [[0,1],[rings.length-1,0]].forEach(([k,s])=>{ const m=mid(rings[k]), q=P.length/3; P.push(m.x,m.y,m.z); if(uv) u.push(...uv(m)); for(let i=0;i<n;i++){ const a=k*n+i,b=k*n+(i+1)%n; s?I.push(q,b,a):I.push(q,a,b); } });
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); if(uv) g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2)); g.setIndex(I); g.computeVertexNormals(); return g; }
+const se=(a,n)=>{ const c=Math.cos(a), s=Math.sin(a); return [Math.sign(c)*Math.abs(c)**(2/n), Math.sign(s)*Math.abs(s)**(2/n)]; };
+// подушка: контур out(угол) → [a,b], низ плоский, край скруглён, верх выпуклый; map(a,b,h) ставит точку в пространство
+function cushion(out,Th,dome,map,uv,dir=1){ const R=.19, rb=.018, rt=.026, prof=[[.25,0],[.55,0],[.8,0]], N=112, rings=[];
+  for(let i=0;i<=6;i++){ const a=i/6*Math.PI/2; prof.push([1-rb/R*(1-Math.sin(a)),rb*(1-Math.cos(a))]); }
+  for(let i=0;i<=8;i++){ const a=i/8*Math.PI/2; prof.push([1-rt/R*(1-Math.cos(a)),Th-rt+rt*Math.sin(a)]); }
+  const re=1-rt/R; [.93,.82,.68,.52,.35,.18,.06].forEach(k=>prof.push([re*k,Th+dome*(1-k*k)]));
+  prof.forEach(([p,h])=>{ const r=[]; for(let i=0;i<N;i++){ const [a,b]=out(dir*i/N*TAU); r.push(map(a*p,b*p,h)); } rings.push(r); }); return loft(rings,uv); }
+
+/* рисунок ткани: космос, как на обложке бумажной схемы, нарисован заново */
+function space(){ const S=1536, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); g.fillStyle='#141b33'; g.fillRect(0,0,S,S);
+  let q=11; const rnd=()=>{ q=(q*16807)%2147483647; return q/2147483647; }, put=[], far=(x,y,r)=>put.every(p=>Math.hypot(p[0]-x,p[1]-y)>p[2]+r+16);
+  const COL=[['#d9764f','#efa277','#b7563a'],['#e2b45a','#f3d592','#c08e36'],['#3f8c8c','#79bdb4','#2b686c'],['#8a6bb0','#b79bd2','#694c8e'],['#e8dcc6','#fff6e4','#c6b596'],['#c65f78','#e697a4','#9c4259']];
+  const star=(x,y,r,col,a)=>{ g.save(); g.translate(x,y); g.rotate(a); g.fillStyle=col; g.beginPath(); for(let i=0;i<10;i++){ const k=i%2?r*.45:r, t=i*Math.PI/5; g.lineTo(Math.sin(t)*k,-Math.cos(t)*k); } g.closePath(); g.lineJoin='round'; g.lineWidth=r*.22; g.strokeStyle=col; g.stroke(); g.fill(); g.restore(); };
+  const planet=(x,y,r,p,k,a)=>{ const ring=(b,e)=>{ g.beginPath(); g.ellipse(0,0,r*1.55,r*.42,0,b,e); g.lineWidth=r*.17; g.strokeStyle=COL[(p+4)%6][1]; g.stroke(); };
+    g.save(); g.translate(x,y); g.rotate(a); if(k===1) ring(Math.PI,TAU); g.save(); g.beginPath(); g.arc(0,0,r,0,TAU); g.clip(); g.fillStyle=COL[p][0]; g.fillRect(-r,-r,2*r,2*r);
+    if(k===2){ [[-.35,-.3,.24],[.3,.1,.32],[-.15,.5,.18],[.35,-.5,.13]].forEach(([u,v,z])=>{ g.fillStyle=COL[p][2]; g.beginPath(); g.arc(u*r,v*r,z*r,0,TAU); g.fill(); }); }
+    else { [[-.62,.2,1],[-.12,.26,2],[.42,.16,1]].forEach(([v,h,i])=>{ g.fillStyle=COL[p][i]; g.beginPath(); g.ellipse(0,v*r,r*1.1,h*r,.05,0,TAU); g.fill(); }); }
+    g.fillStyle='rgba(12,16,36,.26)'; g.beginPath(); g.arc(0,0,r*1.02,0,TAU); g.arc(-r*.28,-r*.24,r*1.06,0,TAU,true); g.fill('evenodd'); g.restore(); if(k===1) ring(0,Math.PI); g.restore(); };
+  const rocket=(x,y,s,a)=>{ g.save(); g.translate(x,y); g.rotate(a); g.scale(s,s); g.fillStyle='#e2b45a'; g.beginPath(); g.moveTo(-14,52); g.quadraticCurveTo(0,104,14,52); g.fill(); g.fillStyle='#d9764f'; g.beginPath(); g.moveTo(-20,8); g.quadraticCurveTo(-48,30,-40,62); g.lineTo(-14,46); g.lineTo(14,46); g.lineTo(40,62); g.quadraticCurveTo(48,30,20,8); g.fill();
+    g.fillStyle='#f3ead9'; g.beginPath(); g.moveTo(0,-82); g.quadraticCurveTo(36,-30,20,50); g.lineTo(-20,50); g.quadraticCurveTo(-36,-30,0,-82); g.fill(); g.fillStyle='#c65f78'; g.beginPath(); g.moveTo(0,-82); g.quadraticCurveTo(17,-60,22,-40); g.lineTo(-22,-40); g.quadraticCurveTo(-17,-60,0,-82); g.fill(); g.fillStyle='#3f8c8c'; g.beginPath(); g.arc(0,-8,12,0,TAU); g.fill(); g.lineWidth=5; g.strokeStyle='#c6b596'; g.stroke(); g.restore(); };
+  let k=0; for(let i=0;i<900&&k<44;i++){ const r=52+rnd()*56, x=rnd()*S, y=rnd()*S, t=k%4, R=t===1?r*1.35:t===3?r*1.05:r; if(!far(x,y,R)) continue; put.push([x,y,R]); t===3?rocket(x,y,r/80,rnd()*1.6-.5):planet(x,y,t===1?r*.85:r,k%6,t,rnd()*.9-.45); k++; }
+  for(let i=0;i<5000&&k<190;i++){ const r=13+rnd()*17, x=rnd()*S, y=rnd()*S; if(!far(x,y,r)) continue; put.push([x,y,r]); star(x,y,r,['#e2b45a','#f3d592','#fff6e4','#79bdb4'][k%4],rnd()*2); k++; }
+  for(let i=0;i<700;i++){ g.fillStyle=`rgba(255,246,228,${.25+rnd()*.5})`; g.beginPath(); g.arc(rnd()*S,rnd()*S,1.5+rnd()*3,0,TAU); g.fill(); }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; return t; }
+const mark=()=>{ const c=document.createElement('canvas'); c.width=512; c.height=192; const g=c.getContext('2d'); g.fillStyle='#fff'; g.font='800 84px Manrope,Arial,sans-serif'; g.textAlign='center'; g.fillText('ПЕРЕД',256,170); g.beginPath(); g.moveTo(256,12); g.lineTo(312,74); g.lineTo(200,74); g.fill(); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; };
+
+const tilt=6*Math.PI/180, BZ=-0.238, BY=0.500;
+const backMap=(x,b,h)=>{ const v=b+.22, w=h+x*x*.75; return V(x, BY+v*Math.cos(tilt)+w*Math.sin(tilt), BZ-v*Math.sin(tilt)+w*Math.cos(tilt)); };
+const backOut=a=>{ const [c,s]=se(a,2.5), v=(s+1)/2; return [c*.195*(.60+.40*E((v+.05)/.72)), s*.22]; };
+const seatOut=a=>{ const [c,s]=se(a,2.7); return [c*.195*(1-.05*(1-s)/2), s*.19]; };
+// узел «сиденье + спинка» лежит спинкой на полу: перед сиденья вверху, низ повёрнут к зрителю, как на рисунках 2 и 3
+const lying=()=>T(0,.29,.72).multiply(new THREE.Matrix4().makeRotationX(-Math.PI/2));
+const wave=t=>E((t-1.3)/1.6)-E((t-4.1)/1.6);
+const seatM=(c,t)=>c===5||c===6?lying():c===7?T(0,.26*(1-E((t-1.5)/2.2)),0):c===9?T(0,-DROP*wave(t),0):null;
+const LX=.42;
+const TOOL=[['screwdriver','Крестовая отвёртка']];
+
+createViewer({ register:true, detailFromBolt:true, detailDist:.3,
+  title:'Детское кресло Chairman Kids 105', subtitle:'сиденье 42–55 см, до 60 кг',
+  note:'Собрано по бумажной схеме, версия 04.22. Размеры из карточки товара.',
+  introText:'Разложите детали на мягком коврике и сверьте количество с карточками на каждом шаге. Лишних винтов быть не должно: четыре длинных и четыре коротких.',
+  tools:TOOL,
+  steps:[
+    {title:'Ролики', rep:5, noHw:true, desc:'Переверните крестовину 5. Вставьте шток каждого ролика 6 в отверстие на конце луча и нажмите до упора. Все пять должны сидеть одинаково глубоко.',
+     parts:[['5','Крестовина',1],['6','Ролик',5]], hw:[], tools:[]},
+    {title:'Снять заглушку', noHw:true, detail:{tgt:V(0,.45,0),bdir:V(0,-1,0),thru:0,view:V(.45,.35,1),dist:.42,at:1.1,out:4.6,group:'lift'}, dur:6.5, desc:'Снимите с верхнего конца газлифта 4 транспортную заглушку и выбросьте. Под ней кнопка, на неё будет нажимать рычаг.',
+     parts:[['4','Газлифт',1]], hw:[], tools:[]},
+    {title:'Газлифт в крестовину', noHw:true, desc:'Поставьте крестовину на ролики. Вставьте газлифт 4 широким концом вниз в центральное отверстие. Тонкий шток с кнопкой смотрит вверх.',
+     parts:[['4','Газлифт',1],['5','Крестовина',1]], hw:[], tools:[]},
+    {title:'Кожух', noHw:true, desc:'Наденьте кожух на газлифт сверху, широкой частью вниз. Он опускается до крестовины. Конец штока остаётся снаружи.',
+     parts:[['К','Кожух газлифта',1]], hw:[], tools:[]},
+    {title:'Спинка к сиденью', hwAt:2.9, desc:'Положите спинку 1 на пол и приставьте сиденье 2 передом вверх. Пластина спинки ложится на низ сиденья. Наживите четыре длинных винта, выровняйте спинку и затяните: дальше их закроет механизм.',
+     parts:[['1','Спинка с пластиной',1],['2','Сиденье',1]], hw:[['bolt:M6x20','Винт M6×20, длинный','×4, через пластину 1 в сиденье 2']], tools:TOOL},
+    {title:'Механизм', desc:'Приложите механизм 3 к сиденью поверх пластины. Рычаг смотрит влево, если перед сиденья вверху. Наживите четыре коротких винта по углам, до конца пока не затягивайте.',
+     parts:[['3','Механизм с рычагом',1]], hw:[['bolt:M6x16','Винт M6×16, короткий','×4, через механизм 3 в сиденье 2']], tools:TOOL},
+    {title:'Сиденье на газлифт', dur:6.5, noHw:true, detail:{tgt:V(0,.45,0),bdir:V(0,1,0),thru:0,view:V(.45,-.32,1),dist:.5,at:.4,out:4.6}, desc:'Возьмите кресло за сиденье. Наденьте механизм 3 круглым гнездом на шток газлифта 4 и нажмите на сиденье сверху.',
+     parts:[['2','Сиденье в сборе',1],['4','Газлифт',1]], hw:[], tools:[]},
+    {title:'Выровнять и затянуть', dur:7.5, detail:{tgt:V(.08,.4925,.067),bdir:V(0,1,0),thru:0,view:V(.75,-.75,.75),dist:.3,at:1,group:'seat'}, desc:'Встаньте перед креслом и выровняйте сиденье. Теперь затяните до конца четыре коротких винта механизма снизу.',
+     parts:[['3','Механизм с рычагом',1]], hw:[], tools:TOOL},
+    {title:'Проверка высоты', dur:7, warranty:true, noHw:true, desc:'Сядьте и потяните рычаг вверх: сначала опуститесь, потом поднимитесь. Повторите 3–4 раза. Подтягивайте винты каждые 5 месяцев. Нагрузка до 60 кг.',
+     parts:[], hw:[], tools:[]}
+  ],
+  cams:[[1.35,1.05,1.75],[.80,-.40,.72],[.95,.62,1.25],[.95,.72,1.35],[.7,.7,1.15],[.42,.62,1.5],[-.42,.6,1.45],[1.2,.78,2.0],[.85,.12,1.35],[1.25,.95,1.75]],
+  tgts:[[0,.46,0],[0,.05,0],[.2,.22,0],[.12,.28,0],[0,.3,0],[0,.24,.05],[0,.27,.1],[0,.56,0],[0,.42,0],[0,.45,0]],
+  center:V(0,0,0), shadowRadius:1.1, fly:.4, pull:.06, minDist:.1, maxDist:5, fovTall:42,
+  warrantyNote:'Напомним подтянуть винты через 5 месяцев',
+  groupMatrix:(g,c,t)=>{
+    if(g==='lift'||g==='rod'||g==='cap'){
+      if(c===2){ const m=T(LX,-.058,0); if(g!=='cap') return m; const a=E((t-2.2)/1), b=E((t-3.1)/.9), d=E((t-3.5)/1); return T(LX+.11*b,-.058+.07*a-(.07+.4048)*d,.03*b); }
+      if(c===3){ const k=(t-.7)/3, h=t<2.2?E((t-.6)/1.5):1, x=1-E((t-1.5)/1.1), y=1-E((t-2.7)/1.3); return T(LX*x, h<1?-.058+(.13+.058)*h:.13*y, 0); }
+      if(g==='rod'&&c===9) return T(0,-DROP*wave(t),0); return null; }
+    if(g==='cov2') return c===9?T(0,-.025*wave(t),0):null;
+    if(g==='cov3') return c===9?T(0,-DROP*wave(t),0):null;
+    const m=seatM(c,t); if(g==='seat') return m;
+    if(g==='sb'){ if(c<6||c>8) return m; const o=.0035*(c===8?1-E((t-2.6)/2.2):1); return (m||T(0,0,0)).multiply(T(0,-o,0)); }
+    if(g==='lever'){ if(c!==9) return m; const a=-.13*(E((t-.7)/.5)-E((t-5.7)/.5)); return m.multiply(T(-.03,.46,0)).multiply(new THREE.Matrix4().makeRotationZ(a)).multiply(T(.03,-.46,0)); }
+    return null; },
+  look:{hemi:.42, sun:2.2, sunColor:0xfff3e4, from:[.9,2.1,1.3], env:.75, exposure:1.0, soft:5},
+  floor:[{map:chevron(0x9a7650,0xcdab84),r:2.1,edge:.4,roughness:.55}],
+  materials:{
+    base:{color:0xf0efeb, metalness:0, roughness:.42},
+    fabric:{color:0xffffff, map:space(), metalness:0, roughness:.95, envMapIntensity:.7},
+    wheel:{color:0x8f9396, metalness:0, roughness:.6},
+    tube:{color:0xffffff, vertexColors:true, metalness:.55, roughness:.38},
+    steel:{color:0xb9bec2, metalness:.9, roughness:.3},
+    mech:{color:0x55595e, metalness:.6, roughness:.45},
+    dark:{color:0x0d0d0e, metalness:0, roughness:.9},
+    cap:{color:0x6f7478, metalness:0, roughness:.6},
+    under:{color:0x2a2c31, metalness:0, roughness:.95},
+    mark:{map:mark(), transparent:true, roughness:1, side:THREE.DoubleSide}
+  },
+  build(api){
+    const {part, joint} = api, low=(t,c)=>c!==5&&c!==6;
+    // 1. крестовина и ролики
+    const arm=a=>{ const R=[]; for(let i=0;i<=16;i++){ const s=i/16, r=.022+s*.24, e=s>.9?Math.sqrt(Math.max(.02,1-((s-.9)/.1)**2*.75)):1, hw=(.0245-.005*s)*e, top=.128-.034*Math.pow(s,1.25)-(1-e)*.01, bot=.078-.018*E(s*1.3)+(1-e)*.004, L=[];
+        for(let k=0;k<28;k++){ const [u,v]=se(-k/28*TAU,4.2); L.push(V(r,(top+bot)/2+v*(top-bot)/2,u*hw).applyAxisAngle(V(0,1,0),a)); } R.push(L); } return loft(R); };
+    const ang=i=>i*TAU/5-Math.PI/2+TAU/10;
+    part(merge([...[0,1,2,3,4].map(i=>arm(ang(i))), pipe(.041,.0258,.068,.134,.004,.037)]),0,{mk:'5',label:true,move:V(0,.25,0),show:low});
+    [0,1,2,3,4].forEach(i=>{ const a=ang(i), P=(r,y,z)=>V(r,y,z).applyAxisAngle(V(0,1,0),a), x=.243, w=x+.009, o={move:V(0,-.1,0),show:low,delay:.5};
+      const c=P(x,0,0), body=[rod(P(x,.044,0),P(x,.085,0),.0055,20), lathe([[0,.050],[.0125,.050],[.0135,.0515],[.0135,.056],[.0125,.0575],[0,.0575]],c.x,c.z,32)];
+      const hood=new THREE.Shape(); hood.absarc(0,0,.0262,-.25,Math.PI+.25,false); hood.absarc(0,0,.0215,Math.PI+.25,-.25,true); hood.closePath();
+      const h=new THREE.ExtrudeGeometry(hood,{depth:.034,bevelEnabled:true,bevelSize:.0012,bevelThickness:.0012,bevelSegments:2,curveSegments:28}); h.translate(0,0,-.017); const web=box(-.012,-.004,-.0025,.012,.024,.0025);
+      [h,web].forEach(g=>{ g.translate(w,.0255,0); g.rotateY(a); body.push(g); });
+      part(merge(body),0,{mk:'6',label:i===4,view:V(.5,-.4,.9),...o});
+      part(merge([-1,1].flatMap(s=>[rod(P(w,.0245,s*.0035),P(w,.0245,s*.0165),.0245,48),rod(P(w,.0245,s*.0165),P(w,.0245,s*.0182),.0185,40)])),0,{mat:'wheel',...o}); });
+    // 2–3. газлифт: корпус, шток, кнопка, транспортная заглушка
+    // газлифт и кожух целиком на всех шагах, на проверке высоты вместо них ходят отдельные секции
+    const all=(t,c)=>low(t,c)&&c!==9, sec=(t,c)=>c===9, tint=(g,h)=>{ const c=new THREE.Color(h), a=new Float32Array(g.attributes.position.count*3); for(let i=0;i<a.length;i+=3) c.toArray(a,i); g.setAttribute('color',new THREE.BufferAttribute(a,3)); return g; };
+    const tubeG=lathe([[0,.058],[.0225,.058],[.0235,.060],[.0252,.13],[.0252,.297],[.0235,.300],[.0145,.300],[.0145,.29],[0,.29]]);
+    const rodG=lathe([[0,.10],[.014,.10],[.014,.445],[.0128,.463],[.0118,.4645],[.0055,.4645],[.0055,.470],[.0045,.4712],[0,.4712]]);
+    part(merge([tint(tubeG.clone(),0x26282b),tint(rodG.clone(),0xc4c9cd)]),1,{mk:'4',label:true,mat:'tube',group:'lift',move:V(0,.2,0),show:all,off:V(.03,-.1,0)});
+    part(tint(tubeG,0x26282b),1,{mat:'tube',show:sec}); part(rodG,1,{mat:'steel',group:'rod',show:sec});
+    part(lathe([[.0131,.4508],[.0162,.4508],[.0166,.452],[.0158,.480],[.0138,.4835],[0,.4835],[0,.4805],[.0125,.4805],[.0131,.4508]]),1,{mat:'cap',group:'cap',move:V(0,.2,0),show:(t,c)=>c===2});
+    // 4. кожух из трёх секций
+    const c1=()=>pipe(.0365,.0345,.1345,.232,.0008,.0345), c2=()=>pipe(.0325,.0305,.222,.334,.0008,.0312), c3=()=>lathe([[.0278,.324],[.0295,.324],[.0285,.427],[.0265,.4295],[.0148,.4295],[.0148,.4275],[.0262,.4275],[.0278,.324]]);
+    part(merge([c1(),c2(),c3()]),3,{mk:'К',label:true,move:V(0,.34,0),show:all});
+    part(c1(),3,{show:sec}); part(c2(),3,{group:'cov2',show:sec}); part(c3(),3,{group:'cov3',show:sec});
+    // 5. спинка с пластиной и сиденье
+    const uvB=p=>[p.x/.46+.52,(p.y-.5)/.46+.03], uvS=p=>[p.x/.46+.47,-p.z/.46+.5];
+    part(cushion(backOut,.036,.008,backMap,uvB),4,{mk:'1',label:true,mat:'fabric',group:'seat',move:V(0,0,.22),off:V(0,0,.05)});
+    const wp=[]; for(let i=0;i<120;i++){ const [a,b]=backOut(i/120*TAU); wp.push(backMap(a*1.004,b*1.004,.014)); }
+    part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wp,true),240,.0019,8,true),4,{group:'seat',move:V(0,0,.22)});
+    const pl=new THREE.ExtrudeGeometry(thickShape([v2(-.05,U-.0015),v2(-.12,U-.0015),v2(-.196,U-.0015),v2(-.207,U+.001),v2(-.214,U+.007),v2(-.2175,U+.016),v2(-.2275,U+.11)],.003),{depth:.1,bevelEnabled:false}); pl.rotateY(-Math.PI/2); pl.translate(.05,0,0);
+    part(pl,4,{mat:'steel',group:'seat',move:V(0,0,.22)});
+    part(cushion(seatOut,.047,.013,(x,z,h)=>V(x,U+h-.02*Math.max(0,(z-.06)/.13)**2*(h/.047),z),uvS,-1),4,{mk:'2',label:true,mat:'fabric',group:'seat',move:V(0,0,.3),delay:.7,off:V(-.1,-.03,-.02)});
+    // низ сиденья закрыт чёрной тканью
+    const us=new THREE.Shape(); for(let i=0;i<=96;i++){ const [x,z]=seatOut(i/96*TAU); i?us.lineTo(x*.9,z*.9):us.moveTo(x*.9,z*.9); } const ug=new THREE.ShapeGeometry(us); ug.rotateX(Math.PI/2); ug.translate(0,U-.0004,0); part(ug,4,{mat:'under',group:'seat',move:V(0,0,.3),delay:.7});
+    // метка «перед»: подсказка на экране, видна только пока кресло лежит
+    const mk=new THREE.PlaneGeometry(.096,.036); mk.applyMatrix4(new THREE.Matrix4().makeBasis(V(1,0,0),V(0,0,1),V(0,-1,0)).setPosition(0,U-.0008,.128)); part(mk,4,{mat:'mark',group:'seat',move:V(0,0,.3),delay:.7,show:(t,c)=>c===5||c===6}).mesh.castShadow=false;
+    [-.034,.034].forEach(x=>[-.073,-.148].forEach(z=>joint(4,V(x,U-.003,z),V(0,1,0),{bolt:'bolt:M6x20',thru:.003},{group:'seat',detail:x>0&&z>-.1})));
+    // 6. механизм: углы на сиденье, середина выше пластины спинки
+    const mm={group:'seat',move:V(0,-.25,0)}, fl=s=>{ const h=new THREE.Shape(); h.moveTo(s*.061,-.118); h.lineTo(s*.068,-.150); h.lineTo(s*.094,-.150); h.lineTo(s*.094,-.115); h.lineTo(s*.084,-.095); h.lineTo(s*.084,.030); h.lineTo(s*.094,.050); h.lineTo(s*.094,.085); h.lineTo(s*.068,.085); h.lineTo(s*.061,.055); h.closePath(); const g=new THREE.ExtrudeGeometry(h,{depth:.0025,bevelEnabled:false}); g.rotateX(Math.PI/2); g.translate(0,U,0); return g; };
+    const pan=new THREE.Shape([v2(-.0635,-.150),v2(.0635,-.150),v2(.0635,.074),v2(.056,.084),v2(-.056,.084),v2(-.0635,.074)]), pg=new THREE.ExtrudeGeometry(pan,{depth:.003,bevelEnabled:true,bevelSize:.0012,bevelThickness:.0012,bevelSegments:2}); pg.rotateX(Math.PI/2); pg.translate(0,.4715,0);
+    const spine=new THREE.Shape(); spine.absarc(0,-.005,.021,0,Math.PI,false); spine.lineTo(-.018,-.148); spine.lineTo(.018,-.148); spine.closePath(); const sg=new THREE.ExtrudeGeometry(spine,{depth:.014,bevelEnabled:true,bevelSize:.0018,bevelThickness:.0018,bevelSegments:3,curveSegments:24}); sg.rotateX(Math.PI/2); sg.translate(0,.470,0);
+    part(merge([fl(1),fl(-1),pg,sg,...[-1,1].map(s=>box(s*.0605,.470,-.150,s*.0635,U-.0002,.074)),box(-.056,.470,.081,.056,U-.0002,.084),
+      ...[-.045,-.082,-.119].flatMap(z=>[-1,1].map(s=>rod(V(s*.022,.4672,z),V(s*.061,.4672,z),.0055,16))), pipe(.0315,.0152,.446,.4712,.002,.034)]),5,{mk:'3',label:true,mat:'mech',...mm,off:V(.05,0,.05)});
+    const d1=new THREE.CircleGeometry(.0153,32); d1.rotateX(Math.PI/2); d1.translate(0,.4535,0); part(d1,5,{mat:'dark',...mm,show:(t,c)=>c===6||c===7&&t<3.2});
+    const sl=new THREE.Shape(); sl.absarc(0,-.062,.0035,0,Math.PI,false); sl.absarc(0,-.108,.0035,Math.PI,TAU,false); sl.closePath(); const s2=new THREE.ShapeGeometry(sl); s2.rotateX(Math.PI/2); s2.translate(0,.4538,0); part(s2,5,{mat:'dark',...mm});
+    const lc=new THREE.CatmullRomCurve3([V(-.03,.4605,0),V(-.10,.4605,0),V(-.155,.457,0),V(-.20,.444,0)]); part(new THREE.TubeGeometry(lc,40,.0038,14,false),5,{mat:'steel',...mm,group:'lever'});
+    const pr=[]; for(let i=0;i<=20;i++){ const s=i/20, x=-.183-s*.062, y=.4495-s*.022, w=.007+.0135*Math.sin(Math.min(1,s*1.15)*Math.PI*.78)**1.2, e=s<.06?.8:s>.88?Math.sqrt(Math.max(.03,1-((s-.88)/.12)**2)):1, L=[]; for(let k=0;k<28;k++){ const [u,v]=se(k/28*TAU,2.4); L.push(V(x,y+v*(.0062-.0022*s)*e,u*w*e)); } pr.push(L); }
+    part(loft(pr),5,{...mm,group:'lever'});
+    [-.08,.08].forEach(x=>[.067,-.133].forEach(z=>joint(5,V(x,U-.0025,z),V(0,1,0),{bolt:'bolt:M6x16',thru:.0025},{group:'sb',detail:x>0&&z>0,view:V(.75,.3,1)})));
+  }
+});
+</script>
+</body>
+</html>
