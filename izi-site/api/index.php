@@ -7,8 +7,6 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
 const ADMIN_EMAIL = 'belovachristina@mail.ru';
-// bcrypt-хеш пароля админа (сам пароль в репозитории не хранится)
-const ADMIN_HASH = '$2y$12$BXoaupdV.iY7Zab7N48QweUDDoyPX/k2qkhf2/v0ypiBtQny.for.';
 const NOTIFY = 'belovachristina@mail.ru';
 // Версия оферты для производителей. Пустая строка: оферта ещё не опубликована, согласие не требуем.
 const OFFER = '';
@@ -118,10 +116,16 @@ function throttle(): void {
 }
 function attempt(): void { db()->prepare('INSERT INTO attempts(ip,ts) VALUES(?,?)')->execute([$_SERVER['REMOTE_ADDR'] ?? '', time()]); }
 function login_user(int $id): void { session_regenerate_id(true); $_SESSION['uid'] = $id; }
+// Пароль сменили: закрываем вход на остальных устройствах
+function drop_sessions(int $id): void {
+  foreach (glob(data_dir() . '/sess_*') ?: [] as $f) if (basename($f) !== 'sess_' . session_id() && preg_match('/(^|;)uid\|i:' . $id . ';/', (string)@file_get_contents($f))) @unlink($f);
+}
 function ensure_admin(): void {
-  if (ADMIN_HASH === '__ADMIN_HASH__') return;
+  // хеш пароля в коде не храним: он в базе. Для пустой базы его кладут в izi-data/owner.hash
   $q = db()->prepare('SELECT id FROM users WHERE email=?'); $q->execute([ADMIN_EMAIL]);
-  if (!$q->fetch()) db()->prepare("INSERT INTO users(role,email,pass,name,approved,created) VALUES('admin',?,?,'Тина',1,?)")->execute([ADMIN_EMAIL, ADMIN_HASH, now()]);
+  if ($q->fetch()) return;
+  $h = trim((string)@file_get_contents(data_dir() . '/owner.hash')); if (!password_get_info($h)['algo']) return;
+  db()->prepare("INSERT INTO users(role,email,pass,name,approved,created) VALUES('admin',?,?,'Тина',1,?)")->execute([ADMIN_EMAIL, $h, now()]);
 }
 function product_by_serial(string $serial): ?array {
   $q = db()->prepare('SELECT p.id,p.title,p.slug,u.company FROM serials s JOIN products p ON p.id=s.product_id LEFT JOIN users u ON u.id=p.brand_id WHERE s.serial=?');
@@ -188,7 +192,7 @@ try {
     $q = db()->prepare('SELECT pass FROM users WHERE id=?'); $q->execute([$u['id']]);
     if (!password_verify((string)($b['old'] ?? ''), (string)$q->fetchColumn())) err('Старый пароль не подходит');
     if (mb_strlen((string)($b['new'] ?? '')) < 8) err('Новый пароль не короче 8 символов');
-    db()->prepare('UPDATE users SET pass=? WHERE id=?')->execute([password_hash((string)$b['new'], PASSWORD_DEFAULT), $u['id']]);
+    db()->prepare('UPDATE users SET pass=? WHERE id=?')->execute([password_hash((string)$b['new'], PASSWORD_DEFAULT), $u['id']]); drop_sessions((int)$u['id']);
     out(['ok' => true]);
 
   // Забыли пароль: одноразовая ссылка на почту, живёт час. Есть ли такой email в базе, не сообщаем.
@@ -210,7 +214,7 @@ try {
     $q = db()->prepare("SELECT r.user_id FROM resets r JOIN users u ON u.id=r.user_id WHERE r.hash=? AND r.ts >= ? AND u.email<>?"); $q->execute([hash('sha256', (string)($b['token'] ?? '')), time() - 3600, ADMIN_EMAIL]); $id = (int)$q->fetchColumn();
     if (!$id) { attempt(); err('Ссылка устарела или уже использована. Запросите новую.'); }
     db()->prepare('UPDATE users SET pass=? WHERE id=?')->execute([password_hash((string)$b['password'], PASSWORD_DEFAULT), $id]);
-    db()->prepare('DELETE FROM resets WHERE user_id=?')->execute([$id]); login_user($id); out(['ok' => true]);
+    db()->prepare('DELETE FROM resets WHERE user_id=?')->execute([$id]); drop_sessions($id); login_user($id); out(['ok' => true]);
 
   case 'check':
     $serial = serial_norm(s($_GET['serial'] ?? '', 40)); if ($serial === '') err('Введите номер');
