@@ -175,6 +175,7 @@ function jobs_api(string $a, string $method): void {
     $q = db()->prepare('SELECT (SELECT COUNT(*) FROM job_steps WHERE job_id=? AND step<=?) o, (SELECT COUNT(*) FROM job_fixes WHERE job_id=? AND status IN (\'draft\',\'open\')) f'); $q->execute([$id, (int)$j['steps'], $id]); $c = $q->fetch();
     if ((int)$c['f']) err('Есть неотправленные правки'); if ((int)$c['o'] < (int)$j['steps']) err('Проверьте все шаги: принято ' . $c['o'] . ' из ' . $j['steps']);
     if (!(int)$u['approved']) err('Кабинет ещё на проверке. Согласовать инструкцию можно, когда мы его откроем.', 403);
+    if (hold_get($j['slug'])) err('Эта инструкция снята с публикации. Напишите нам здесь.', 409);
     // публикуем ровно то, что проверяли
     $ver = instr_ver($j['slug']); if ($ver === '' || ($j['ver'] !== '' && $ver !== $j['ver'])) err('Инструкция изменилась после отправки на проверку. Напишите нам здесь, пришлём её ещё раз.', 409);
     $dir = dirname(job_path($id, 0)); if (!is_dir($dir)) @mkdir($dir, 0700, true);

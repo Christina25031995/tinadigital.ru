@@ -344,6 +344,9 @@ export function createViewer(cfg){
     const [h,u,l]=r.state==='saved'?[r.new?'Инструкция сохранена в\u00a0кабинете':'Инструкция уже в\u00a0вашем кабинете','/lk/','Открыть']:r.state==='other'?['Вы вошли не\u00a0как покупатель. Инструкции сохраняются в\u00a0кабинете покупателя','','']:['Войдите, и\u00a0инструкция сохранится в\u00a0кабинете','/vhod/','Войти'];
     const el=document.createElement('div'); el.className='kept'; el.setAttribute('role','status'); el.innerHTML=`<span>${h}</span>${u?`<a href="${u}">${l}</a>`:''}<button type="button" aria-label="Закрыть">×</button>`; document.body.append(el); el.querySelector('button').onclick=()=>el.remove(); setTimeout(()=>el.remove(),12000);
   }).catch(()=>{});
+  // инструкцию сняли из-за ошибки: проверяем при открытии, при возврате на вкладку и раз в 5 минут, пока человек собирает
+  if(FREEZE===null && Q.get('hold')!=='off'){ let hT=0; const stop=()=>{ if(document.hidden||Date.now()-hT<30000) return; hT=Date.now(); fetch(HOST+'/q/stop.php?has=1&i='+TSLUG).then(r=>r.json()).then(j=>{ if(j.hold) location.replace(HOST+'/q/stop.php?i='+TSLUG); }).catch(()=>{}); };
+    stop(); setInterval(stop,300000); document.addEventListener('visibilitychange',stop); }
   const beacon = (a,d) => { if(!TRK||!navigator.sendBeacon) return; try{ navigator.sendBeacon(HOST+'/api/?a='+a, JSON.stringify({slug:TSLUG,sid:TSID,...d})); }catch(e){} };
   // маршрут: человек выбирает, что не так, и видит только свои шаги. s — номера шагов
   const RT = REV ? [] : cfg.routes||[]; let ROUTE=null, WHY=-1;
@@ -509,7 +512,7 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122817').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122821').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);

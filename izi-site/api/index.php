@@ -236,7 +236,7 @@ try {
   case 'buyer':
     $u = need('buyer'); scan_take((int)$u['id']);
     $q = db()->prepare('SELECT i.id,i.product_id pid,i.product_text,i.serial,i.created,i.bought,i.scan,p.title,COALESCE(p.slug,i.slug) slug,p.warranty_m,p.care,p.docs,p.shop,b.company,(SELECT COUNT(*) FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id) verified FROM items i LEFT JOIN products p ON p.id=i.product_id LEFT JOIN users b ON b.id=p.brand_id WHERE i.user_id=? ORDER BY i.id DESC');
-    $q->execute([$u['id']]); $items = $q->fetchAll(); foreach ($items as &$x) $x['files'] = $x['pid'] ? docs_live((int)$x['pid']) : []; unset($x);
+    $q->execute([$u['id']]); $items = $q->fetchAll(); foreach ($items as &$x) { $x['files'] = $x['pid'] ? docs_live((int)$x['pid']) : []; $x['hold'] = (bool)hold_get((string)$x['slug']); } unset($x);
     $r = db()->prepare('SELECT r.id,r.part,r.qty,r.status,r.created,r.way,r.city,r.addr,r.fio,r.phone,r.track,COALESCE(p.title,i.product_text) product FROM requests r JOIN items i ON i.id=r.item_id LEFT JOIN products p ON p.id=i.product_id WHERE i.user_id=? ORDER BY r.id DESC');
     $r->execute([$u['id']]);
     $c = db()->prepare('SELECT consent_mail FROM users WHERE id=?'); $c->execute([$u['id']]);
@@ -344,8 +344,8 @@ try {
     // подозрительные номера: нет в базе или зарегистрирован больше одного раза
     $auth = db()->query("SELECT i.serial, i.created, u.city, p.title product, 'unknown' kind FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND i.product_id IN ($in) AND i.serial<>'' AND NOT EXISTS(SELECT 1 FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id)
       UNION ALL SELECT i.serial, MAX(i.created), '', p.title, 'repeat' FROM items i JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND i.product_id IN ($in) AND i.serial<>'' GROUP BY i.serial, i.product_id HAVING COUNT(DISTINCT i.user_id) > 1")->fetchAll();
-    ksort($daily);
-    out(['ok' => true, 'user' => $u, 'pending' => $pending, 'days' => $days, 'from' => $from, 'offer' => OFFER, 'products' => $products, 'daily' => (object)$daily, 'buyers' => $buyers, 'requests' => $reqs, 'serials' => (int)$serials, 'comments' => $comments, 'clicks' => $clicks, 'auth' => $auth]);
+    ksort($daily); $holds = []; foreach ($products as $x) if ($h = hold_get((string)$x['slug'])) $holds[] = ['title' => $x['title'], 'note' => $h['note'], 'ts' => $h['ts']];
+    out(['ok' => true, 'user' => $u, 'holds' => $holds, 'pending' => $pending, 'days' => $days, 'from' => $from, 'offer' => OFFER, 'products' => $products, 'daily' => (object)$daily, 'buyers' => $buyers, 'requests' => $reqs, 'serials' => (int)$serials, 'comments' => $comments, 'clicks' => $clicks, 'auth' => $auth]);
 
   case 'company':
     // Дозаполнение для тех, кто зарегистрировался до появления ИНН и оферты.
@@ -380,9 +380,26 @@ try {
     $counts = db()->query("SELECT (SELECT COUNT(*) FROM users WHERE role='buyer') buyers, (SELECT COUNT(*) FROM requests) requests, (SELECT COUNT(DISTINCT sid) FROM events) opens")->fetch();
     $buyers = db()->query("SELECT id,email,name,phone,city,created,(SELECT COUNT(*) FROM items i WHERE i.user_id=users.id) items FROM users WHERE role='buyer' ORDER BY id DESC LIMIT 3000")->fetchAll();
     $leads = leads_all();
+    $instr = []; foreach (glob(dirname(__DIR__) . '/*/index.html') ?: [] as $f) { $sl = basename(dirname($f)); if (($t = instr_title($sl)) !== '') $instr[] = ['slug' => $sl, 'title' => $t]; }
     // заявки, которые не попадают ни в один открытый кабинет производителя: отвечаем на них мы
     $free = db()->query("SELECT r.id,r.part,r.qty,r.status,r.created,r.way,r.addr,r.fio,r.note,r.track,COALESCE(p.title,i.product_text) product,i.serial,u.email,CASE WHEN r.phone<>'' THEN r.phone ELSE u.phone END phone,CASE WHEN r.city<>'' THEN r.city ELSE u.city END city FROM requests r JOIN items i ON i.id=r.item_id JOIN users u ON u.id=i.user_id LEFT JOIN products p ON p.id=i.product_id LEFT JOIN users b ON b.id=p.brand_id AND b.role='brand' AND b.approved=1 WHERE b.id IS NULL ORDER BY r.id DESC LIMIT 1000")->fetchAll();
-    out(['ok' => true, 'user' => me(), 'brands' => $brands, 'products' => $products, 'counts' => $counts, 'buyers' => $buyers, 'leads' => $leads, 'free' => $free]);
+    out(['ok' => true, 'user' => me(), 'brands' => $brands, 'products' => $products, 'counts' => $counts, 'buyers' => $buyers, 'leads' => $leads, 'free' => $free, 'instr' => $instr, 'holds' => db()->query('SELECT * FROM holds ORDER BY ts DESC')->fetchAll()]);
+
+  // Снять инструкцию с публикации или вернуть. Может любой из команды: при опасной ошибке ждать владельца нельзя.
+  case 'hold':
+    if ($method !== 'POST') err('Только POST', 405);
+    $u = need('admin'); $b = body(); $slug = slug_norm($b['slug'] ?? ''); $on = !empty($b['on']); $was = hold_get($slug); $t = instr_title($slug);
+    if ($on) {
+      if ($t === '') err('Выберите инструкцию'); $note = s($b['note'] ?? '', 300); if (mb_strlen($note) < 5) err('Напишите, что не так: это увидит покупатель');
+      db()->prepare('INSERT INTO holds(slug,note,who,ts) VALUES(?,?,?,?) ON CONFLICT(slug) DO UPDATE SET note=excluded.note')->execute([$slug, $note, $u['name'] ?: $u['email'], now()]);
+    } else { if (!$was) err('Инструкция уже опубликована'); db()->prepare('DELETE FROM holds WHERE slug=?')->execute([$slug]); }
+    $ok = hold_sync(); $t = $t ?: $slug; journal($u, ($on ? ($was ? 'Изменена причина снятия' : 'Снята инструкция') : 'Возвращена инструкция') . " «{$t}»" . ($on ? ": $note" : ''));
+    if ($on !== (bool)$was) {
+      $q = db()->prepare("SELECT DISTINCT b.email FROM products p JOIN users b ON b.id=p.brand_id WHERE p.slug=? AND b.role='brand' AND b.approved=1"); $q->execute([$slug]);
+      foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $to) mail_to($to, $on ? "izi: инструкция «{$t}» временно снята" : "izi: инструкция «{$t}» снова открыта", $on ? "В инструкции «{$t}» нашли ошибку, поэтому мы временно закрыли её для покупателей.\n\nЧто не так: $note\n\nПо QR-коду с коробки покупатель видит просьбу остановиться. Сам код менять не нужно: когда исправим, он снова откроет инструкцию.\n\nКабинет: https://izi-3d.ru/lk/" : "Ошибку исправили, инструкция «{$t}» снова открывается по QR-коду.\n\nКабинет: https://izi-3d.ru/lk/");
+      notify($on ? "izi: снята инструкция «{$t}»" : "izi: возвращена инструкция «{$t}»", ($on ? "Что не так: $note\n\n" : '') . 'Кто: ' . ($u['name'] ?: $u['email']) . "\n\nhttps://izi-3d.ru/lk/");
+    }
+    out(['ok' => true, 'files' => $ok]);
 
   case 'lead_done':
     if ($method !== 'POST') err('Только POST', 405);
@@ -399,7 +416,7 @@ try {
       if (!$q->rowCount()) continue;
       notify('izi: ждёт ответа, ' . ($l['name'] ?: $l['company']), "Заявке больше двух часов, отметки об ответе нет.\n\nИмя: {$l['name']}\nКонтакт: {$l['contact']}\nКто: " . ($l['who'] ?: $l['company']) . "\nТовар: {$l['product']}\n\nОтветили? Отметьте в админке: https://izi-3d.ru/lk/#leads"); $n++;
     }
-    out(['ok' => true, 'sent' => $n, 'backup' => backup_daily()]);
+    hold_sync(); out(['ok' => true, 'sent' => $n, 'backup' => backup_daily()]);
 
   // ---------- копия базы ----------
   case 'backup':

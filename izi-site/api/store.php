@@ -32,6 +32,7 @@ function db(): PDO {
     CREATE TABLE IF NOT EXISTS resets(hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, ts INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS lead_state(k TEXT PRIMARY KEY, done TEXT DEFAULT '', who TEXT DEFAULT '', reminded TEXT DEFAULT '');
     CREATE TABLE IF NOT EXISTS hits(k TEXT PRIMARY KEY, t INTEGER NOT NULL, n INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS holds(slug TEXT PRIMARY KEY, note TEXT DEFAULT '', who TEXT DEFAULT '', ts TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS journal(id INTEGER PRIMARY KEY, ts TEXT NOT NULL, who TEXT NOT NULL, act TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS attempts(ip TEXT NOT NULL, ts INTEGER NOT NULL);");
   // новые поля к уже существующей базе
@@ -44,6 +45,15 @@ function db(): PDO {
     foreach ($cols as $c) if (!in_array(explode(' ', $c)[0], $have, true)) $p->exec("ALTER TABLE $tb ADD COLUMN $c DEFAULT " . (substr($c, -7) === 'INTEGER' ? '0' : "''"));
   }
   return $p;
+}
+// Инструкция снята с публикации: в ней нашли ошибку. Главная запись в базе, а файл-метка /.hold/<адрес> нужен серверу,
+// чтобы закрыть и саму страницу, и шаги с картинками, и PDF (правило в .htaccess).
+function hold_get(string $slug): ?array { if ($slug === '') return null; $q = db()->prepare('SELECT * FROM holds WHERE slug=?'); $q->execute([$slug]); return $q->fetch() ?: null; }
+function hold_sync(): bool {
+  $d = dirname(__DIR__) . '/.hold'; $want = db()->query('SELECT slug FROM holds')->fetchAll(PDO::FETCH_COLUMN); if ($want && !is_dir($d)) @mkdir($d, 0755); $ok = true;
+  foreach ($want as $s) if (!is_file("$d/$s") && @file_put_contents("$d/$s", '1') === false) $ok = false;
+  foreach (glob("$d/*") ?: [] as $f) if (!in_array(basename($f), $want, true) && !@unlink($f)) $ok = false;
+  clearstatcache(); return $ok;
 }
 // Кто и что сделал с доступом и данными: видит владелец в разделе «Команда».
 function journal(array $u, string $act): void { db()->prepare('INSERT INTO journal(ts,who,act) VALUES(?,?,?)')->execute([date('c'), ($u['name'] ?? '') ?: (($u['company'] ?? '') ?: $u['email']), $act]); }

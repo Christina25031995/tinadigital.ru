@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
-<link rel="stylesheet" href="/assets/site.css?v=12282109">
-<link rel="stylesheet" href="/assets/cab.css?v=12282109">
+<link rel="stylesheet" href="/assets/site.css?v=12282121">
+<link rel="stylesheet" href="/assets/cab.css?v=12282121">
 </head>
 <body class="cab">
 <header class="ctop">
@@ -22,11 +22,11 @@
   <div id="lkBody"><p class="muted">Загружаем…</p></div>
 </div>
 <div id="lkFoot"></div>
-<script src="/assets/cab.js?v=12282109"></script>
-<script src="/assets/qr.js?v=12282109"></script>
-<script src="/assets/jobs-api.js?v=12282109"></script>
-<script src="/assets/jobs.js?v=12282109"></script>
-<script src="/assets/docs.js?v=12282109"></script>
+<script src="/assets/cab.js?v=12282121"></script>
+<script src="/assets/qr.js?v=12282121"></script>
+<script src="/assets/jobs-api.js?v=12282121"></script>
+<script src="/assets/jobs.js?v=12282121"></script>
+<script src="/assets/docs.js?v=12282121"></script>
 <script>(()=>{
   if(!/izi-3d\.ru$/.test(location.hostname)&&!/^localhost|127\./.test(location.hostname)){location.replace('https://izi-3d.ru/lk/'+location.search);return;}
   if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname)){location.replace('https://'+location.host+location.pathname+location.search);return;}
@@ -41,7 +41,7 @@
 
   async function load(){
     const me=await get('me');if(!me.user){const h=location.hash.match(/^#job-(\d+)$/);if(h)sessionStorage.setItem('izi-job',h[1]);if(location.hash==='#zayavki')sessionStorage.setItem('izi-rq','1');location.replace('/vhod/'+location.search+'#login');return;}
-    info=await fetch(B+'assets/instr.json?v=12282109').then(r=>r.json()).catch(()=>({}));
+    info=await fetch(B+'assets/instr.json?v=12282121').then(r=>r.json()).catch(()=>({}));
     const wj=sessionStorage.getItem('izi-job');sessionStorage.removeItem('izi-job');if(wj&&!location.hash&&me.user.role!=='buyer')history.replaceState(null,'','#job-'+wj);if(/^#job-/.test(location.hash))sec='jobs';
     const rq=location.hash==='#zayavki'||sessionStorage.getItem('izi-rq');sessionStorage.removeItem('izi-rq');if(rq&&me.user.role==='admin'){sec='rq';history.replaceState(null,'','/lk/');}if(rq&&me.user.role==='brand'){IZI.setTab('rq');history.replaceState(null,'','/lk/');}
     const u=me.user;$('lkWho').textContent=u.company||u.email;
@@ -53,7 +53,7 @@
     // вошёл по QR уже с кабинетом: товар добавляем сами, если его ещё нет
     if(first&&(sn||pn)){ if(!j.items.some(i=>sn?i.serial===sn:(/^id-/.test(sl)?+i.pid===+sl.slice(3):sl?i.slug===sl:(i.title||i.product_text)===pn))){await post('add_item',{serial:sn,product:pn,slug:sl});j=await get('buyer');} history.replaceState(null,'','/lk/'); }
     $('lkTitle').textContent='Мои товары';$('lkSub').innerHTML='Инструкции, гарантия, уход и&nbsp;запчасти в&nbsp;одном месте.';
-    IZI.buyer(body,j,{base:B,info,img:s=>'/assets/3d/katalog/'+encodeURIComponent(s)+'.jpg',post,check:s=>get('check&serial='+encodeURIComponent(s)),ver:'12282109',reload:t=>buyer(false,t)});bn=j.items.length;
+    IZI.buyer(body,j,{base:B,info,img:s=>'/assets/3d/katalog/'+encodeURIComponent(s)+'.jpg',post,check:s=>get('check&serial='+encodeURIComponent(s)),ver:'12282121',reload:t=>buyer(false,t)});bn=j.items.length;
     if(note)body.insertAdjacentHTML('afterbegin','<p class="oknote" role="status">'+note+'</p>');
     $('lkFoot').innerHTML=IZI.buyerFoot();
   }
@@ -85,6 +85,9 @@
       buyers:()=>`<div class="panel"><div class="ox"><table class="t"><tr><th>Покупатель</th><th>Телефон</th><th>Город</th><th>Товаров</th><th>Дата</th></tr>${j.buyers.map(b=>`<tr><td>${E(b.email)}</td><td>${E(b.phone)}</td><td>${E(b.city)}</td><td>${b.items}</td><td>${D(b.created)}</td></tr>`).join('')||none(5,'Покупателей нет')}</table></div></div>`,
       goods:()=>`<div class="two2" style="margin-top:0"><form class="panel" id="pf"><h2>${p.id?'Изменить товар':'Подключить инструкцию'}</h2><select class="field" name="brand"><option value="">Без производителя (демо)</option>${opt}</select><input class="field" name="title" placeholder="Название товара" value="${E(p.title)}" required><input class="field" name="slug" placeholder="Адрес инструкции, например gril" value="${E(p.slug)}"><input class="field" name="warranty_m" type="number" min="0" max="240" placeholder="Гарантия, месяцев" value="${+p.warranty_m||''}"><textarea class="field" name="care" rows="3" placeholder="Уход: каждый совет с новой строки">${E(p.care)}</textarea><textarea class="field" name="docs" rows="2" placeholder="Документы: Паспорт | https://ссылка">${E(p.docs)}</textarea><textarea class="field" name="shop" rows="2" placeholder="Подойдёт к товару: Чехол | https://ссылка">${E(p.shop)}</textarea><button class="btn2">${p.id?'Сохранить':'Добавить'}</button>${p.id?' <button type="button" class="btn2 ghost" id="pcl">Отмена</button>':''}<p class="msg"></p></form>
         <form class="panel" id="sf"><h2>Серийные номера</h2><select class="field" name="product" required>${P.map(x=>`<option value="${x.id}">${E(x.title)}</option>`).join('')}</select><textarea class="field" name="list" rows="5" placeholder="Номера через пробел или с новой строки" required></textarea><button class="btn2">Загрузить</button><p class="msg"></p></form></div>
+        <div class="panel" id="hold" style="margin-top:16px"><h2>Снять инструкцию с&nbsp;публикации</h2><p class="muted sm">Если нашли опасную ошибку. По&nbsp;QR и&nbsp;ссылке вместо 3D, картинок и&nbsp;PDF откроется просьба остановиться. Производителю уйдёт письмо.</p>
+        ${j.holds.map(h=>`<div class="ban" style="margin:14px 0 22px"><b>${E((j.instr.find(i=>i.slug===h.slug)||{}).title||h.slug)}: снята</b><p style="margin:4px 0 8px">${E(h.note)}<br><span class="muted">${E(h.who)}, ${new Date(h.ts).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</span></p><a class="btn2 ghost" href="/${E(h.slug)}/?hold=off" target="_blank" rel="noopener">Проверить исправление</a> <button type="button" class="btn2" data-unhold="${E(h.slug)}">Вернуть</button></div>`).join('')}
+        <form id="hf" style="max-width:520px"><select class="field" name="slug" required><option value="">Какую инструкцию</option>${j.instr.filter(i=>!j.holds.some(h=>h.slug===i.slug)).map(i=>`<option value="${E(i.slug)}">${E(i.title)}</option>`).join('')}</select><textarea class="field" name="note" rows="2" maxlength="300" placeholder="Что не так. Это прочитает покупатель, например: на шаге 5 показан не тот болт" required></textarea><button class="btn2 acc">Снять с&nbsp;публикации</button><p class="msg"></p></form></div>
         <div class="panel" style="margin-top:16px"><div class="ox"><table class="t"><tr><th>Товар</th><th>Адрес</th><th>Производитель</th><th>Номеров</th><th></th></tr>${P.map(x=>`<tr><td>${E(x.title)}</td><td>${E(x.slug)}</td><td>${E(x.company||'демо')}</td><td>${x.serials}</td><td><button type="button" class="btn2 ghost" data-ed="${x.id}">Изменить</button></td></tr>`).join('')||none(5,'Товаров нет')}</table></div></div>`,
       docs:()=>'',an:()=>'<p class="muted">Загружаем…</p>',team:()=>'<p class="muted">Загружаем…</p>'};
     ad.innerHTML=V[sec]();
@@ -97,6 +100,9 @@
     ad.querySelectorAll('[data-ed]').forEach(x=>x.onclick=()=>{edit=+x.dataset.ed;admin().then(()=>scrollTo(0,0));});
     if($('pcl'))$('pcl').onclick=()=>{edit=0;admin();};
     form($('pf'),async d=>{let r=await post('product',{...d,id:edit});if(r.confirm&&confirm(r.confirm))r=await post('product',{...d,id:edit,force:1});return r;},()=>{edit=0;admin();});
+    const held=r=>{if(r.ok&&!r.files)alert('Инструкция отмечена, но сервер не закрыл страницу по прямой ссылке. По QR всё сработает. Напишите разработчику.');return r;};
+    form($('hf'),async d=>{if(!confirm('Закрыть инструкцию для всех покупателей? Производитель получит письмо.'))return{ok:false,error:'Не сняли.'};return held(await post('hold',{...d,on:1}));},admin);
+    ad.querySelectorAll('[data-unhold]').forEach(x=>x.onclick=async()=>{if(!confirm('Ошибку исправили? Инструкция снова откроется покупателям.'))return;const r=held(await post('hold',{slug:x.dataset.unhold}));if(!r.ok)alert(r.error);admin();});
     let sr=null;form($('sf'),async d=>sr=await post('serials',d),()=>admin().then(()=>{const m=$('sf')&&$('sf').querySelector('.msg');if(m)m.textContent=`Добавили номеров: ${sr.added}.`+(sr.busy?` Уже записаны за другим товаром: ${sr.busy} (${sr.sample.join(', ')}).`:'')+(sr.left?` Не загрузили ${sr.left}: за один раз помещается 20 000.`:'');}));
     if(sec==='rq'){ad.querySelectorAll('select[data-id]').forEach(x=>x.onchange=async()=>{await post('req_status',{id:+x.dataset.id,status:x.value});admin();});ad.querySelectorAll('[data-trk]').forEach(x=>x.onchange=async()=>{await post('req_status',{id:+x.dataset.trk,track:x.value.trim()});admin();});}
   }

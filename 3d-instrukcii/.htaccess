@@ -1,3 +1,14 @@
+# Инструкция снята с публикации (кнопка в админке): страница, картинки по шагам и PDF ведут на просьбу остановить сборку
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # свои правила здесь отключают правила корня сайта, поэтому www повторяем
+  RewriteCond %{HTTP_HOST} ^www\.tinadigital\.ru$ [NC]
+  RewriteRule ^(.*)$ https://tinadigital.ru/3d-instrukcii/$1 [R=301,L]
+  RewriteCond %{QUERY_STRING} !(^|&)hold=off(&|$)
+  RewriteCond %{DOCUMENT_ROOT}/.hold/$1 -f [OR]
+  RewriteCond %{DOCUMENT_ROOT}/../izi-3d.ru/.hold/$1 -f
+  RewriteRule ^([a-z0-9-]+)(/|/index\.html|/instrukciya\.pdf|/shagi/?|/shagi/index\.html)?$ https://izi-3d.ru/q/stop.php?i=$1 [R=302,L]
+</IfModule>
 <Files ".leads.log">
   Require all denied
 </Files>
