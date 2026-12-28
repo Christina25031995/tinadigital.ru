@@ -396,7 +396,10 @@ try {
     $slug = preg_replace('/[^a-z0-9-]/', '', strtolower(s($b['slug'] ?? '', 60)));
     $ml = fn($k) => mb_substr(trim(str_replace("\r", '', (string)($b[$k] ?? ''))), 0, 2000);
     $v = [(int)($b['brand'] ?? 0) ?: null, $slug, $title, max(0, min(240, (int)($b['warranty_m'] ?? 0))), $ml('care'), $ml('docs'), $ml('shop')];
-    if ((int)($b['id'] ?? 0)) db()->prepare('UPDATE products SET brand_id=?,slug=?,title=?,warranty_m=?,care=?,docs=?,shop=? WHERE id=?')->execute([...$v, (int)$b['id']]);
+    if ((int)($b['id'] ?? 0)) {
+      db()->prepare('UPDATE products SET brand_id=?,slug=?,title=?,warranty_m=?,care=?,docs=?,shop=? WHERE id=?')->execute([...$v, (int)$b['id']]);
+      db()->prepare('UPDATE jobs SET title=? WHERE product_id=?')->execute([$title, (int)$b['id']]); // инструкция называется так же, как товар
+    }
     else db()->prepare('INSERT INTO products(brand_id,slug,title,warranty_m,care,docs,shop,created) VALUES(?,?,?,?,?,?,?,?)')->execute([...$v, now()]);
     out(['ok' => true]);
 
