@@ -35,7 +35,7 @@ function db(): PDO {
     CREATE TABLE IF NOT EXISTS lead_state(k TEXT PRIMARY KEY, done TEXT DEFAULT '', who TEXT DEFAULT '', reminded TEXT DEFAULT '');
     CREATE TABLE IF NOT EXISTS attempts(ip TEXT NOT NULL, ts INTEGER NOT NULL);");
   // новые поля к уже существующей базе
-  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT', 'mute INTEGER'], 'items' => ['bought TEXT'],
+  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT', 'mute INTEGER'], 'items' => ['bought TEXT', 'slug TEXT', 'scan INTEGER'],
           'products' => ['warranty_m INTEGER', 'care TEXT', 'docs TEXT', 'shop TEXT', 'paper TEXT']];
   foreach ($add as $tb => $cols) {
     $have = array_column($p->query("PRAGMA table_info($tb)")->fetchAll(), 'name');
@@ -43,6 +43,47 @@ function db(): PDO {
   }
   jobs_schema($p); docs_schema($p);
   return $p;
+}
+function izi_session(): void {
+  $local = PHP_SAPI === 'cli-server';
+  session_name('izi_s');
+  session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'secure' => !$local, 'httponly' => true, 'samesite' => 'Lax']);
+  ini_set('session.save_path', data_dir()); ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 30));
+  session_start();
+}
+// Название инструкции, которой нет среди товаров (наши демо): берём из самой страницы. Пусто, если такой инструкции нет.
+function instr_title(string $slug): string {
+  $f = dirname(__DIR__) . "/$slug/index.html"; if (!preg_match('/^[a-z0-9-]+$/', $slug) || !is_file($f)) return '';
+  $t = (string)file_get_contents($f); if (strpos($t, 'createViewer(') === false || !preg_match('~<title>(.*?)</title>~s', $t, $m)) return '';
+  $t = trim(preg_replace(['~\s*\|.*$~us', '~^3D.инструкция( по сборке)?:\s*~u'], '', html_entity_decode($m[1]))); return mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
+}
+// Товар в кабинет покупателя, без повторов. $scan: открыл по QR, но сам ещё не зарегистрировал; такие товары производитель не видит.
+function item_add(int $uid, ?int $pid, string $text, string $serial, string $slug = '', bool $scan = false): bool {
+  if ($pid) $slug = '';
+  $q = db()->prepare('SELECT id,product_id,product_text,serial,slug FROM items WHERE user_id=? ORDER BY id'); $q->execute([$uid]); $all = $q->fetchAll(); $hit = null;
+  $same = fn($i) => $pid ? (int)$i['product_id'] === $pid : (!$i['product_id'] && ($slug !== '' ? $i['slug'] === $slug : $i['product_text'] === $text));
+  if ($serial !== '') { foreach ($all as $i) if ($i['serial'] === $serial && ($same($i) || !$i['product_id'])) $hit = $i; if (!$hit) foreach ($all as $i) if ($i['serial'] === '' && ($pid || $slug !== '' || $text !== '') && $same($i)) $hit = $i; }
+  else foreach ($all as $i) if ($same($i)) $hit = $i;
+  if ($hit) {
+    db()->prepare('UPDATE items SET product_id=COALESCE(product_id,?), serial=CASE WHEN serial=\'\' THEN ? ELSE serial END, scan=CASE WHEN ? THEN scan ELSE 0 END WHERE id=?')->execute([$pid, $serial, $scan ? 1 : 0, $hit['id']]);
+    return false;
+  }
+  if (count($all) >= 200) return false;
+  db()->prepare('INSERT INTO items(user_id,product_id,product_text,serial,slug,scan,created) VALUES(?,?,?,?,?,?,?)')->execute([$uid, $pid, $text, $serial, $slug, $scan ? 1 : 0, date('c')]); return true;
+}
+// Скан QR без входа: запоминаем в этом браузере на 30 дней, кабинет заберёт после входа.
+function scan_cookie(string $v): void { setcookie('izi_scan', $v, ['expires' => $v === '' ? 1 : time() + 86400 * 30, 'path' => '/', 'secure' => PHP_SAPI !== 'cli-server', 'httponly' => true, 'samesite' => 'Lax']); }
+function scan_keep(?int $pid, string $slug, string $serial): void {
+  $k = ($pid ?: $slug) . '.' . $serial; $l = array_filter(explode('~', (string)($_COOKIE['izi_scan'] ?? '')), fn($x) => $x !== '' && $x !== $k); $l[] = $k; scan_cookie(implode('~', array_slice($l, -10)));
+}
+function scan_take(int $uid): void {
+  $c = (string)($_COOKIE['izi_scan'] ?? ''); if ($c === '') return;
+  foreach (array_slice(explode('~', $c), 0, 10) as $x) {
+    if (!preg_match('/^([a-z0-9-]{1,60})\.([A-Z0-9-]{0,40})$/', $x, $m)) continue;
+    if (ctype_digit($m[1])) { $q = db()->prepare('SELECT id FROM products WHERE id=?'); $q->execute([(int)$m[1]]); if ($id = (int)$q->fetchColumn()) item_add($uid, $id, '', $m[2], '', true); }
+    elseif (($t = instr_title($m[1])) !== '') item_add($uid, null, $t, $m[2], $m[1], true);
+  }
+  scan_cookie('');
 }
 // Кому из команды приходят письма о заявках, файлах и правках. Если никому, письма получает владелец.
 function staff_emails(string $owner): array {

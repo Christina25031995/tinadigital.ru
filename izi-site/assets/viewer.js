@@ -337,6 +337,13 @@ export function createViewer(cfg){
   // Анонимный счётчик шагов для кабинета производителя: без cookie, случайный номер сессии вкладки.
   const TRK = !REV && !Q.has('embed') && FREEZE===null && (!LOCAL || location.port==='8766');
   const TSID = Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+  // открыли по QR с коробки: сохраняем в кабинет покупателя (сразу или после входа)
+  const QRP = parseInt(Q.get('qr'),10)||0;
+  if((QRP||SN)&&!REV&&FREEZE===null&&!Q.has('embed')&&(LOCAL||/(^|\.)izi-3d\.ru$/.test(location.hostname))) fetch('/api/?a=scan',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Izi':'1'},body:JSON.stringify({pid:QRP,slug:TSLUG,serial:SN})}).then(r=>r.json()).then(r=>{
+    if(!r.ok||(!QRP&&r.state==='saved'&&!r.new)) return;
+    const [h,u,l]=r.state==='saved'?[r.new?'Инструкция сохранена в\u00a0кабинете':'Инструкция уже в\u00a0вашем кабинете','/lk/','Открыть']:r.state==='other'?['Вы вошли не\u00a0как покупатель. Инструкции сохраняются в\u00a0кабинете покупателя','','']:['Войдите, и\u00a0инструкция сохранится в\u00a0кабинете','/vhod/','Войти'];
+    const el=document.createElement('div'); el.className='kept'; el.setAttribute('role','status'); el.innerHTML=`<span>${h}</span>${u?`<a href="${u}">${l}</a>`:''}<button type="button" aria-label="Закрыть">×</button>`; document.body.append(el); el.querySelector('button').onclick=()=>el.remove(); setTimeout(()=>el.remove(),12000);
+  }).catch(()=>{});
   const beacon = (a,d) => { if(!TRK||!navigator.sendBeacon) return; try{ navigator.sendBeacon(HOST+'/api/?a='+a, JSON.stringify({slug:TSLUG,sid:TSID,...d})); }catch(e){} };
   // маршрут: человек выбирает, что не так, и видит только свои шаги. s — номера шагов
   const RT = REV ? [] : cfg.routes||[]; let ROUTE=null, WHY=-1;

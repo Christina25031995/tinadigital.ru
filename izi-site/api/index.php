@@ -88,10 +88,7 @@ if ($LOCAL) $okOrigins[] = 'http://127.0.0.1:8766';
 if ($method === 'POST') {
   if (!in_array($origin, $okOrigins, true) || ($_SERVER['HTTP_X_IZI'] ?? '') !== '1') err('Запрос не с сайта izi', 403);
 }
-session_name('izi_s');
-session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'secure' => !$LOCAL, 'httponly' => true, 'samesite' => 'Lax']);
-ini_set('session.save_path', data_dir()); ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 30));
-session_start();
+izi_session();
 
 function me(): ?array {
   if (empty($_SESSION['uid'])) return null;
@@ -165,7 +162,7 @@ try {
       $serial = serial_norm(s($b['serial'] ?? '', 40)); $pt = s($b['product'] ?? '', 150); $slug = slug_norm($b['slug'] ?? '');
       if ($serial !== '' || $pt !== '') {
         $pid = product_for($serial, $slug);
-        db()->prepare('INSERT INTO items(user_id,product_id,product_text,serial,created) VALUES(?,?,?,?,?)')->execute([$id, $pid, $pt, $serial, now()]);
+        item_add($id, $pid, $pt, $serial, $pid ? '' : (instr_title($slug) !== '' ? $slug : ''));
       }
     }
     login_user($id); out(['ok' => true, 'role' => $role]);
@@ -219,8 +216,8 @@ try {
 
   // ---------- покупатель ----------
   case 'buyer':
-    $u = need('buyer');
-    $q = db()->prepare('SELECT i.id,i.product_id pid,i.product_text,i.serial,i.created,i.bought,p.title,p.slug,p.warranty_m,p.care,p.docs,p.shop,b.company,(SELECT COUNT(*) FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id) verified FROM items i LEFT JOIN products p ON p.id=i.product_id LEFT JOIN users b ON b.id=p.brand_id WHERE i.user_id=? ORDER BY i.id DESC');
+    $u = need('buyer'); scan_take((int)$u['id']);
+    $q = db()->prepare('SELECT i.id,i.product_id pid,i.product_text,i.serial,i.created,i.bought,i.scan,p.title,COALESCE(p.slug,i.slug) slug,p.warranty_m,p.care,p.docs,p.shop,b.company,(SELECT COUNT(*) FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id) verified FROM items i LEFT JOIN products p ON p.id=i.product_id LEFT JOIN users b ON b.id=p.brand_id WHERE i.user_id=? ORDER BY i.id DESC');
     $q->execute([$u['id']]); $items = $q->fetchAll(); foreach ($items as &$x) $x['files'] = $x['pid'] ? docs_live((int)$x['pid']) : []; unset($x);
     $r = db()->prepare('SELECT r.id,r.part,r.qty,r.status,r.created,COALESCE(p.title,i.product_text) product FROM requests r JOIN items i ON i.id=r.item_id LEFT JOIN products p ON p.id=i.product_id WHERE i.user_id=? ORDER BY r.id DESC');
     $r->execute([$u['id']]);
@@ -231,15 +228,31 @@ try {
     if ($method !== 'POST') err('Только POST', 405);
     $u = need('buyer'); $b = body();
     $serial = serial_norm(s($b['serial'] ?? '', 40)); $pt = s($b['product'] ?? '', 150);
-    if ($serial === '' && $pt === '') err('Укажите товар или серийный номер');
-    $pid = product_for($serial, slug_norm($b['slug'] ?? ''));
-    db()->prepare('INSERT INTO items(user_id,product_id,product_text,serial,created) VALUES(?,?,?,?,?)')->execute([$u['id'], $pid, $pt, $serial, now()]);
-    out(['ok' => true, 'found' => (bool)$pid]);
+    $slug = slug_norm($b['slug'] ?? ''); $pid = product_for($serial, $slug); $it = $pid ? '' : instr_title($slug); if ($pt === '') $pt = $it;
+    if (!empty($b['qr']) && !$pid && $it === '') err('Такой инструкции в izi нет');
+    if (!$pid && $serial === '' && $pt === '') err('Укажите товар или серийный номер');
+    $new = item_add((int)$u['id'], $pid, $pt, $serial, $it !== '' ? $slug : '');
+    out(['ok' => true, 'found' => (bool)$pid, 'new' => $new]);
+
+  // Инструкцию открыли по QR: вошедшему покупателю сохраняем сразу, остальным после входа.
+  case 'scan':
+    if ($method !== 'POST') err('Только POST', 405);
+    $b = body(); $serial = serial_norm(s($b['serial'] ?? '', 40)); $slug = slug_norm($b['slug'] ?? ''); $pid = product_for($serial, (int)($b['pid'] ?? 0) ? 'id-' . (int)$b['pid'] : $slug);
+    $t = $pid ? '' : instr_title($slug); if (!$pid && $t === '') err('Инструкция не найдена', 404);
+    $u = me();
+    if ($u && $u['role'] === 'buyer') out(['ok' => true, 'state' => 'saved', 'new' => item_add((int)$u['id'], $pid, $t, $serial, $slug, true)]);
+    scan_keep($pid, $slug, $serial); out(['ok' => true, 'state' => $u ? 'other' : 'wait']);
+
+  case 'del_item':
+    if ($method !== 'POST') err('Только POST', 405);
+    $u = need('buyer'); $id = (int)(body()['item'] ?? 0);
+    $q = db()->prepare('SELECT COUNT(*) FROM requests WHERE item_id=?'); $q->execute([$id]); if ((int)$q->fetchColumn()) err('По этому товару есть заявка, убрать его нельзя');
+    db()->prepare('DELETE FROM items WHERE id=? AND user_id=?')->execute([$id, $u['id']]); out(['ok' => true]);
 
   case 'warranty':
     if ($method !== 'POST') err('Только POST', 405);
     $u = need('buyer'); $b = body(); $d = date_ok($b['bought'] ?? ''); if ($d === '') err('Укажите дату покупки');
-    db()->prepare('UPDATE items SET bought=? WHERE id=? AND user_id=?')->execute([$d, (int)($b['item'] ?? 0), $u['id']]); out(['ok' => true]);
+    db()->prepare('UPDATE items SET bought=?, scan=0 WHERE id=? AND user_id=?')->execute([$d, (int)($b['item'] ?? 0), $u['id']]); out(['ok' => true]);
 
   case 'request':
     if ($method !== 'POST') err('Только POST', 405);
@@ -249,6 +262,7 @@ try {
     $part = s($b['part'] ?? '', 150); if ($part === '') err('Какая деталь нужна?');
     $qty = max(1, min(99, (int)($b['qty'] ?? 1)));
     db()->prepare('INSERT INTO requests(item_id,part,qty,created) VALUES(?,?,?,?)')->execute([$it['id'], $part, $qty, now()]);
+    db()->prepare('UPDATE items SET scan=0 WHERE id=?')->execute([$it['id']]);
     notify('izi: заявка на деталь', "Товар: {$it['t']}\nДеталь: $part × $qty\nПокупатель: {$u['email']}, {$u['phone']}, {$u['city']}");
     out(['ok' => true]);
 
@@ -294,13 +308,13 @@ try {
     }
     unset($p); usort($comments, fn($x, $y) => strcmp($y['ts'], $x['ts']));
     $ids = array_column($products, 'id') ?: [0]; $in = implode(',', array_map('intval', $ids));
-    $buyers = db()->query("SELECT u.email, u.name, u.phone, u.city, p.title product, i.serial, i.created, i.bought, p.warranty_m, u.consent_mail FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.product_id IN ($in) ORDER BY i.id DESC LIMIT 500")->fetchAll();
+    $buyers = db()->query("SELECT u.email, u.name, u.phone, u.city, p.title product, i.serial, i.created, i.bought, p.warranty_m, u.consent_mail FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND i.product_id IN ($in) ORDER BY i.id DESC LIMIT 500")->fetchAll();
     foreach ($buyers as &$x) { $x['mail_ok'] = (bool)$x['consent_mail']; unset($x['consent_mail']); } unset($x);
     $reqs = db()->query("SELECT r.id,r.part,r.qty,r.status,r.created,p.title product,u.email,u.phone,u.city FROM requests r JOIN items i ON i.id=r.item_id JOIN products p ON p.id=i.product_id JOIN users u ON u.id=i.user_id WHERE i.product_id IN ($in) ORDER BY r.id DESC LIMIT 300")->fetchAll();
     $serials = db()->query("SELECT COUNT(*) FROM serials WHERE product_id IN ($in)")->fetchColumn();
     // подозрительные номера: нет в базе или зарегистрирован больше одного раза
-    $auth = db()->query("SELECT i.serial, i.created, u.city, p.title product, 'unknown' kind FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.product_id IN ($in) AND i.serial<>'' AND NOT EXISTS(SELECT 1 FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id)
-      UNION ALL SELECT i.serial, MAX(i.created), '', p.title, 'repeat' FROM items i JOIN products p ON p.id=i.product_id WHERE i.product_id IN ($in) AND i.serial<>'' GROUP BY i.serial, i.product_id HAVING COUNT(DISTINCT i.user_id) > 1")->fetchAll();
+    $auth = db()->query("SELECT i.serial, i.created, u.city, p.title product, 'unknown' kind FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND i.product_id IN ($in) AND i.serial<>'' AND NOT EXISTS(SELECT 1 FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id)
+      UNION ALL SELECT i.serial, MAX(i.created), '', p.title, 'repeat' FROM items i JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND i.product_id IN ($in) AND i.serial<>'' GROUP BY i.serial, i.product_id HAVING COUNT(DISTINCT i.user_id) > 1")->fetchAll();
     ksort($daily);
     out(['ok' => true, 'user' => $u, 'pending' => $pending, 'days' => $days, 'from' => $from, 'offer' => OFFER, 'products' => $products, 'daily' => (object)$daily, 'buyers' => $buyers, 'requests' => $reqs, 'serials' => (int)$serials, 'comments' => $comments, 'clicks' => $clicks, 'auth' => $auth]);
 
@@ -321,7 +335,7 @@ try {
   case 'export':
     $u = need('brand'); if (!(int)$u['approved']) err('Кабинет ещё не открыт', 403);
     header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="izi-pokupateli.csv"');
-    $q = db()->prepare('SELECT u.email, u.phone, u.city, p.title, i.serial, i.created, i.bought, CASE WHEN u.consent_mail IS NULL THEN "нет" ELSE "да" END FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE p.brand_id=?');
+    $q = db()->prepare('SELECT u.email, u.phone, u.city, p.title, i.serial, i.created, i.bought, CASE WHEN u.consent_mail IS NULL THEN "нет" ELSE "да" END FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND p.brand_id=?');
     $q->execute([$u['id']]); $f = fopen('php://output', 'w'); fwrite($f, "\xEF\xBB\xBF");
     fputcsv($f, ['email', 'телефон', 'город', 'товар', 'серийный номер', 'дата регистрации', 'дата покупки', 'согласие на рассылки'], ';');
     foreach ($q->fetchAll(PDO::FETCH_NUM) as $row) fputcsv($f, array_map(fn($c) => preg_match('/^[=+\-@]\D/', (string)$c) ? "'" . $c : $c, $row), ';'); exit;

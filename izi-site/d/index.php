@@ -19,6 +19,12 @@ try {
     if ($f) { $r = (int)$f['root'] ?: (int)$f['id']; $q = db()->prepare("SELECT * FROM docs WHERE root=? AND done=1 AND old_at=''"); $q->execute([$r]); if ($n = $q->fetch()) doc_send($n); }
   }
 } catch (Throwable $e) { error_log('izi d: ' . $e->getMessage()); http_response_code(500); }
+// Скан QR, который ведёт на документы: сохраняем так же, как инструкцию
+$kept = ''; if ($p && $id && !isset($_GET['has']) && !isset($_GET['f'])) try {
+  if (!empty($_COOKIE['izi_s'])) { izi_session(); $q = db()->prepare("SELECT id FROM users WHERE id=? AND role='buyer'"); $q->execute([(int)($_SESSION['uid'] ?? 0)]); $uid = (int)$q->fetchColumn(); } else $uid = 0;
+  if ($uid) { item_add($uid, (int)$p['id'], '', '', '', true); $kept = '<p class="muted">Сохранено в&nbsp;кабинете. <a class="link" href="/lk/">Открыть кабинет</a></p>'; }
+  else { scan_keep((int)$p['id'], '', ''); $kept = '<p class="muted"><a class="link" href="/vhod/">Войдите</a>, и&nbsp;товар сохранится в&nbsp;кабинете.</p>'; }
+} catch (Throwable $e) { error_log('izi d scan: ' . $e->getMessage()); }
 $links = []; foreach (explode("\n", (string)($p['docs'] ?? '')) as $l) { $c = array_map('trim', explode('|', $l)); if ($c[0] !== '' && preg_match('~^(https?://|/)~', $c[1] ?? '')) $links[] = $c; }
 if (isset($_GET['has'])) { header('Content-Type: application/json'); echo json_encode(['n' => count($docs) + count($links)]); exit; }
 if (!$p) { if (http_response_code() !== 500) http_response_code(404); $title = 'Товар не найден'; $b = '<h1>Товар не&nbsp;найден</h1><p class="sub2">Проверьте адрес или отсканируйте QR‑код ещё раз. Все инструкции есть в&nbsp;<a class="link" href="/katalog/">каталоге</a>.</p>'; }
@@ -27,7 +33,7 @@ else {
   foreach ($docs as $d) $rows .= '<li><a href="/d/?' . $p['id'] . '&amp;f=' . $d['id'] . '" target="_blank" rel="noopener"><b>' . h($d['title']) . '</b><span>' . strtoupper(doc_ext($d['name'])) . ', от ' . date('d.m.Y', strtotime($d['created'])) . '</span></a></li>';
   foreach ($links as $l) $rows .= '<li><a href="' . h($l[1]) . '" target="_blank" rel="noopener"><b>' . h($l[0]) . '</b></a></li>';
   $reg = h('/vhod/?' . http_build_query(['p' => $p['title'], 'i' => 'id-' . $p['id']]));
-  $b = '<h1>' . h($p['title']) . '</h1><p class="sub2">' . ($p['company'] ? h($p['company']) . '. ' : '') . 'Инструкция, паспорт и&nbsp;гарантия в&nbsp;одном месте.</p>'
+  $b = '<h1>' . h($p['title']) . '</h1><p class="sub2">' . ($p['company'] ? h($p['company']) . '. ' : '') . 'Инструкция, паспорт и&nbsp;гарантия в&nbsp;одном месте.</p>' . $kept
     . ($p['slug'] !== '' ? '<a class="btn2 acc big2" href="/' . h($p['slug']) . '/">Открыть 3D‑инструкцию</a>' : '')
     . '<section class="panel"><h2>Документы</h2>' . ($rows ? "<ul class=\"dcs\">$rows</ul>" : '<p class="muted">Производитель пока не&nbsp;добавил документы.</p>') . '</section>'
     . ($w ? '<section class="panel"><h2>Гарантия ' . months($w) . '</h2><p>Считается с&nbsp;даты покупки. Чек сохраните: по&nbsp;нему подтверждают дату.</p><a class="btn2 ghost" href="' . $reg . '">Сохранить товар в&nbsp;кабинете</a></section>' : '')
