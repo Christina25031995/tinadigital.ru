@@ -108,7 +108,7 @@ const FIX_ICON = {
 /* ---------- вьюер ---------- */
 export function createViewer(cfg){
   const Q = new URLSearchParams(location.search);
-  const FREEZE = Q.has('t') ? parseFloat(Q.get('t')) : null;
+  let FREEZE = Q.has('t') ? parseFloat(Q.get('t')) : null;
   // серийный номер из QR (?sn=...): передаём дальше в регистрацию товара
   const SN = (Q.get('sn')||'').replace(/[^A-Za-z0-9-]/g,'').slice(0,40);
   const LOCAL = /^(localhost|127\.)/.test(location.hostname), HOST = LOCAL?'':'https://izi-3d.ru';
@@ -146,7 +146,7 @@ export function createViewer(cfg){
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  stage.appendChild(renderer.domElement);
+  stage.appendChild(renderer.domElement); renderer.domElement.addEventListener('webglcontextlost',()=>{ if(!document.hidden) dispatchEvent(new Event('izi-lost')); });
   const labelR = new CSS2DRenderer(); labelR.domElement.style.cssText='position:absolute;inset:0;pointer-events:none'; stage.appendChild(labelR.domElement);
 
   // свет сцены: cfg.look меняет настроение, без него всё как раньше
@@ -367,7 +367,9 @@ export function createViewer(cfg){
   }
   // паспорт и гарантия: ссылка на первом экране, если у товара есть документы
   let DOCS = cfg.docs||'';
-  const docLink=()=>{ if(DOCS && cur===0 && !REV && !$('vd').querySelector('.docl')) $('vd').insertAdjacentHTML('beforeend',`<a class="docl" href="${DOCS}">Паспорт и гарантия</a>`); };
+  // версия по шагам с картинками и PDF: её собирает сайт/pdf/make_pdf.py и ставит метку data-pdf в страницу
+  const PDFV = document.querySelector('script[data-pdf]')?.dataset.pdf;
+  const docLink=()=>{ if(PDFV && cur===0 && !REV && !Q.has('embed') && !$('vd').querySelector('.pdfl')) $('vd').insertAdjacentHTML('beforeend',`<a class="docl pdfl" href="./instrukciya.pdf?v=${PDFV}" download="${cfg.title.replace(/["«»]/g,'')}.pdf">Скачать PDF с\u00a0картинками</a>`); if(DOCS && cur===0 && !REV && !$('vd').querySelector('.docs')) $('vd').insertAdjacentHTML('beforeend',`<a class="docl docs" href="${DOCS}">Паспорт и гарантия</a>`); };
   if(!DOCS && !REV && (LOCAL||/(^|\.)izi-3d\.ru$/.test(location.hostname))) fetch('/d/?i='+TSLUG+'&has=1').then(r=>r.json()).then(j=>{ if(j.n){ DOCS='/d/?i='+TSLUG; docLink(); } }).catch(()=>{});
   function go(n){
     cur=(n+N)%N; if(cur===0||ROUTE&&!ROUTE.includes(cur)) setRoute(-1); const st=steps[cur], sq=seq(), at=sq.indexOf(cur), last=sq[sq.length-1];
@@ -482,7 +484,7 @@ export function createViewer(cfg){
     { // подписи крепежа не наезжают друг на друга
       const w=stage.clientWidth, h=stage.clientHeight, seenL=[]; labels.forEach(l=>{ if(!l.L.visible) return; const p=l.L.position.clone().project(camera), x=(p.x+1)*w/2; let y=(1-p.y)*h/2, d=0; for(const q of seenL) if(Math.abs(q[0]-x)<130&&Math.abs(q[1]-y-d)<26) d=(y+d>=q[1]?q[1]+27:q[1]-27)-y; seenL.push([x,y+d]); l.L.element.style.marginTop=d?(2*d)+'px':''; }); }
     if(userCam){ const c=controls.target.clone().clamp(BB.min,BB.max).sub(controls.target); if(c.lengthSq()>1e-10){ controls.target.add(c); camera.position.add(c); } }
-    controls.update(); renderer.render(scene,camera); labelR.render(scene,camera);
+    controls.update(); renderer.render(scene,camera); labelR.render(scene,camera); if(!window.__iziReady){ window.__iziReady=true; dispatchEvent(new Event('izi-ready')); }
     requestAnimationFrame(tick);
   }
   camera.position.set(...cfg.cams[0]); controls.target.set(...cfg.tgts[0]);
@@ -507,8 +509,8 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122816').then(m=>m.review(v,REV,Q.get('fix'))); }
-  if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N};
+    import('./review.js?v=122817').then(m=>m.review(v,REV,Q.get('fix'))); }
+  if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);
 }

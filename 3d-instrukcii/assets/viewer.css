@@ -196,7 +196,7 @@ body.embed .out,body.rev .vtop .out{display:none} .rot .out{color:var(--ink);fon
 .note{right:20px;top:12px} .views{top:72px}
 @media (max-height:500px) and (orientation:landscape){ .views{top:8px} }
 
-.docl{display:block;width:max-content;margin-top:10px;padding:6px 0;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.docl{display:block;width:max-content;max-width:100%;margin-top:10px;padding:6px 0;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 
 /* выход из инструкции: справа вверху над сценой, отдельно от логотипа и шагов */
 .vtop .out{position:fixed;right:20px;top:12px;margin:0;gap:7px;min-height:40px} .vtop .out svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
