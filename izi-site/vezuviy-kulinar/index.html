@@ -6,14 +6,14 @@
 <title>3D-инструкция: мангал «Кулинар 3» | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122831">
-<script src="../assets/zapas.js?v=122831" data-pdf="1fab1db3"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122832">
+<script src="../assets/zapas.js?v=122832" data-pdf="b04040db"></script>
 <script type="importmap">{"imports":{"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122831';
-import {pavers} from '../assets/lux.js?v=122831';
+import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122832';
+import {pavers} from '../assets/lux.js?v=122832';
 /* По схеме сборки «Кулинар 3»: корпус на четырёх ножках (две с колёсами), две боковые полки, нижняя полка,
    крышка на «ушках», две заслонки, термометр, ручка. Размеров в схеме нет, пропорции по рисунку. */
 const BX=0.40, BZ=0.16, Y0=0.60, Y1=0.80, T=0.002, LT=Y1+0.13, TOPZ=BZ*0.55;
@@ -134,7 +134,7 @@ createViewer({ detailFromBolt:true, detailDist:0.26,
     const q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),nrm);
     const th=new THREE.CylinderGeometry(0.03,0.03,0.012,36); th.translate(0,0.006,0); th.applyQuaternion(q); th.translate(tp.x,tp.y,tp.z);
     const dial=new THREE.CylinderGeometry(0.025,0.025,0.002,36); dial.translate(0,0.0125,0); dial.applyQuaternion(q); dial.translate(tp.x,tp.y,tp.z);
-    part(th,7,{mk:'14',label:true,mat:'chrome',move:nrm.clone().multiplyScalar(0.25)});
+    part(th,7,{mk:'14',label:true,mat:'chrome',move:nrm.clone().multiplyScalar(0.25),far:5,solid:true});
     part(dial,7,{mat:'plastic',move:nrm.clone().multiplyScalar(0.25)});
     // 9. ручка
     const hp=fa.clone().lerp(fb,0.2), hn=hp.clone().addScaledVector(nrm,0.045);

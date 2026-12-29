@@ -45,3 +45,24 @@ export function audit({cfg,parts,fast,steps,ftype,groupMat,THREE,go,N},camDetOf)
     else if(w.dot(head)>-0.15) out.push({step:s,title:steps[s].title,k:'крупный план не со стороны головки',t:''}); }
   return out;
 }
+
+// Крепёж не должен сидеть внутри детали («застрял в текстурах»): открыть ?dbg=1&clip=1, результат в window.__clip.
+// По каждому болту, гайке, шайбе: лучи вдоль оси через толщину головки/гайки и поперёк на середине высоты.
+// Попадание в деталь значит, что крепёж в неё врезан. Заодно по каждой карточке шага: доля видимых точек.
+export async function clip(I){ const T=I.THREE, rc=new T.Raycaster(), out=[], wait=ms=>new Promise(r=>setTimeout(r,ms));
+  for(let n=1;n<I.N;n++){ if(I.steps[n].intro) continue; I.go(n); await wait(250);
+    const vis=I.parts.filter(p=>p.mesh.visible), sv=new Map(); vis.forEach(p=>{ const m=p.mesh.material; if(!sv.has(m)) sv.set(m,m.side); m.side=T.DoubleSide; p.mesh.updateMatrixWorld(true); });
+    const ms=vis.map(p=>p.mesh), res={};
+    for(const f of I.fast.filter(f=>f.step===n&&!f.hole)){ const ft=I.ftype(f.type); if(!ft||!ft.geo) continue; const pa=ft.geo.attributes.position, gm=I.groupMat(f.group,n,1e9); let R=0; const vs=[];
+      for(let i=0;i<pa.count;i++){ const v=new T.Vector3().fromBufferAttribute(pa,i); vs.push(v); R=Math.max(R,Math.hypot(v.x,v.z)); }
+      const isB=/bolt|screw/.test(f.type), sel=isB?vs.filter(v=>Math.hypot(v.x,v.z)>0.62*R):vs; let y0=1e9,y1=-1e9; sel.forEach(v=>{ y0=Math.min(y0,v.y); y1=Math.max(y1,v.y); }); const h=y1-y0;
+      const W=v=>{ v=v.clone().applyQuaternion(f.q).add(f.pos); if(gm) v.applyMatrix4(gm); return v; }, D=v=>{ v=v.clone().applyQuaternion(f.q); if(gm) v.transformDirection(gm); return v.normalize(); };
+      const bad={}, note=(k,x,dep)=>{ const p=vis.find(p=>p.mesh===x.object), m=k+' '+(p.mk||'?')+'/'+p.step; bad[m]=Math.max(bad[m]||0,dep); };
+      for(let a=0;a<8;a++){ const c=Math.cos(a*Math.PI/4+0.3), s=Math.sin(a*Math.PI/4+0.3);
+        rc.set(W(new T.Vector3(c*R*0.8,y1,s*R*0.8)),D(new T.Vector3(0,-1,0))); rc.far=h; rc.intersectObjects(ms,false).filter(x=>x.distance>0.0004&&x.distance<h-0.0004).forEach(x=>note('ось',x,Math.min(x.distance,h-x.distance)));
+        rc.set(W(new T.Vector3(0,(y0+y1)/2,0)),D(new T.Vector3(c,0,s))); rc.far=R*0.95; rc.intersectObjects(ms,false).forEach(x=>note('бок',x,R*0.95-x.distance)); }
+      const key=f.type+' '+(Object.entries(bad).map(([k,v])=>k+' '+(v*1000).toFixed(1)+'мм').join(',')||'ok'); res[key]=(res[key]||0)+1; }
+    sv.forEach((s,m)=>m.side=s);
+    const cards=[]; for(const e of document.querySelectorAll('#vparts [data-k]')){ const k=e.dataset.k; I.select(null); window.__focus=null; I.select(k); await wait(120); const f=window.__focus; cards.push(k+(f?' '+f.score.toFixed(2)+(f.ghost?' g'+f.ghost:''):'')); } I.select(null);
+    out.push('S'+n+' '+(I.steps[n].title||'')+': '+(Object.entries(res).map(([k,v])=>k+' x'+v).join('; ')||'без крепежа')+' || '+cards.join(', ')); }
+  return out; }

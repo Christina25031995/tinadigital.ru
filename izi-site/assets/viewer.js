@@ -331,7 +331,7 @@ export function createViewer(cfg){
       const L=g.list.map(f=>{ const gm=groupMat(f.group,cur,1e9), at=f.pos.clone(), head=f.from&&f.from.lengthSq()>1e-8 ? f.from.clone().normalize() : V(0,1,0).applyQuaternion(f.q); if(gm){ at.applyMatrix4(gm); head.transformDirection(gm); } return {at,head,s:head.dot(v)}; }).sort((a,b)=>b.s-a.s);
       const best=L[0], d=headView(best.at,best.head,dist), cp=best.at.clone().addScaledVector(d,dist);
       // крепёж закрыт с любой стороны: то, что его заслоняет, делаем полупрозрачным
-      if(cfg.ghostHidden){ scene.updateMatrixWorld(true); seen.set(cp,d.clone().negate()); seen.far=Math.max(0,dist-0.004); const hit=new Set(seen.intersectObjects(parts.filter(p=>p.mesh.visible).map(p=>p.mesh),false).map(x=>parts.find(p=>p.mesh===x.object))); if(hit.size){ GHOST=hit; applyFocus(); } }
+      if(cfg.ghostHidden!==false){ scene.updateMatrixWorld(true); seen.set(cp,d.clone().negate()); seen.far=Math.max(0,dist-0.004); const hit=new Set(seen.intersectObjects(parts.filter(p=>p.mesh.visible).map(p=>p.mesh),false).map(x=>parts.find(p=>p.mesh===x.object))); hit.forEach(p=>{ if(!p||p.only) hit.delete(p); }); if(hit.size){ GHOST=hit; applyFocus(); } }
       return setCamAnim(cp,best.at,.8); }
     const ps=parts.filter(p=>p.mk===k.slice(2)&&p.mesh.visible), now=ps.filter(p=>p.step===cur), use=now.length?now:ps; if(!use.length) return;
     const bx=p=>{ p.mesh.updateMatrixWorld(true); return new THREE.Box3().copy(p.mesh.geometry.boundingBox).applyMatrix4(p.mesh.matrixWorld); }, one=use.find(p=>p.main)||use[0];
@@ -347,7 +347,8 @@ export function createViewer(cfg){
     [base.y/hz, 0.9, 0.2, 2.5, -0.5].forEach(e=>[0,.7,-.7,1.4,-1.4,2.3,-2.3,Math.PI].forEach(a=>{ if(e===base.y/hz&&a===0) return; C.push(V(Math.sin(yaw0+a),e,Math.cos(yaw0+a)).normalize()); }));
     let dir=base, best=-2; for(const d of C){ const s=score(d); if(s>=0.8){ dir=d; best=s; break; } if(s>best+0.05){ best=s; dir=d; } }
     // всё равно закрыта (деталь под дном, внутри корпуса): делаем полупрозрачным то, что её заслоняет
-    if(best<0.8 && cfg.ghostHidden && !one.solid){ const hit=new Set(); score(dir,hit); hit.delete(undefined); GHOST=hit; applyFocus(); }
+    if(best<0.8 && cfg.ghostHidden!==false && !one.solid){ const hit=new Set(); score(dir,hit); hit.forEach(p=>{ if(!p||p.only) hit.delete(p); });   // инструмент и стрелки шага остаются плотными
+      GHOST=hit; applyFocus(); }
     if(Q.has('dbg')) window.__focus={k,score:+best.toFixed(2),n:pts.length,ghost:GHOST.size};
     setCamAnim(c.clone().addScaledVector(dir,dist),c,.8);
   }
@@ -532,8 +533,9 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122831').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122832').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
+  if(Q.has('clip')) import('./audit.js?v=122832').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
   requestAnimationFrame(tick);
 }
