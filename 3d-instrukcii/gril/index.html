@@ -7,14 +7,14 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: угольный гриль на колёсах по шагам, с болтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/gril/">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122828">
-<script src="../assets/zapas.js?v=122828" data-pdf="bc88f2f7"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122829">
+<script src="../assets/zapas.js?v=122829" data-pdf="c3888096"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122828';
-import {pavers} from '../assets/lux.js?v=122828';
+import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122829';
+import {pavers} from '../assets/lux.js?v=122829';
 
 /* Габариты с сайта производителя 1120 × 950 × 690 мм, сталь 2 мм; пропорции деталей по чертежу инструкции */
 const WIDE=innerWidth>innerHeight*1.2;   // на вертикальном экране крупный план колеса дальше, чтобы вся ось поместилась по ширине
@@ -106,11 +106,12 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
       part(mergeGeometries([box(x0,0,z0, x0-sx*T,LEGTOP,z1), box(x0,0,z0, x1,LEGTOP,z0-sz*T), box(x0,0,z1, x1,FB-0.035,z1+sz*T)].map(g=>g.toNonIndexed())),0,{mk,label:sz===1});
       part(box(x0+sx*0.004,0,z0+sz*0.004, x1-sx*0.004,0.004,z1-sz*0.004),0,{mat:'plastic'});
     });
-    const sh=[angle(V(-LX,0.17,LZ),V(LX,0.17,LZ),0.03,V(0,0,-1),V(0,1,0)), angle(V(-LX,0.17,-LZ),V(LX,0.17,-LZ),0.03,V(0,0,1),V(0,1,0))];
+    const SZ=LZ-1.5*T;   // борт полки изнутри вплотную к полке опоры
+    const sh=[angle(V(-LX,0.17,SZ),V(LX,0.17,SZ),0.03,V(0,0,-1),V(0,1,0)), angle(V(-LX,0.17,-SZ),V(LX,0.17,-SZ),0.03,V(0,0,1),V(0,1,0))];
     [-0.15,-0.05,0.05,0.15].forEach(z=>{ sh.push(box(-LX,0.197,z-0.035,LX,0.199,z+0.035), box(-LX,0.18,z-0.035,LX,0.199,z-0.033), box(-LX,0.18,z+0.033,LX,0.199,z+0.035)); });
     part(mergeGeometries(sh.map(g=>g.index?g:g).map(g=>{ g=g.toNonIndexed?g.toNonIndexed():g; return g; })),0,{mk:'16',label:true});
-    [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz],i)=>[0.012,-0.012].forEach((dy,k)=>
-      joint(0,V(sx*(LX-0.02)+dy*0,0.185+dy,sz*(LZ+0.003)),V(0,0,-sz),{...A,thru:0.004},{detail:sx===1&&sz===1&&k===0,view:V(0.9,0.35,1)})));
+    [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz],i)=>[0.008,-0.0065].forEach((dy,k)=>
+      joint(0,V(sx*(LX-0.02)+dy*0,0.185+dy,sz*(LZ+0.003)),V(0,0,-sz),{...A,thru:0.007},{detail:sx===1&&sz===1&&k===0,view:V(0.9,0.35,1)})));
     // 2. колёса
     // ось идёт через середину полки уголка, а не по его ребру. По чертежу производителя: головка, шайба D, колесо, шайба D, опора, гайка E
     const WX=-LX+CF/2, WY=0.098, HIN=0.0027, HOUT=0.053;   // ступица: от опоры наружу, метры от плоскости опоры
@@ -170,7 +171,7 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     part(mergeGeometries([...br,...sl,mount,lip7]),6,{mk:'12',label:true});
     const hd=box(SX1+0.0005,SH-0.026,-LZ+0.005,SX1+0.025,SH-0.002,LZ-0.005);
     part(hd,6,{mk:'13',label:true,move:V(0.3,0,0)});
-    [-1,1].forEach(sz=>joint(6,V(SX1-T-0.003,SH-0.014,sz*(LZ-0.03)),V(1,0,0),{bolt:'screw:3.9x13',thru:0.002,boltName:'Саморез C, 3,9×13'},{}));
+    [-1,1].forEach(sz=>joint(6,V(SX1-T-0.003,SH-0.014,sz*(LZ-0.045)),V(1,0,0),{bolt:'screw:3.9x13',thru:0.002,boltName:'Саморез C, 3,9×13'},{}));
     [-1,1].forEach((sz,j)=>[0.03,0.08].forEach((dy,k)=>joint(6,V(SX0+0.003,SH-dy,sz*(LZ-0.02)),V(-1,0,0),{...A,thru:0.006},{detail:j===1&&k===1,view:V(1,-0.2,-0.5),dist:0.45})));
     // 8. решётки
     const gr9=[]; for(let i=0;i<9;i++){ const x=-0.24+i*0.06; gr9.push(rod(V(x,FB+0.04,-FZ+0.07),V(x,FB+0.2,-FZ+0.07),0.003), rod(V(x,FB+0.04,-FZ+0.07),V(x,FB+0.04,-FZ+0.14),0.003)); }
@@ -192,21 +193,21 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     const shellS=new THREE.Shape([...ell(FZ+T), ...ell(FZ-0.0).reverse()]);
     const shell=new THREE.ExtrudeGeometry(shellS,{depth:2*FX+2*T,bevelEnabled:false}); shell.rotateY(Math.PI/2); shell.translate(-FX-T,HY,0);
     const capS=new THREE.Shape(ell(FZ+T)); const caps=[-1,1].map(sx=>{ const g=new THREE.ShapeGeometry(capS,40); g.rotateY(Math.PI/2); g.translate(sx*(FX+T),HY,0); return g.toNonIndexed(); });
-    const rim=box(-FX-T,HY-0.004,FZ-0.002,FX+T,HY+0.012,FZ+T+0.002).toNonIndexed();
+    const rim=box(-FX-T,HY-0.004,FZ-0.001,FX+T,HY+0.012,FZ+T+0.001).toNonIndexed();
     const vent=new THREE.CylinderGeometry(0.035,0.035,0.006,32); vent.translate(-0.2,HY+LH*0.9,0.06);
     part(hingeX(mergeGeometries([shell.toNonIndexed(),...caps,rim,vent.toNonIndexed()])),8,{mk:'24',label:true,move:V(0,0.5,-0.3)});
     const th=new THREE.CylinderGeometry(0.03,0.03,0.012,40); th.rotateX(Math.PI/2.6); th.translate(0,HY+LH*0.78,FZ*0.62);
     const dial=new THREE.CylinderGeometry(0.026,0.026,0.002,40); dial.rotateX(Math.PI/2.6); dial.translate(0,HY+LH*0.78+0.006*Math.cos(Math.PI/2.6),FZ*0.62+0.006*Math.sin(Math.PI/2.6));
     part(hingeX(th),8,{mk:'25',label:true,mat:'chrome',move:V(0,0.25,0.15),far:5,solid:true});
     part(hingeX(dial),8,{mat:'cap',move:V(0,0.25,0.15)});
-    const hz=FZ+T+0.05, hy=HY+0.03;
-    const zf=FZ+T, hg=[...[-1,1].flatMap(s=>[box(s*0.17-0.015,hy-0.012,zf,s*0.17+0.015,hy+0.012,zf+0.002),box(s*0.184-0.001,hy-0.012,zf,s*0.184+0.001,hy+0.012,hz)]),rod(V(-0.2,hy,hz),V(0.2,hy,hz),0.011,20)];
+    const hz=FZ+T+0.05, hy=HY+0.004;
+    const zf=FZ+T+0.001, hg=[...[-1,1].flatMap(s=>[box(s*0.17-0.015,hy-0.008,zf,s*0.17+0.015,hy+0.008,zf+0.002),box(s*0.184-0.001,hy-0.008,zf,s*0.184+0.001,hy+0.008,hz)]),rod(V(-0.2,hy,hz),V(0.2,hy,hz),0.011,20)];
     part(hingeX(mergeGeometries(hg.map(g=>g.toNonIndexed()))),8,{mk:'26',label:true,mat:'plastic',move:V(0,0,0.3)});
     // ручка: болт изнутри крышки через стенку и лапку ручки, гайка снаружи
     [-0.173,0.173].forEach(x=>{ const m=new THREE.Matrix4().makeTranslation(0,HY,HZ).multiply(new THREE.Matrix4().makeRotationX(OPEN)).multiply(new THREE.Matrix4().makeTranslation(0,-HY,-HZ)); joint(8,V(x,hy,FZ-0.008).applyMatrix4(m),V(0,0,1).transformDirection(m),{...A,thru:0.012}); });
     // петли
-    [-0.25,0.25].forEach(x=>part(box(x-0.025,HY-0.03,HZ-0.006,x+0.025,HY+0.01,HZ),8,{mat:'chrome'}));
-    [-0.25,0.25].forEach((x,j)=>[-0.012,0.012].forEach((dx,k)=>joint(8,V(x+dx,HY-0.015,HZ-0.004),V(0,0,1),{...A,thru:0.01},{detail:j===1&&k===0,view:V(0.6,0.5,-1),dist:0.45})));
+    [-0.25,0.25].forEach(x=>part(box(x-0.025,HY-0.03,HZ-0.003,x+0.025,HY+0.01,HZ),8,{mat:'chrome'}));
+    [-0.25,0.25].forEach((x,j)=>[-0.012,0.012].forEach((dx,k)=>joint(8,V(x+dx,HY-0.015,HZ-0.006),V(0,0,1),{...A,thru:0.008},{detail:j===1&&k===0,view:V(0.6,0.5,-1),dist:0.45})));
   }
 });
 </script>
