@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://izi-3d.ru/gril/">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="stylesheet" href="../assets/viewer.css?v=122821">
-<script src="../assets/zapas.js?v=122821" data-pdf="a1cf2312"></script>
+<script src="../assets/zapas.js?v=122821" data-pdf="81cfb9d5"></script>
 <script type="importmap">{"imports":{"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/jsm/"}}</script>
 </head>
 <body>
@@ -60,8 +60,8 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
   steps:[
     {title:'Сборка шасси', desc:'Соедините опоры шасси 14 и 15 с нижней полкой 16.',
      parts:[['14','Опора шасси'],['15','Опора шасси'],['16','Полка нижняя']], hw:[['bolt:M6x12','Болт A, M6×12','2 на опору'],['nut:M6','Гайка F, M6','2 на опору']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
-    {title:'Колёса', desc:'Проденьте болт B через колесо 17 и опору, с обеих сторон колеса шайба D, затяните гайкой E и наденьте колпачок 18. Гриль удобно положить на бок.',
-     parts:[['17','Колесо',2],['18','Колпачок колеса',2]], hw:[['hexbolt:M10x140','Болт B, M10×140','×2'],['washer:20x10','Шайба D, M10','×4, с двух сторон колеса'],['nut:M10','Гайка E, M10','×2']], tools:[['wrench','Ключ 16–17 мм']]},
+    {title:'Колёса', desc:'Наденьте на болт B шайбу D, колесо 17 и ещё одну шайбу D. Проденьте болт через опору и закрепите изнутри двумя гайками E. Колпачок 18 наденьте на головку болта. Гриль удобно положить на бок.',
+     parts:[['17','Колесо',2],['18','Колпачок колеса',2]], hw:[['hexbolt:M10x140','Болт B, M10×140','×2'],['washer:20x10','Шайба D, M10','2 на колесо, с двух сторон'],['nut:M10','Гайка E, M10','2 на колесо']], tools:[['wrench','Ключ 16–17 мм']]},
     {title:'Дно и боковые стенки', desc:'Уложите деталь 2 поверх детали 1 и скрепите болтами. Прикрепите боковые стенки 3 и 4.',
      parts:[['1','Дно, деталь 1'],['2','Дно, деталь 2'],['3','Левая боковая стенка'],['4','Правая боковая стенка']], hw:[['bolt:M6x12','Болт A, M6×12',''],['nut:M6','Гайка F, M6','']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
     {title:'Задняя стенка', desc:'Поставьте заднюю стенку 5 между боковыми стенками.',
@@ -109,17 +109,25 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
     [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz],i)=>[0.012,-0.012].forEach((dy,k)=>
       joint(0,V(sx*(LX-0.02)+dy*0,0.185+dy,sz*(LZ+0.003)),V(0,0,-sz),{...A,thru:0.004},{detail:sx===1&&sz===1&&k===0,view:V(0.9,0.35,1)})));
     // 2. колёса
-    [-1,1].forEach((sz,i)=>{
-      const zc=sz*(LZ+0.05);
+    // ось идёт через середину полки уголка, а не по его ребру. По чертежу производителя: головка, шайба D, колесо, шайба D, опора, гайка E
+    const WX=-LX+0.0175, WY=0.098, HIN=0.0027, HOUT=0.053;   // ступица: от опоры наружу, метры от плоскости опоры
+    [1,-1].forEach(sz=>{
+      const zc=sz*(LZ+(HIN+HOUT)/2), ring=z=>{ const s=new THREE.Shape(); s.absarc(0,0,0.02,0,Math.PI*2,false); s.holes.push(hole(0,0,0.0055)); const g=plate(s,0.001); g.translate(0,0,z-0.0005); return g.toNonIndexed(); };
       const tire=new THREE.TorusGeometry(0.078,0.02,14,40); tire.scale(1,1,1.15);
       const disc=new THREE.Shape(); disc.absarc(0,0,0.066,0,Math.PI*2,false); for(let k=0;k<5;k++){ const a=k*Math.PI*2/5; disc.holes.push(hole(Math.cos(a)*0.04,Math.sin(a)*0.04,0.014)); } disc.holes.push(hole(0,0,0.0055));
       const dg=plate(disc,0.012); dg.translate(0,0,-0.006);
-      const hub=new THREE.CylinderGeometry(0.02,0.02,0.044,24,1,true); hub.rotateX(Math.PI/2);
-      const w=mergeGeometries([tire.toNonIndexed(),dg.toNonIndexed(),hub.toNonIndexed()]); w.translate(-LX,0.098,zc);
-      part(w,1,{mk:'17',label:i===1,mat:'plastic',move:V(0,0,sz*0.35)});
-      const cap=new THREE.CylinderGeometry(0.019,0.016,0.012,24); cap.rotateX(Math.PI/2); cap.translate(-LX,0.098,zc+sz*0.03);
-      part(cap,1,{mk:'18',label:i===1,mat:'cap',move:V(0,0,sz*0.5)});
-      joint(1,V(-LX,0.098,zc+sz*0.03),V(0,0,-sz),{bolt:'hexbolt:M10x140',nut:'nut:M10',washerBolt:'20x10',washerNut:'20x10',thru:0.075,boltName:'Болт B, M10×140',nutName:'Гайка E, M10'},{detail:i===1,view:V(-0.9,0.45,1),dist:0.75,lab:0.09});
+      const HW=HOUT-HIN, hub=new THREE.CylinderGeometry(0.02,0.02,HW,24,1,true); hub.rotateX(Math.PI/2);
+      const w=mergeGeometries([tire.toNonIndexed(),dg.toNonIndexed(),hub.toNonIndexed(),ring(HW/2-0.0005),ring(-HW/2+0.0005)]); w.translate(WX,WY,zc);
+      part(w,1,{mk:'17',label:sz===1,mat:'plastic',move:V(0,0,sz*0.35)});
+      // колпачок: стакан поверх головки болта, открыт к колесу
+      const cs=new THREE.CylinderGeometry(0.016,0.019,0.014,24,1,true), ce=new THREE.CircleGeometry(0.016,24); ce.rotateX(-Math.PI/2); ce.translate(0,0.007,0);
+      const cap=mergeGeometries([cs.toNonIndexed(),ce.toNonIndexed()]); cap.rotateX(sz*Math.PI/2); cap.translate(WX,WY,sz*(LZ+HOUT+0.0075));
+      part(cap,1,{mk:'18',label:sz===1,mat:'cap',move:V(0,0,sz*0.5)});
+      // вторая гайка E: по чертежу на каждой оси две гайки
+      const ns=new THREE.Shape(); for(let k=0;k<6;k++){ const an=k*Math.PI/3+Math.PI/6, R=0.017/Math.sqrt(3); k?ns.lineTo(Math.cos(an)*R,Math.sin(an)*R):ns.moveTo(Math.cos(an)*R,Math.sin(an)*R); } ns.holes.push(hole(0,0,0.005));
+      const n2=new THREE.ExtrudeGeometry(ns,{depth:0.0068,bevelEnabled:true,bevelSize:0.0006,bevelThickness:0.0006,bevelSegments:2,curveSegments:24}); n2.translate(WX,WY,sz*(LZ-0.0135)-0.0034);
+      part(n2,1,{mat:'chrome',move:V(0,0,-sz*0.09)});
+      joint(1,V(WX,WY,sz*(LZ+HOUT)),V(0,0,-sz),{bolt:'hexbolt:M10x140',nut:'nut:M10',washerBolt:'20x10',washerMid:['20x10',HOUT-0.0018],thru:HOUT+0.001,boltName:'Болт B, M10×140',nutName:'Гайка E, M10'},{detail:sz===1,view:V(0.55,0.1,-1),dist:0.45,lab:0.09});
     });
     // 3. дно и стенки (жаровня, группа fb)
     const b1=plate(bottom()); b1.rotateX(-Math.PI/2); b1.translate(0,FB,0);
