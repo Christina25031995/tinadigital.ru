@@ -328,8 +328,11 @@ export function createViewer(cfg){
   // выбор детали или крепежа: всегда одинаково подсвечиваем и показываем крупно
   function focusCam(k){
     if(k[0]==='h'){ const g=IM.find(x=>x.step===cur&&x.type===k.slice(2)); if(!g) return; const v=V().subVectors(camOver,tgtOver).normalize(), dist=near((cfg.detailDist||0.3)*.8);
-      const L=g.list.map(f=>{ const gm=groupMat(f.group,cur,1e9), at=f.pos.clone(), head=V(0,1,0).applyQuaternion(f.q); if(gm){ at.applyMatrix4(gm); head.transformDirection(gm); } return {at,head,s:head.dot(v)}; }).sort((a,b)=>b.s-a.s);
-      const best=L[0], d=headView(best.at,best.head,dist); return setCamAnim(best.at.clone().addScaledVector(d,dist),best.at,.8); }
+      const L=g.list.map(f=>{ const gm=groupMat(f.group,cur,1e9), at=f.pos.clone(), head=f.from&&f.from.lengthSq()>1e-8 ? f.from.clone().normalize() : V(0,1,0).applyQuaternion(f.q); if(gm){ at.applyMatrix4(gm); head.transformDirection(gm); } return {at,head,s:head.dot(v)}; }).sort((a,b)=>b.s-a.s);
+      const best=L[0], d=headView(best.at,best.head,dist), cp=best.at.clone().addScaledVector(d,dist);
+      // крепёж закрыт с любой стороны: то, что его заслоняет, делаем полупрозрачным
+      if(cfg.ghostHidden){ scene.updateMatrixWorld(true); seen.set(cp,d.clone().negate()); seen.far=Math.max(0,dist-0.004); const hit=new Set(seen.intersectObjects(parts.filter(p=>p.mesh.visible).map(p=>p.mesh),false).map(x=>parts.find(p=>p.mesh===x.object))); if(hit.size){ GHOST=hit; applyFocus(); } }
+      return setCamAnim(cp,best.at,.8); }
     const ps=parts.filter(p=>p.mk===k.slice(2)&&p.mesh.visible), now=ps.filter(p=>p.step===cur), use=now.length?now:ps; if(!use.length) return;
     const bx=p=>{ p.mesh.updateMatrixWorld(true); return new THREE.Box3().copy(p.mesh.geometry.boundingBox).applyMatrix4(p.mesh.matrixWorld); }, one=use.find(p=>p.main)||use[0];
     let b=new THREE.Box3(); use.forEach(p=>b.union(bx(p))); const r1=bx(one).getSize(V()).length()/2; let r=b.getSize(V()).length()/2; if(r>r1*3){ b=bx(one); r=r1*1.6; }
@@ -528,7 +531,7 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122826').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122827').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);
