@@ -434,7 +434,7 @@ export function createViewer(cfg){
   }
   let FOCUS=null, PIN=null;
   function setFocus(k){ FOCUS=k; GHOST=new Set(); [...$('vparts').children].forEach(el=>el.classList.toggle('sel', el.dataset.k===k)); applyFocus(); }
-  function select(k){ PIN=k; setFocus(k); HOOK.pin&&HOOK.pin(k); if(k){ play(false); userCam=false; if(!steps[cur].intro){ const tt=steps[cur].hold||1e6; parts.forEach(p=>{ if(p.show) p.mesh.visible=p.base&&p.show(tt,cur); if(p.mesh.visible) place(p,tt); }); } focusCam(k); } else { userCam=false; setCamAnim(camOver,tgtOver,.8); } }
+  function select(k){ PIN=k; setFocus(k); HOOK.pin&&HOOK.pin(k); if(k){ play(false); userCam=false; if(!steps[cur].intro){ const tt=steps[cur].hold||steps[cur].pinAt||1e6; parts.forEach(p=>{ if(p.show) p.mesh.visible=p.base&&p.show(tt,cur); if(p.mesh.visible) place(p,tt); }); } if(steps[cur].pinAt&&steps[cur].detail) setCamAnim(camDet,tgtDet,.8); else focusCam(k); } else { userCam=false; setCamAnim(camOver,tgtOver,.8); } }
   function applyFocus(){
     parts.forEach(p=>{ const on=!!FOCUS && FOCUS==='p:'+p.mk; if(on && !p.edge){ p.edge=new THREE.LineSegments(new THREE.EdgesGeometry(p.mesh.geometry,35), EDGE); p.mesh.add(p.edge); }
       if(p.edge) p.edge.visible=on; p.mesh.material=on?SEL[p.mat]:FOCUS&&GHOST.has(p)?GH[p.mat]:(cfg.hlStep&&p.step===cur&&!steps[cur].intro?NOW[p.mat]:MAT[p.mat]); });
@@ -482,7 +482,7 @@ export function createViewer(cfg){
     const hasDet = !!st.detail && !st.intro;
     const L = st.intro ? 1e9 : st.dur || (hasDet ? 8 : 5);
     let t = FREEZE!==null ? FREEZE : playing ? (now-t0)/1000 : st.intro ? (now-t0)/1000 : 1e6;
-    if(FREEZE===null && PIN && st.hold) t = st.hold;
+    if(FREEZE===null && PIN && (st.hold||st.pinAt)) t = st.hold||st.pinAt;   // pinAt: по нажатию на карточку шаг показывается в разобранном виде
     // анимация идёт один раз и останавливается: дальше камерой управляет только человек
     if(playing && FREEZE===null && !st.intro){
       if(t>L){ play(false); t=1e6; if(!userCam && hasDet && phase!=='out') setCamAnim(camOver,tgtOver,1.2); }
@@ -531,7 +531,7 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122827').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122828').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);
