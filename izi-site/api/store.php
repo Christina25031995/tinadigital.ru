@@ -3,6 +3,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/jobs.php';
 require_once __DIR__ . '/docs.php';
+require_once __DIR__ . '/cdek.php';
 
 function data_dir(): string {
   if (getenv('IZI_DATA')) return getenv('IZI_DATA');
@@ -36,8 +37,8 @@ function db(): PDO {
     CREATE TABLE IF NOT EXISTS journal(id INTEGER PRIMARY KEY, ts TEXT NOT NULL, who TEXT NOT NULL, act TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS attempts(ip TEXT NOT NULL, ts INTEGER NOT NULL);");
   // новые поля к уже существующей базе
-  jobs_schema($p); docs_schema($p);
-  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT', 'mute INTEGER', 'consent_ver TEXT'], 'items' => ['bought TEXT', 'slug TEXT', 'scan INTEGER'], 'requests' => ['way TEXT', 'city TEXT', 'addr TEXT', 'fio TEXT', 'phone TEXT', 'note TEXT', 'track TEXT'],
+  jobs_schema($p); docs_schema($p); cdek_schema($p);
+  $add = ['users' => ['city TEXT', 'inn TEXT', 'offer_at TEXT', 'offer_ver TEXT', 'offer_ip TEXT', 'mute INTEGER', 'consent_ver TEXT'], 'items' => ['bought TEXT', 'slug TEXT', 'scan INTEGER'], 'requests' => ['way TEXT', 'city TEXT', 'addr TEXT', 'fio TEXT', 'phone TEXT', 'note TEXT', 'track TEXT', 'point TEXT', 'cdek_uuid TEXT'],
           'products' => ['warranty_m INTEGER', 'care TEXT', 'docs TEXT', 'shop TEXT', 'paper TEXT'],
           'jobs' => ['ver TEXT'], 'job_msgs' => ['uid INTEGER'], 'job_steps' => ['uid INTEGER', 'ver TEXT']];
   foreach ($add as $tb => $cols) {

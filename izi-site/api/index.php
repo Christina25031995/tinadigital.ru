@@ -147,6 +147,7 @@ try {
   ensure_admin();
   if (preg_match('/^jobs?(_|$)/', $a)) jobs_api($a, $method);
   if (preg_match('/^docs?(_|$)/', $a)) docs_api($a, $method);
+  if (preg_match('/^(cdek|ship)_/', $a)) cdek_api($a, $method);
   switch ($a) {
   case 'me':
     $u = me(); out(['ok' => true, 'user' => $u]);
@@ -284,8 +285,9 @@ try {
     $addr = s($b['addr'] ?? '', 200); if (mb_strlen($addr) < 3) err($way === 'door' ? 'Укажите адрес' : ($way === 'post' ? 'Укажите индекс и адрес' : 'Укажите адрес пункта выдачи'));
     $fio = s($b['fio'] ?? '', 120); if (mb_strlen($fio) < 3) err('Укажите получателя');
     $ph = phone_ok((string)($b['phone'] ?? '')); if (!$ph) err('Проверьте номер телефона'); $note = s($b['note'] ?? '', 300);
+    $point = $way === 'cdek' && preg_match('/^[A-Za-z0-9_-]{2,20}$/', (string)($b['point'] ?? '')) ? (string)$b['point'] : '';
     $q = db()->prepare("SELECT 1 FROM requests WHERE item_id=? AND part=? AND qty=? AND status='new' AND created>?"); $q->execute([$it['id'], $part, $qty, date('c', time() - 60)]); if ($q->fetch()) out(['ok' => true]); // двойное нажатие
-    db()->prepare('INSERT INTO requests(item_id,part,qty,way,city,addr,fio,phone,note,created) VALUES(?,?,?,?,?,?,?,?,?,?)')->execute([$it['id'], $part, $qty, $way, $city, $addr, $fio, $ph, $note, now()]);
+    db()->prepare('INSERT INTO requests(item_id,part,qty,way,city,addr,fio,phone,note,point,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)')->execute([$it['id'], $part, $qty, $way, $city, $addr, $fio, $ph, $note, $point, now()]);
     db()->prepare('UPDATE items SET scan=0 WHERE id=?')->execute([$it['id']]);
     // производителю без адреса и телефона покупателя: они только в кабинете
     $bm = (string)($it['brand_email'] ?? '');
@@ -339,13 +341,13 @@ try {
     $ids = array_column($products, 'id') ?: [0]; $in = implode(',', array_map('intval', $ids));
     $buyers = db()->query("SELECT u.email, u.name, u.phone, u.city, p.title product, i.serial, i.created, i.bought, p.warranty_m, u.consent_mail FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND i.product_id IN ($in) ORDER BY i.id DESC LIMIT 5000")->fetchAll();
     foreach ($buyers as &$x) { $x['mail_ok'] = (bool)$x['consent_mail']; unset($x['consent_mail']); } unset($x);
-    $reqs = db()->query("SELECT r.id,r.part,r.qty,r.status,r.created,r.way,r.addr,r.fio,r.note,r.track,p.title product,u.email,CASE WHEN r.phone<>'' THEN r.phone ELSE u.phone END phone,CASE WHEN r.city<>'' THEN r.city ELSE u.city END city FROM requests r JOIN items i ON i.id=r.item_id JOIN products p ON p.id=i.product_id JOIN users u ON u.id=i.user_id WHERE i.product_id IN ($in) ORDER BY r.id DESC LIMIT 3000")->fetchAll();
+    $reqs = db()->query("SELECT r.id,r.part,r.qty,r.status,r.created,r.way,r.addr,r.fio,r.note,r.track,r.point,CASE WHEN r.cdek_uuid<>'' THEN 1 ELSE 0 END cdek,p.title product,u.email,CASE WHEN r.phone<>'' THEN r.phone ELSE u.phone END phone,CASE WHEN r.city<>'' THEN r.city ELSE u.city END city FROM requests r JOIN items i ON i.id=r.item_id JOIN products p ON p.id=i.product_id JOIN users u ON u.id=i.user_id WHERE i.product_id IN ($in) ORDER BY r.id DESC LIMIT 3000")->fetchAll();
     $serials = db()->query("SELECT COUNT(*) FROM serials WHERE product_id IN ($in)")->fetchColumn();
     // подозрительные номера: нет в базе или зарегистрирован больше одного раза
     $auth = db()->query("SELECT i.serial, i.created, u.city, p.title product, 'unknown' kind FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND i.product_id IN ($in) AND i.serial<>'' AND NOT EXISTS(SELECT 1 FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id)
       UNION ALL SELECT i.serial, MAX(i.created), '', p.title, 'repeat' FROM items i JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND i.product_id IN ($in) AND i.serial<>'' GROUP BY i.serial, i.product_id HAVING COUNT(DISTINCT i.user_id) > 1")->fetchAll();
     ksort($daily); $holds = []; foreach ($products as $x) if ($h = hold_get((string)$x['slug'])) $holds[] = ['title' => $x['title'], 'note' => $h['note'], 'ts' => $h['ts']];
-    out(['ok' => true, 'user' => $u, 'holds' => $holds, 'pending' => $pending, 'days' => $days, 'from' => $from, 'offer' => OFFER, 'products' => $products, 'daily' => (object)$daily, 'buyers' => $buyers, 'requests' => $reqs, 'serials' => (int)$serials, 'comments' => $comments, 'clicks' => $clicks, 'auth' => $auth]);
+    out(['ok' => true, 'user' => $u, 'holds' => $holds, 'pending' => $pending, 'days' => $days, 'from' => $from, 'offer' => OFFER, 'ship' => $u['role'] === 'brand' && !$pending ? cdek_public(cdek_ship((int)$u['id'])) : null, 'products' => $products, 'daily' => (object)$daily, 'buyers' => $buyers, 'requests' => $reqs, 'serials' => (int)$serials, 'comments' => $comments, 'clicks' => $clicks, 'auth' => $auth]);
 
   case 'company':
     // Дозаполнение для тех, кто зарегистрировался до появления ИНН и оферты.
