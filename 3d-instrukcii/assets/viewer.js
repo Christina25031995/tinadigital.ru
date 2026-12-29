@@ -180,8 +180,8 @@ export function createViewer(cfg){
 
   // материалы
   const ACC = new THREE.Color(0xff6b1a);
-  const MAT = {}, SEL = {};
-  for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); SEL[k]=new THREE.MeshStandardMaterial(p); SEL[k].emissive=ACC.clone(); SEL[k].emissiveIntensity=.22; if(LK.env!==1){ MAT[k].envMapIntensity=SEL[k].envMapIntensity=p.envMapIntensity??LK.env; } }
+  const MAT = {}, SEL = {}, NOW = {};   // NOW: детали текущего шага, если в настройках hlStep
+  for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); SEL[k]=new THREE.MeshStandardMaterial(p); SEL[k].emissive=ACC.clone(); SEL[k].emissiveIntensity=.22; NOW[k]=new THREE.MeshStandardMaterial(p); NOW[k].emissive=ACC.clone(); NOW[k].emissiveIntensity=cfg.hlStep===true?.11:(cfg.hlStep||0); NOW[k].color.lerp(ACC,.09); if(LK.env!==1){ MAT[k].envMapIntensity=SEL[k].envMapIntensity=NOW[k].envMapIntensity=p.envMapIntensity??LK.env; } }
   const FMAT = new THREE.MeshStandardMaterial({color:0xd4d8db, metalness:1, roughness:.28});
   const FDARK = new THREE.MeshStandardMaterial({color:0x222222, metalness:.5, roughness:.6});
   const FHOLE = new THREE.MeshBasicMaterial({color:0x0b0b0b}); const FRIM = new THREE.MeshStandardMaterial({color:0xb8bec3, metalness:.9, roughness:.3});
@@ -421,7 +421,7 @@ export function createViewer(cfg){
   function select(k){ PIN=k; setFocus(k); HOOK.pin&&HOOK.pin(k); if(k){ play(false); userCam=false; if(steps[cur].hold) parts.forEach(p=>{ if(p.show) p.mesh.visible=p.base&&p.show(steps[cur].hold,cur); if(p.mesh.visible) place(p,steps[cur].hold); }); focusCam(k); } else { userCam=false; setCamAnim(camOver,tgtOver,.8); } }
   function applyFocus(){
     parts.forEach(p=>{ const on=!!FOCUS && FOCUS==='p:'+p.mk; if(on && !p.edge){ p.edge=new THREE.LineSegments(new THREE.EdgesGeometry(p.mesh.geometry,35), EDGE); p.mesh.add(p.edge); }
-      if(p.edge) p.edge.visible=on; p.mesh.material=on?SEL[p.mat]:MAT[p.mat]; });
+      if(p.edge) p.edge.visible=on; p.mesh.material=on?SEL[p.mat]:(cfg.hlStep&&p.step===cur&&!steps[cur].intro?NOW[p.mat]:MAT[p.mat]); });
     IM.forEach(g=>{ if(!g.hole) g.im.material = g.step===cur && FOCUS==='h:'+g.type ? FHI : FMAT; }); }
   function staticFasteners(){
     const st=steps[cur];
@@ -515,7 +515,7 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122823').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122824').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);
