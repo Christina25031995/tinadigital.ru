@@ -6,15 +6,15 @@
 <title>3D-инструкция: регулировка пластикового окна | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122833">
-<script src="../assets/zapas.js?v=122833" data-pdf="a1b5a57b"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122834">
+<script src="../assets/zapas.js?v=122834" data-pdf="b00321ce"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122833';
-import {M4, HI, ease, tr, join, rbox, hingeY, frame, hexKey, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122833';
-import {veneer, chevron, plaster, marble, view} from '../assets/lux.js?v=122833';
+import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122834';
+import {M4, HI, ease, tr, join, rbox, hingeY, frame, hexKey, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122834';
+import {veneer, chevron, plaster, marble, view} from '../assets/lux.js?v=122834';
 /* Поворотно-откидная створка. Ключ 4 мм, направления и метка зима/лето — по открытым описаниям регулировки распространённой фурнитуры.
    Сдвиг створки в анимации увеличен. Комната со стороны +Z, створка открывается на зрителя, петли справа. */
 const HW=0.36, Y0=0.90, Y1=2.16, OV=0.014, ZF=0.022, PX=HW+0.013, PZ=0.030, OPEN=100*Math.PI/180;
@@ -42,8 +42,8 @@ createViewer({ register:true, spin:false,
      parts:[['1','Накладка петли',''],['2','Винт высоты','']], hw:[], tools:[['screwdriver',K]]},
     {title:'Подтянуть верхний угол', dur:9.4, hold:5.6, desc:'Откройте створку. Винт находится на планке ножниц, у верхней петли. По часовой стрелке верх створки притянется к петле, и дальний угол поднимется.',
      parts:[['3','Винт на ножницах','']], hw:[], tools:[['screwdriver',K]], toolNote:'Не поворачивайте ручку, пока створка открыта.'},
-    {title:'Подтянуть нижний угол', dur:9.4, hold:5.6, desc:'Откройте створку. У нижней петли, на внутренней стороне створки, есть отверстие под ключ. По часовой стрелке низ створки сдвинется к петле, против часовой отойдёт от неё.',
-     parts:[['4','Винт у нижней петли','']], hw:[], tools:[['screwdriver',K]]},
+    {title:'Подтянуть нижний угол', dur:9.4, hold:5.6, desc:'Откройте створку. На боку нижней петли есть отверстие под ключ. По часовой стрелке низ створки сдвинется к петле, против часовой отойдёт от неё.',
+     parts:[['4','Боковой винт петли','']], hw:[], tools:[['screwdriver',K]]},
     {title:'Усилить прижим', dur:10.4, hold:5.8, rep:4, desc:'Откройте створку. По краю стоят цапфы с меткой. Поверните каждую ключом меткой к комнате: это зимний прижим. Все цапфы ставьте одинаково. Весной верните метку к улице.',
      parts:[['5','Цапфа с меткой','']], hw:[], tools:[['screwdriver',K]], toolNote:'Зимний прижим быстрее изнашивает резинку, не держите его весь год.'},
     {title:'Проверка', dur:7, check:'Окно закрывается легко, не дует?', desc:'Зажмите створкой лист бумаги и потяните. Повторите по всем сторонам: лист должен держаться везде. Если выпадает и после регулировки, скорее всего, пора менять уплотнитель. Створка болтается на петлях, вызывайте мастера.',
@@ -91,7 +91,7 @@ createViewer({ register:true, spin:false,
     [0,2,3,4,5].forEach(n=>n?P(capG(),{mat:'cap',...L,show:(t,c)=>c===n&&c!==3}):P(capG(),{mat:'cap',...L,show:(t,c)=>c===0}));
     S(1,capG(),{mk:'1',label:true,off:V(.03,.02,.02),...CP});
     // боковой винт нижней петли смотрит из створки в сторону петель
-    const SP=V(HW-.020,Y0+.030,-.0272), SD=V(0,0,-1), ss=socket(.0088,.004,.0016); P(at(ss.ring,SP,SD),{mat:'steel',...L}); P(at(ss.hole,SP,SD),{mat:'hole',...L});
+    const SP=V(HW+OV+.0002,Y0+.030,ZF-.007), SD=V(1,0,0), ss=socket(.0088,.004,.0016); P(at(ss.ring,SP,SD),{mat:'steel',...L}); P(at(ss.hole,SP,SD),{mat:'hole',...L});
     // верхняя петля и ножницы
     P(join(rod(V(PX,Y1-.046,PZ),V(PX,Y1+.006,PZ),.0085,28),box(PX-.001,Y1-.040,.002,PX+.020,Y1-.004,PZ+.004)),{mat:'steel'}); P(rod(V(PX,Y1-.050,PZ),V(PX,Y1+.010,PZ),.0104,28),{mat:'cap'});
     P(rbox(-.006,-.0014,0,.006,.0014,1,.001),{mat:'steel',group:'stay'});
@@ -120,13 +120,13 @@ createViewer({ register:true, spin:false,
     S(2,at(socket(.0108,.004,.0026).ring,TP,UP),{mk:'3',label:true,off:V(.0,-.02,.0),mat:'turn',group:'sash'});
     TB.add(api,1,'k2',{geo:key(),at:V(TP.x,TP.y+.002,TP.z),dir:UP,parent:sash,in:3.7,out:6.6,turns:[[4.6,6.2,-1]],arc:[[-1,4.5,6.4]],R:.020,az:.010});
     S(3,at(socket(.0096,.004,.0020).ring,SP,SD),{mk:'4',label:true,off:V(0,.022,0),mat:'turn',group:'sash'});
-    TB.add(api,2,'k3',{geo:key(),at:V(SP.x,SP.y,SP.z-.0014),dir:SD,parent:sash,in:3.7,out:6.6,a0:Math.PI*1.1,turns:[[4.6,6.2,-1]],arc:[[-1,4.5,6.4]],R:.018,az:.010});
+    TB.add(api,2,'k3',{geo:key(),at:V(SP.x+.0014,SP.y,SP.z),dir:SD,parent:sash,in:3.7,out:6.6,pull:.018,a0:Math.PI*.45,turns:[[4.6,6.2,-.25]],arc:[[-1,4.5,6.4]],R:.018,az:.010});
     TB.add(api,3,'k4',{geo:key(),at:V(CAMS[0][0]-.0108,CAMS[0][1],ZF-.032),dir:CAMS[0][2],parent:sash,in:3.6,out:6.7,a0:0,turns:[[4.6,6.2,.5]],arc:[[1,4.5,6.4]],R:.018,az:.008});
     S(5,box(x0-.15,1.75,ZF-.0155,x0+.02,1.95,ZF-.0150),{mk:'6',label:true,mat:'paper',group:'paper'});
     const det=(n,p,view,dist,a,out)=>api.detail(n,{tgt:p,bdir:V(0,0,1),thru:0,view,dist,at:a,out,group:null});
     det(1,V(PX,hyb+.045,PZ),V(-.55,.55,1),.34,2.0,7.4);
     det(2,open(TP),V(-1,.75,.35),.36,2.0,7.2);
-    det(3,open(SP).add(V(0,.005,0)),V(-.8,.3,.6),.36,2.0,7.2);
+    det(3,open(SP).add(V(0,.005,0)),V(-.55,.25,-.75),.36,2.0,7.2);
     det(4,open(V(CAMS[0][0],CAMS[0][1],ZF-.03)),V(-.75,.35,1),.30,2.0,8.4);
   }
 });
