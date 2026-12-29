@@ -7,14 +7,14 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: угольный гриль на колёсах по шагам, с болтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/gril/">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122824">
-<script src="../assets/zapas.js?v=122824" data-pdf="18483d16"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122826">
+<script src="../assets/zapas.js?v=122826" data-pdf="213b2a8e"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122824';
-import {pavers} from '../assets/lux.js?v=122824';
+import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122826';
+import {pavers} from '../assets/lux.js?v=122826';
 
 /* Габариты с сайта производителя 1120 × 950 × 690 мм, сталь 2 мм; пропорции деталей по чертежу инструкции */
 const WIDE=innerWidth>innerHeight*1.2;   // на вертикальном экране крупный план колеса дальше, чтобы вся ось поместилась по ширине
@@ -53,7 +53,7 @@ function bottom(){
   return s;
 }
 
-createViewer({ detailFromBolt:true, detailDist:0.5,
+createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
   title:'Угольный гриль на колёсах', subtitle:'1120 × 950 × 690 мм',
   note:'Демо по открытой инструкции производителя.',
   introText:'Крепёж в комплекте: болты A (M6×12) и гайки F (M6) на корпус, болты B (M10×140), шайбы D и гайки E на колёса, саморезы C на ручку.',
@@ -197,7 +197,7 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
     part(hingeX(mergeGeometries([shell.toNonIndexed(),...caps,rim,vent.toNonIndexed()])),8,{mk:'24',label:true,move:V(0,0.5,-0.3)});
     const th=new THREE.CylinderGeometry(0.03,0.03,0.012,40); th.rotateX(Math.PI/2.6); th.translate(0,HY+LH*0.78,FZ*0.62);
     const dial=new THREE.CylinderGeometry(0.026,0.026,0.002,40); dial.rotateX(Math.PI/2.6); dial.translate(0,HY+LH*0.78+0.006*Math.cos(Math.PI/2.6),FZ*0.62+0.006*Math.sin(Math.PI/2.6));
-    part(hingeX(th),8,{mk:'25',label:true,mat:'chrome',move:V(0,0.25,0.15)});
+    part(hingeX(th),8,{mk:'25',label:true,mat:'chrome',move:V(0,0.25,0.15),far:5,solid:true});
     part(hingeX(dial),8,{mat:'cap',move:V(0,0.25,0.15)});
     const hz=FZ+T+0.05, hy=HY+0.03;
     const zf=FZ+T, hg=[...[-1,1].flatMap(s=>[box(s*0.17-0.015,hy-0.012,zf,s*0.17+0.015,hy+0.012,zf+0.002),box(s*0.184-0.001,hy-0.012,zf,s*0.184+0.001,hy+0.012,hz)]),rod(V(-0.2,hy,hz),V(0.2,hy,hz),0.011,20)];

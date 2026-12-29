@@ -180,8 +180,8 @@ export function createViewer(cfg){
 
   // материалы
   const ACC = new THREE.Color(0xff6b1a);
-  const MAT = {}, SEL = {}, NOW = {};   // NOW: детали текущего шага, если в настройках hlStep
-  for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); SEL[k]=new THREE.MeshStandardMaterial(p); SEL[k].emissive=ACC.clone(); SEL[k].emissiveIntensity=.22; NOW[k]=new THREE.MeshStandardMaterial(p); NOW[k].emissive=ACC.clone(); NOW[k].emissiveIntensity=cfg.hlStep===true?.11:(cfg.hlStep||0); NOW[k].color.lerp(ACC,.09); if(LK.env!==1){ MAT[k].envMapIntensity=SEL[k].envMapIntensity=NOW[k].envMapIntensity=p.envMapIntensity??LK.env; } }
+  const MAT = {}, SEL = {}, NOW = {}, GH = {}; let GHOST=new Set();   // GH: полупрозрачный материал для деталей, которые закрывают выбранную   // NOW: детали текущего шага, если в настройках hlStep
+  for(const [k,p] of Object.entries(cfg.materials)){ MAT[k]=new THREE.MeshStandardMaterial(p); SEL[k]=new THREE.MeshStandardMaterial(p); SEL[k].emissive=ACC.clone(); SEL[k].emissiveIntensity=.22; GH[k]=new THREE.MeshStandardMaterial(p); GH[k].transparent=true; GH[k].opacity=.3; GH[k].depthWrite=false; NOW[k]=new THREE.MeshStandardMaterial(p); NOW[k].emissive=ACC.clone(); NOW[k].emissiveIntensity=cfg.hlStep===true?.11:(cfg.hlStep||0); NOW[k].color.lerp(ACC,.09); if(LK.env!==1){ MAT[k].envMapIntensity=SEL[k].envMapIntensity=NOW[k].envMapIntensity=p.envMapIntensity??LK.env; } }
   const FMAT = new THREE.MeshStandardMaterial({color:0xd4d8db, metalness:1, roughness:.28});
   const FDARK = new THREE.MeshStandardMaterial({color:0x222222, metalness:.5, roughness:.6});
   const FHOLE = new THREE.MeshBasicMaterial({color:0x0b0b0b}); const FRIM = new THREE.MeshStandardMaterial({color:0xb8bec3, metalness:.9, roughness:.3});
@@ -194,7 +194,7 @@ export function createViewer(cfg){
     part(geo, step, o={}){ // step: индекс в cfg.steps (0..)
       const s = step+1, mt=MAT[o.mat||'base']; if(mt.map&&mt.map.userData.m) worldUV(geo,mt.map.userData); const mesh = new THREE.Mesh(geo, mt); mesh.castShadow=true; mesh.receiveShadow=true; mesh.visible=false; scene.add(mesh);
       geo.computeBoundingBox(); const c=V(); geo.boundingBox.getCenter(c);
-      const p={mesh, step:s, center:c, mk:o.mk||null, mat:o.mat||'base', move:o.move||null, group:o.group||null, label:null, screw:o.screw||null, delay:o.delay||0, view:o.view||null, main:!!o.label, only:!!o.only, show:o.show||null, off:o.off||null, base:false};
+      const p={mesh, step:s, center:c, mk:o.mk||null, mat:o.mat||'base', move:o.move||null, group:o.group||null, label:null, screw:o.screw||null, delay:o.delay||0, view:o.view||null, far:o.far||0, solid:!!o.solid, main:!!o.label, only:!!o.only, show:o.show||null, off:o.off||null, base:false};
       if(o.label && o.mk){ const d=document.createElement('div'); d.className='lbl'; d.textContent=o.mk; p.label=new CSS2DObject(d); p.label.visible=false; scene.add(p.label); }
       parts.push(p); return p;
     },
@@ -333,7 +333,20 @@ export function createViewer(cfg){
     const ps=parts.filter(p=>p.mk===k.slice(2)&&p.mesh.visible), now=ps.filter(p=>p.step===cur), use=now.length?now:ps; if(!use.length) return;
     const bx=p=>{ p.mesh.updateMatrixWorld(true); return new THREE.Box3().copy(p.mesh.geometry.boundingBox).applyMatrix4(p.mesh.matrixWorld); }, one=use.find(p=>p.main)||use[0];
     let b=new THREE.Box3(); use.forEach(p=>b.union(bx(p))); const r1=bx(one).getSize(V()).length()/2; let r=b.getSize(V()).length()/2; if(r>r1*3){ b=bx(one); r=r1*1.6; }
-    const c=b.getCenter(V()), dir=(one.view?one.view.clone():V().subVectors(camOver,tgtOver)).normalize(); setCamAnim(c.clone().addScaledVector(dir,fitDist(r)),c,.8);
+    // ракурс выбираем так, чтобы деталь не была закрыта другими: сначала как на общем виде, потом обходим вокруг, сверху и снизу
+    const c=b.getCenter(V()), dist=fitDist(r)*(one.far||1), base=(one.view?one.view.clone():V().subVectors(camOver,tgtOver)).normalize();
+    const own=new Set(use.map(p=>p.mesh)), others=parts.filter(p=>p.mesh.visible&&!own.has(p.mesh)).map(p=>p.mesh), pts=[];
+    use.forEach(p=>{ const pa=p.mesh.geometry.attributes.position, n=Math.max(1,Math.floor(pa.count/(40/use.length))); for(let i=0;i<pa.count;i+=n) pts.push(V().fromBufferAttribute(pa,i).applyMatrix4(p.mesh.matrixWorld)); });
+    const byMesh=new Map(parts.map(p=>[p.mesh,p]));
+    scene.updateMatrixWorld(true);   // детали только что переставлены: без этого лучи считают по старым местам
+    const score=(d,hit)=>{ const cp=c.clone().addScaledVector(d,dist); if(cp.y<0.05) return -1; let ok=0; pts.forEach(q=>{ const v=V().subVectors(q,cp), L=v.length(); seen.set(cp,v.normalize()); seen.far=Math.max(0,L-0.006); const h=seen.intersectObjects(others,false); if(!h.length) ok++; else if(hit) h.forEach(x=>hit.add(byMesh.get(x.object))); }); return ok/pts.length; };
+    const hz=Math.hypot(base.x,base.z)||1e-6, yaw0=Math.atan2(base.x,base.z), C=[base];
+    [base.y/hz, 0.9, 0.2, 2.5, -0.5].forEach(e=>[0,.7,-.7,1.4,-1.4,2.3,-2.3,Math.PI].forEach(a=>{ if(e===base.y/hz&&a===0) return; C.push(V(Math.sin(yaw0+a),e,Math.cos(yaw0+a)).normalize()); }));
+    let dir=base, best=-2; for(const d of C){ const s=score(d); if(s>=0.8){ dir=d; best=s; break; } if(s>best+0.05){ best=s; dir=d; } }
+    // всё равно закрыта (деталь под дном, внутри корпуса): делаем полупрозрачным то, что её заслоняет
+    if(best<0.8 && cfg.ghostHidden && !one.solid){ const hit=new Set(); score(dir,hit); hit.delete(undefined); GHOST=hit; applyFocus(); }
+    if(Q.has('dbg')) window.__focus={k,score:+best.toFixed(2),n:pts.length,ghost:GHOST.size};
+    setCamAnim(c.clone().addScaledVector(dir,dist),c,.8);
   }
   // Анонимный счётчик шагов для кабинета производителя: без cookie, случайный номер сессии вкладки.
   const TRK = !REV && !Q.has('embed') && FREEZE===null && (!LOCAL || location.port==='8766');
@@ -381,7 +394,7 @@ export function createViewer(cfg){
     $('vn').textContent = RT.length&&st.intro ? '?' : at; $('vof').textContent = RT.length&&st.intro ? '' : 'из '+(sq.length-1);
     $('vt').textContent = st.title; $('vrep').hidden=!st.rep; $('vrep').textContent=st.rep?('×'+st.rep):''; $('vd').textContent = st.desc||'';
     docLink();
-    FOCUS=null; PIN=null;
+    FOCUS=null; PIN=null; GHOST=new Set();
     if(st.intro && RT.length){ $('vd').insertAdjacentHTML('beforeend',`<span class="why">${RT.map((r,i)=>`<button type="button" data-w="${i}">${r.t}</button>`).join('')}<button type="button" class="all">Показать все шаги</button></span>`);
       $('vd').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.w; beacon('click',{step:0,item:RT[i].t.slice(0,60)}); setRoute(i); go(RT[i].s[0]); }); $('vd').querySelector('.all').onclick=()=>go(1); }
     const P = (st.parts||[]).map(([mk,nm,q])=>`<div class="pc" data-k="p:${mk}">${thumbs['p:'+mk]?`<img src="${thumbs['p:'+mk]}" alt="">`:''}<span class="mk">${mk}</span>${q?`<span class="q">×${q}</span>`:''}<div class="nm">${nm}</div></div>`);
@@ -417,11 +430,11 @@ export function createViewer(cfg){
     HOOK.step&&HOOK.step(cur);
   }
   let FOCUS=null, PIN=null;
-  function setFocus(k){ FOCUS=k; [...$('vparts').children].forEach(el=>el.classList.toggle('sel', el.dataset.k===k)); applyFocus(); }
-  function select(k){ PIN=k; setFocus(k); HOOK.pin&&HOOK.pin(k); if(k){ play(false); userCam=false; if(steps[cur].hold) parts.forEach(p=>{ if(p.show) p.mesh.visible=p.base&&p.show(steps[cur].hold,cur); if(p.mesh.visible) place(p,steps[cur].hold); }); focusCam(k); } else { userCam=false; setCamAnim(camOver,tgtOver,.8); } }
+  function setFocus(k){ FOCUS=k; GHOST=new Set(); [...$('vparts').children].forEach(el=>el.classList.toggle('sel', el.dataset.k===k)); applyFocus(); }
+  function select(k){ PIN=k; setFocus(k); HOOK.pin&&HOOK.pin(k); if(k){ play(false); userCam=false; if(!steps[cur].intro){ const tt=steps[cur].hold||1e6; parts.forEach(p=>{ if(p.show) p.mesh.visible=p.base&&p.show(tt,cur); if(p.mesh.visible) place(p,tt); }); } focusCam(k); } else { userCam=false; setCamAnim(camOver,tgtOver,.8); } }
   function applyFocus(){
     parts.forEach(p=>{ const on=!!FOCUS && FOCUS==='p:'+p.mk; if(on && !p.edge){ p.edge=new THREE.LineSegments(new THREE.EdgesGeometry(p.mesh.geometry,35), EDGE); p.mesh.add(p.edge); }
-      if(p.edge) p.edge.visible=on; p.mesh.material=on?SEL[p.mat]:(cfg.hlStep&&p.step===cur&&!steps[cur].intro?NOW[p.mat]:MAT[p.mat]); });
+      if(p.edge) p.edge.visible=on; p.mesh.material=on?SEL[p.mat]:FOCUS&&GHOST.has(p)?GH[p.mat]:(cfg.hlStep&&p.step===cur&&!steps[cur].intro?NOW[p.mat]:MAT[p.mat]); });
     IM.forEach(g=>{ if(!g.hole) g.im.material = g.step===cur && FOCUS==='h:'+g.type ? FHI : FMAT; }); }
   function staticFasteners(){
     const st=steps[cur];
@@ -515,7 +528,7 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122824').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122826').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);
