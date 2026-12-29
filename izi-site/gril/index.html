@@ -7,16 +7,17 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: угольный гриль на колёсах по шагам, с болтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://izi-3d.ru/gril/">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122821">
-<script src="../assets/zapas.js?v=122821" data-pdf="9d657af2"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122822">
+<script src="../assets/zapas.js?v=122822" data-pdf="5272761e"></script>
 <script type="importmap">{"imports":{"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122821';
-import {pavers} from '../assets/lux.js?v=122821';
+import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122822';
+import {pavers} from '../assets/lux.js?v=122822';
 
 /* Габариты с сайта производителя 1120 × 950 × 690 мм, сталь 2 мм; пропорции деталей по чертежу инструкции */
+const WIDE=innerWidth>innerHeight*1.2;   // на вертикальном экране крупный план колеса дальше, чтобы вся ось поместилась по ширине
 const LX=0.3745, LZ=0.2345, LEGTOP=0.66, CW=0.065, CF=0.03;          // опоры шасси
 const FX=0.37, FZ=0.23, FB=0.62, FH=0.27, T=0.002;
 const ASIDE=V(0,-0.5,-1.1);                   // жаровня собирается рядом, потом встаёт на шасси
@@ -60,7 +61,7 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
   steps:[
     {title:'Сборка шасси', desc:'Соедините опоры шасси 14 и 15 с нижней полкой 16.',
      parts:[['14','Опора шасси'],['15','Опора шасси'],['16','Полка нижняя']], hw:[['bolt:M6x12','Болт A, M6×12','2 на опору'],['nut:M6','Гайка F, M6','2 на опору']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
-    {title:'Колёса', desc:'Наденьте на болт B шайбу D, колесо 17 и ещё одну шайбу D. Проденьте болт через обе полки опоры: первую гайку E наверните между полками, вторую за дальней полкой, и затяните их. Колпачок 18 наденьте на головку болта. Гриль удобно положить на бок.',
+    {title:'Колёса', desc:'Наденьте на болт B шайбу D, колесо 17 и ещё одну шайбу D. Вставьте болт в отверстие опоры. Между полками опоры наверните на него первую гайку E, проведите болт через вторую полку и затяните второй гайкой E. Колпачок 18 наденьте на головку болта. Гриль удобно положить на бок.', hwAt:3.4, dur:12.5, labAt:1.9, labFollow:true,
      parts:[['17','Колесо',2],['18','Колпачок колеса',2]], hw:[['hexbolt:M10x140','Болт B, M10×140','×2'],['washer:20x10','Шайба D, M10','2 на колесо, с двух сторон'],['nut:M10','Гайка E, M10','2 на колесо']], tools:[['wrench','Ключ 16–17 мм']]},
     {title:'Дно и боковые стенки', desc:'Уложите деталь 2 поверх детали 1 и скрепите болтами. Прикрепите боковые стенки 3 и 4.',
      parts:[['1','Дно, деталь 1'],['2','Дно, деталь 2'],['3','Левая боковая стенка'],['4','Правая боковая стенка']], hw:[['bolt:M6x12','Болт A, M6×12',''],['nut:M6','Гайка F, M6','']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
@@ -120,16 +121,14 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
       const dg=plate(disc,0.012); dg.translate(0,0,-0.006);
       const HW=HOUT-HIN, hub=new THREE.CylinderGeometry(0.02,0.02,HW,24,1,true); hub.rotateX(Math.PI/2);
       const w=mergeGeometries([tire.toNonIndexed(),dg.toNonIndexed(),hub.toNonIndexed(),ring(HW/2-0.0005),ring(-HW/2+0.0005)]); w.translate(WX,WY,zc);
-      part(w,1,{mk:'17',label:sz===1,mat:'plastic',move:V(0,0,sz*0.35)});
+      part(w,1,{mk:'17',label:sz===1,mat:'plastic',move:V(0,0,sz*0.09),delay:3.9});
       // колпачок: стакан поверх головки болта, открыт к колесу
       const cs=new THREE.CylinderGeometry(0.016,0.019,0.014,24,1,true), ce=new THREE.CircleGeometry(0.016,24); ce.rotateX(-Math.PI/2); ce.translate(0,0.007,0);
       const cap=mergeGeometries([cs.toNonIndexed(),ce.toNonIndexed()]); cap.rotateX(sz*Math.PI/2); cap.translate(WX,WY,sz*(LZ+HOUT+0.0075));
-      part(cap,1,{mk:'18',label:sz===1,mat:'cap',move:V(0,0,sz*0.5)});
-      // по чертежу на оси две гайки E: одна между полками опоры, вторая снаружи дальней полки
-      const ns=new THREE.Shape(); for(let k=0;k<6;k++){ const an=k*Math.PI/3+Math.PI/6, R=0.017/Math.sqrt(3); k?ns.lineTo(Math.cos(an)*R,Math.sin(an)*R):ns.moveTo(Math.cos(an)*R,Math.sin(an)*R); } ns.holes.push(hole(0,0,0.005));
-      const n2=new THREE.ExtrudeGeometry(ns,{depth:0.0068,bevelEnabled:true,bevelSize:0.0006,bevelThickness:0.0006,bevelSegments:2,curveSegments:24}); n2.translate(WX,WY,sz*(LZ-CW+T+0.0045)-0.0034);
-      part(n2,1,{mat:'chrome',move:V(0,0,-sz*0.09)});
-      joint(1,V(WX,WY,sz*(LZ+HOUT)),V(0,0,-sz),{bolt:'hexbolt:M10x140',nut:'nut:M10',washerBolt:'20x10',washerMid:['20x10',HOUT-0.0018],thru:HOUT+CW+0.0005,boltName:'Болт B, M10×140',nutName:'Гайка E, M10'},{detail:sz===1,view:V(1,0.12,-0.3),dist:0.42,lab:0.09});
+      part(cap,1,{mk:'18',label:sz===1,mat:'cap',move:V(0,0,sz*0.34),delay:8.8});
+      joint(1,V(WX,WY,sz*(LZ+HOUT)),V(0,0,-sz),{bolt:'hexbolt:M10x140',nut:'nut:M10',washerBolt:'20x10',washerMid:['20x10',HOUT-0.0018],nutMid:[HOUT+CW-T-0.0045,V(1,0,0)],thru:HOUT+CW+0.0005,push:false,labAll:true,
+        fly:{washerMid:0.05,washerBolt:0.15,bolt:0.25,nutMid:0.06,nut:0.06},wait:{washerMid:0,washerBolt:1.8,nutMid:2.25,bolt:3.4,nut:4.55},boltDur:1.4,boltName:'Болт B, M10×140',nutName:'Гайка E, M10'},
+        {detail:sz===1,view:V(1,0.1,0.15),dist:WIDE?0.95:1.45,tgt:V(WX,WY,LZ+0.135),at:0.5});
     });
     // 3. дно и стенки (жаровня, группа fb)
     const b1=plate(bottom()); b1.rotateX(-Math.PI/2); b1.translate(0,FB,0);

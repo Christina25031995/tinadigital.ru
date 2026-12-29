@@ -207,19 +207,20 @@ export function createViewer(cfg){
   function realJoint(step, pos, dir, spec, o={}){
       const s=step+1;
       const q=new THREE.Quaternion().setFromUnitVectors(V(0,-1,0), dir);
-      const out={};
-      if(spec.washerBolt){ fast.push({step:s,type:'washer:'+spec.washerBolt,pos:pos.clone().addScaledVector(dir,-0.0008),lab:!!o.detail,q,from:dir.clone().multiplyScalar(-0.05),order:0,group:o.group}); }
-      if(spec.bolt){ const off=spec.washerBolt?0.0016:0; out.bolt=pos.clone().addScaledVector(dir,-off); fast.push({step:s,type:spec.bolt,pos:out.bolt,lab:!!o.detail,q,from:dir.clone().multiplyScalar(-(cfg.pull||0.07)),order:0,spin:true,group:o.group}); }
+      const out={}, FL=spec.fly||{}, WT=spec.wait||{}, LA=!!(spec.labAll&&o.detail);
+      if(spec.washerBolt){ fast.push({step:s,type:'washer:'+spec.washerBolt,pos:pos.clone().addScaledVector(dir,-0.0008),lab:!!o.detail,q,from:dir.clone().multiplyScalar(-(FL.washerBolt??0.05)),order:0,extra:WT.washerBolt||0,group:o.group}); }
+      if(spec.bolt){ const off=spec.washerBolt?0.0016:0; out.bolt=pos.clone().addScaledVector(dir,-off); fast.push({step:s,type:spec.bolt,pos:out.bolt,lab:!!o.detail,q,from:dir.clone().multiplyScalar(-(FL.bolt??(cfg.pull||0.07))),order:0,extra:WT.bolt||0,dur:spec.boltDur,spin:!spec.push,group:o.group}); }
       const thru = spec.thru ?? 0.003;
       { const L=(cfg.pull||0.07); const k=s+'|'+(o.group||''); (paths[k] ||= {step:s,group:o.group,pts:[]}).pts.push(pos.clone().addScaledVector(dir,-L*0.9), pos.clone().addScaledVector(dir,thru+L*0.9)); }
       if(cfg.holes!==false){ const hd=ftype(spec.bolt||spec.nut).d||0.005; const hk='hole:'+Math.round(hd*1.15*10000);
         fast.push({step:s,type:hk,pos:pos.clone().addScaledVector(dir,-0.0004),q,from:V(),order:-9,group:o.group,hole:true});
         fast.push({step:s,type:hk,pos:pos.clone().addScaledVector(dir,thru+0.0004),q,from:V(),order:-9,group:o.group,hole:true}); }
-      if(spec.washerMid){ fast.push({step:s,type:'washer:'+spec.washerMid[0],pos:pos.clone().addScaledVector(dir,spec.washerMid[1]),q,from:dir.clone().multiplyScalar(-0.03),order:0,group:o.group}); }
+      if(spec.washerMid){ fast.push({step:s,type:'washer:'+spec.washerMid[0],pos:pos.clone().addScaledVector(dir,spec.washerMid[1]),lab2:LA,q,from:dir.clone().multiplyScalar(-(FL.washerMid??0.03)),order:0,extra:WT.washerMid||0,group:o.group}); }
+      if(spec.nutMid){ fast.push({step:s,type:spec.nut,pos:pos.clone().addScaledVector(dir,spec.nutMid[0]),lab2:LA,q,from:(spec.nutMid[1]||dir).clone().multiplyScalar(FL.nutMid??(cfg.pull||0.07)),order:1,extra:WT.nutMid||0,spin:true,group:o.group}); }
       if(spec.washerNut){ fast.push({step:s,type:'washer:'+spec.washerNut,pos:pos.clone().addScaledVector(dir,thru+0.0008),q,from:dir.clone().multiplyScalar(0.05),order:1,group:o.group}); }
-      if(spec.nut){ out.nut=pos.clone().addScaledVector(dir,thru+(spec.washerNut?0.0016:0)+ftype(spec.nut).d*0.4); fast.push({step:s,type:spec.nut,pos:out.nut,lab:!!o.detail,q,from:dir.clone().multiplyScalar(cfg.pull||0.07),order:1,spin:true,group:o.group}); }
+      if(spec.nut){ out.nut=pos.clone().addScaledVector(dir,thru+(spec.washerNut?0.0016:0)+ftype(spec.nut).d*0.4); fast.push({step:s,type:spec.nut,pos:out.nut,lab:!!o.detail,q,from:dir.clone().multiplyScalar(FL.nut??(cfg.pull||0.07)),order:1,extra:WT.nut||0,spin:true,group:o.group}); }
       if(o.detail){
-        const st=steps[s]; st.detail={tgt:pos.clone().addScaledVector(dir,thru/2), bdir:dir.clone(), thru, view:o.view||null, dist:o.dist||cfg.detailDist||0.35, group:o.group};
+        const st=steps[s]; st.detail={tgt:o.tgt||pos.clone().addScaledVector(dir,thru/2), bdir:dir.clone(), thru, view:o.view||null, dist:o.dist||cfg.detailDist||0.35, group:o.group, at:o.at, out:o.out};
       }
       return out;
   }
@@ -262,10 +263,10 @@ export function createViewer(cfg){
     const [s,type]=k.split('|'); const T=ftype(type);
     const isH=T.kind==='hole'; const im=new THREE.InstancedMesh(T.geo, isH?FHOLE:FMAT, list.length); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled=false; scene.add(im);
     const imd = T.dark ? new THREE.InstancedMesh(T.dark, isH?FRIM:FDARK, list.length) : null; if(imd){ imd.frustumCulled=false; scene.add(imd); }
-    list.forEach((f,i)=>{ f.delay = (i%24)*0.035 + f.order*0.35; });
+    list.forEach((f,i)=>{ f.delay = (i%24)*0.035 + f.order*0.35 + (f.extra||0); });
     IM.push({step:+s, type, list, im, imd, hole:isH});
     // подпись одна на вид крепежа, текст из карточки: перепутать нельзя
-    if(!isH){ const f=list.find(x=>x.lab)||list[0], d=document.createElement('div'); d.className='lbl'; d.textContent=hwName(+s,type)||type; const L=new CSS2DObject(d); L.visible=false; scene.add(L); labels.push({L,step:+s,group:f.group,base:f.pos.clone().addScaledVector(V(0,1,0).applyQuaternion(f.q),(T.kind==='nut'?-1:1)*(0.02+(cfg.pull||0.07)*.3)).add(T.kind==='washer'?V(0,0.032,0):V()),type}); }
+    if(!isH) [list.find(x=>x.lab)||list[0], ...list.filter(x=>x.lab2)].forEach(f=>{ const d=document.createElement('div'); d.className='lbl'; d.textContent=hwName(+s,type)||type; const L=new CSS2DObject(d); L.visible=false; scene.add(L); labels.push({L,step:+s,group:f.group,base:f.pos.clone().addScaledVector(V(0,1,0).applyQuaternion(f.q),(T.kind==='nut'?-1:1)*(0.02+(cfg.pull||0.07)*.3)).add(T.kind==='washer'?V(0,0.032,0):V()),type,f}); });
   }
   { const c={}; parts.forEach(p=>{ c[p.step]=(c[p.step]??-1)+1; p.i0=Math.min(c[p.step]*0.05,1.2); }); }
   // границы модели: дальше них точку вращения не утащить
@@ -441,7 +442,7 @@ export function createViewer(cfg){
         PM.premultiply(new THREE.Matrix4().makeTranslation(...from.multiplyScalar(1-k).addScaledVector(a,-(p.screw.len||0.03)*(1-s)).toArray()));
       } else PM.makeTranslation(...from.multiplyScalar(1-k).toArray()); }
     if(g) PM.premultiply(g); PM.decompose(p.mesh.position,p.mesh.quaternion,p.mesh.scale);
-    if(p.label){ p.label.visible=!st.intro && p.step===cur && done; p.label.position.copy(p.center).applyMatrix4(PM); if(p.off) p.label.position.add(p.off); } }
+    if(p.label){ p.label.visible=!st.intro && p.step===cur && (done || (!!st.labFollow && t>(st.labAt??3.6))); p.label.position.copy(p.center).applyMatrix4(PM); if(p.off) p.label.position.add(p.off); } }
   function play(on){ playing=on; $('vplay').classList.toggle('on',on); t0=performance.now(); }
   $('vnext').onclick=()=>{ const sq=seq(), i=sq.indexOf(cur), end=i===sq.length-1; if(REV&&end) return; if(end&&!Q.has('embed')&&FREEZE===null) askRate(cur,true); else go(end?0:sq[i+1]); }; $('vprev').onclick=()=>{ const sq=seq(); go(sq[Math.max(0,sq.indexOf(cur)-1)]); };
   $('vplay').onclick=()=>{ PIN=null; setFocus(null); userCam=false; phase='parts'; play(true); setCamAnim(camOver,tgtOver,0.8); };
@@ -478,12 +479,12 @@ export function createViewer(cfg){
       if(st.intro){ return; }
       if(g.step!==cur) return;
       const base = st.hwAt || 2.9;
-      g.list.forEach((f,i)=>placeFast(g,f,i,ease((t-base-f.delay)/0.7),groupMat(f.group,cur,t)));
+      g.list.forEach((f,i)=>placeFast(g,f,i,ease((t-base-f.delay)/(f.dur||0.7)),groupMat(f.group,cur,t)));
       g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true;
     });
     if((cfg.groupOffset||cfg.groupTurn||cfg.groupMatrix) && !st.intro) IM.forEach(g=>{ if(g.step<cur && g.list.some(f=>f.group)){ g.list.forEach((f,i)=>placeFast(g,f,i,1,groupMat(f.group,cur,t))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
     PATHS.forEach(P=>{ P.l.visible = !st.intro && P.step===cur && t>2.3 && t<7.5; if(P.l.visible){ const m=groupMat(P.group,cur,t); P.l.matrixAutoUpdate=false; P.l.matrix.copy(m||new THREE.Matrix4()); P.l.matrixWorldNeedsUpdate=true; } });
-    labels.forEach(l=>{ l.L.visible = !st.intro && l.step===cur && t>3.6; if(l.L.visible){ const m=groupMat(l.group,cur,t); l.L.position.copy(l.base); if(m) l.L.position.applyMatrix4(m); } });
+    labels.forEach(l=>{ l.L.visible = !st.intro && l.step===cur && t>(st.labAt??3.6); if(l.L.visible){ const m=groupMat(l.group,cur,t); l.L.position.copy(l.base); if(st.labFollow) l.L.position.addScaledVector(l.f.from,1-ease((t-(st.hwAt||2.9)-l.f.delay)/(l.f.dur||0.7))); if(m) l.L.position.applyMatrix4(m); } });
     { // подписи крепежа не наезжают друг на друга
       const w=stage.clientWidth, h=stage.clientHeight, seenL=[]; labels.forEach(l=>{ if(!l.L.visible) return; const p=l.L.position.clone().project(camera), x=(p.x+1)*w/2; let y=(1-p.y)*h/2, d=0; for(const q of seenL) if(Math.abs(q[0]-x)<130&&Math.abs(q[1]-y-d)<26) d=(y+d>=q[1]?q[1]+27:q[1]-27)-y; seenL.push([x,y+d]); l.L.element.style.marginTop=d?(2*d)+'px':''; }); }
     if(userCam){ const c=controls.target.clone().clamp(BB.min,BB.max).sub(controls.target); if(c.lengthSq()>1e-10){ controls.target.add(c); camera.position.add(c); } }
@@ -512,7 +513,7 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122821').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122822').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);
