@@ -7,14 +7,14 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: угольный гриль на колёсах по шагам, с болтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/gril/">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122829">
-<script src="../assets/zapas.js?v=122829" data-pdf="c3888096"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122830">
+<script src="../assets/zapas.js?v=122830" data-pdf="4805e7ff"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122829';
-import {pavers} from '../assets/lux.js?v=122829';
+import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122830';
+import {pavers} from '../assets/lux.js?v=122830';
 
 /* Габариты с сайта производителя 1120 × 950 × 690 мм, сталь 2 мм; пропорции деталей по чертежу инструкции */
 const WIDE=innerWidth>innerHeight*1.2;   // на вертикальном экране крупный план колеса дальше, чтобы вся ось поместилась по ширине
@@ -67,7 +67,7 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
      parts:[['1','Дно, деталь 1'],['2','Дно, деталь 2'],['3','Левая боковая стенка'],['4','Правая боковая стенка']], hw:[['bolt:M6x12','Болт A, M6×12',''],['nut:M6','Гайка F, M6','']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
     {title:'Задняя стенка', desc:'Поставьте заднюю стенку 5 между боковыми стенками.',
      parts:[['5','Задняя стенка жаровни']], hw:[['bolt:M6x12','Болт A, M6×12','×6'],['nut:M6','Гайка F, M6','×6']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
-    {title:'Зольник', desc:'Прикрутите направляющие 6 и 7 под дно стопором ближе к задней стенке. Вставьте зольник 8 и задвиньте до упора.',
+    {title:'Зольник', desc:'Сначала прикрутите направляющие 6 и 7 под дно стопором ближе к задней стенке. Затем вставьте зольник 8 в направляющие и задвиньте до упора.', hwAt:3.9, dur:11.5,
      parts:[['6','Направляющая'],['7','Направляющая'],['8','Зольник']], hw:[['bolt:M6x12','Болт A, M6×12',''],['nut:M6','Гайка F, M6','']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
     {title:'Жаровня на шасси', desc:'Поставьте собранную жаровню на опоры шасси и закрепите шестью болтами.',
      parts:[], hw:[['bolt:M6x12','Болт A, M6×12','×6'],['nut:M6','Гайка F, M6','×6']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм'],['people','Помощник']]},
@@ -154,11 +154,11 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     [-1,1].forEach(sx=>[0.06,0.13,0.21].forEach((y,k)=>joint(3,V(sx*(FX+0.003),FB+y,-FZ+0.014),V(-sx,0,0),{...A,thru:0.004},{group:'fb',detail:sx===1&&k===1,view:V(0.25,0.7,1),dist:0.75})));
     // 5. направляющие, зольник
     [[-1,'6'],[1,'7']].forEach(([sx,mk])=>{ part(angle(V(sx*0.285,FB-0.0,-FZ+0.01),V(sx*0.285,FB-0.0,FZ-0.01),0.028,V(0,-1,0),V(-sx,0,0)),4,{mk,label:true,group:'fb'});
-      [-0.12,0.12].forEach((z,k)=>joint(4,V(sx*0.27,FB+T+0.004,z),V(0,-1,0),{...A,thru:0.008},{group:'fb',detail:sx===1&&k===1,view:V(0.8,0.55,0.9)})); });
+      [-0.12,0.12].forEach((z,k)=>joint(4,V(sx*0.27,FB+T+0.004,z),V(0,-1,0),{...A,thru:0.008},{group:'fb',detail:sx===1&&k===1,view:V(0.8,0.55,0.9),out:6.3})); });
     const ap=[box(-0.255,FB-0.072,-FZ+0.012,0.255,FB-0.07,FZ-0.006), box(-0.255,FB-0.072,FZ-0.008,0.255,FB-0.03,FZ-0.006), box(-0.255,FB-0.072,-FZ+0.012,-0.253,FB-0.03,FZ-0.006), box(0.253,FB-0.072,-FZ+0.012,0.255,FB-0.03,FZ-0.006), box(-0.255,FB-0.072,-FZ+0.012,0.255,FB-0.03,-FZ+0.014),
       box(-0.275,FB-0.032,-FZ+0.012,-0.255,FB-0.03,FZ-0.006), box(0.255,FB-0.032,-FZ+0.012,0.275,FB-0.03,FZ-0.006)];
     ap.push(rod(V(-0.06,FB-0.05,FZ-0.006),V(-0.06,FB-0.05,FZ+0.025),0.003), rod(V(0.06,FB-0.05,FZ-0.006),V(0.06,FB-0.05,FZ+0.025),0.003), rod(V(-0.063,FB-0.05,FZ+0.025),V(0.063,FB-0.05,FZ+0.025),0.003));
-    part(mergeGeometries(ap.map(g=>g.toNonIndexed())),4,{mk:'8',label:true,group:'fb',move:V(0,0,0.5)});
+    part(mergeGeometries(ap.map(g=>g.toNonIndexed())),4,{mk:'8',label:true,group:'fb',move:V(0,0,0.5),delay:7.0,late:true});
     // 6. жаровня на шасси: крепёж
     [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz],k)=>joint(5,V(sx*(LX+0.003),FB+0.027,sz*(LZ-0.021)),V(-sx,0,0),{...A,thru:0.006},{detail:k===0,view:V(1,0.3,0.6),dist:0.55}));
     [-1,1].forEach(sx=>joint(5,V(sx*(LX-0.024),FB+0.027,-LZ-0.003),V(0,0,1),{...A,thru:0.006}));
