@@ -458,6 +458,8 @@ export function createViewer(cfg){
 
   const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
   const ease2=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  // крепёж начинает закручиваться, когда камера уже подъехала к месту: иначе самое важное проходит на общем виде
+  const hwBase=st=>st.hwAt || (st.detail && !st.dur && !st.hold ? Math.max(2.9,(st.detail.at||2.5)+1.4) : 2.9);
   let phase='parts';
   function tick(now){
     const st=steps[cur];
@@ -478,13 +480,13 @@ export function createViewer(cfg){
     IM.forEach(g=>{
       if(st.intro){ return; }
       if(g.step!==cur) return;
-      const base = st.hwAt || 2.9;
+      const base = hwBase(st);
       g.list.forEach((f,i)=>placeFast(g,f,i,ease((t-base-f.delay)/(f.dur||0.7)),groupMat(f.group,cur,t)));
       g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true;
     });
     if((cfg.groupOffset||cfg.groupTurn||cfg.groupMatrix) && !st.intro) IM.forEach(g=>{ if(g.step<cur && g.list.some(f=>f.group)){ g.list.forEach((f,i)=>placeFast(g,f,i,1,groupMat(f.group,cur,t))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
     PATHS.forEach(P=>{ P.l.visible = !st.intro && P.step===cur && t>2.3 && t<7.5; if(P.l.visible){ const m=groupMat(P.group,cur,t); P.l.matrixAutoUpdate=false; P.l.matrix.copy(m||new THREE.Matrix4()); P.l.matrixWorldNeedsUpdate=true; } });
-    labels.forEach(l=>{ l.L.visible = !st.intro && l.step===cur && t>(st.labAt??3.6); if(l.L.visible){ const m=groupMat(l.group,cur,t); l.L.position.copy(l.base); if(st.labFollow) l.L.position.addScaledVector(l.f.from,1-ease((t-(st.hwAt||2.9)-l.f.delay)/(l.f.dur||0.7))); if(m) l.L.position.applyMatrix4(m); } });
+    labels.forEach(l=>{ l.L.visible = !st.intro && l.step===cur && t>(st.labAt??3.6); if(l.L.visible){ const m=groupMat(l.group,cur,t); l.L.position.copy(l.base); if(st.labFollow) l.L.position.addScaledVector(l.f.from,1-ease((t-hwBase(st)-l.f.delay)/(l.f.dur||0.7))); if(m) l.L.position.applyMatrix4(m); } });
     { // подписи крепежа не наезжают друг на друга
       const w=stage.clientWidth, h=stage.clientHeight, seenL=[]; labels.forEach(l=>{ if(!l.L.visible) return; const p=l.L.position.clone().project(camera), x=(p.x+1)*w/2; let y=(1-p.y)*h/2, d=0; for(const q of seenL) if(Math.abs(q[0]-x)<130&&Math.abs(q[1]-y-d)<26) d=(y+d>=q[1]?q[1]+27:q[1]-27)-y; seenL.push([x,y+d]); l.L.element.style.marginTop=d?(2*d)+'px':''; }); }
     if(userCam){ const c=controls.target.clone().clamp(BB.min,BB.max).sub(controls.target); if(c.lengthSq()>1e-10){ controls.target.add(c); camera.position.add(c); } }
@@ -513,7 +515,7 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122822').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122823').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
   requestAnimationFrame(tick);
