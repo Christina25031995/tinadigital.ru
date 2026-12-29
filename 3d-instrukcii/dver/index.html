@@ -6,15 +6,15 @@
 <title>3D-инструкция: регулировка входной двери | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122834">
-<script src="../assets/zapas.js?v=122834" data-pdf="355bc176"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122835">
+<script src="../assets/zapas.js?v=122835" data-pdf="23f9a70e"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122834';
-import {M4, HI, ease, tr, join, rbox, hingeY, frame, hexKey, driver, spanner, nutHex, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122834';
-import {veneer, chevron, plaster, marble, view} from '../assets/lux.js?v=122834';
+import {createViewer, THREE, V, box, rod} from '../assets/viewer.js?v=122835';
+import {M4, HI, ease, tr, join, rbox, hingeY, frame, hexKey, driver, spanner, nutHex, socket, cross, arrow, plate, at, toolbox} from '../assets/adjust.js?v=122835';
+import {veneer, chevron, plaster, marble, view} from '../assets/lux.js?v=122835';
 /* Скрытые петли: ход и порядок по открытой инструкции производителя петель (высота ±2,5 мм, вбок ±1,5 мм, глубина ±1 мм,
    гайки А, винт В, винты С, порядок петель сверху вниз). Автоматический порог: врезной, две регулировки (вылет кнопкой, наклон латунным винтом).
    Сдвиг полотна в анимации увеличен, чтобы его было видно. */
@@ -145,8 +145,8 @@ createViewer({ register:true, spin:false,
     [1,2].forEach(s=>{
       S(s,at(nutHex(.0084,.0016,.0046),V(HW+.0008,HY[0]+.0365,HZ),eL),{mk:'А',label:true,off:V(0,-.016,0),mat:'turn',group:'leaf',show:t=>t>3.6&&t<9});
       S(s,at(socket(.0046,.0025,.0020).ring,V(HW+.0008,HY[0]+.0365,HZ),eL),{mk:'В',label:s===2,off:V(0,.02,.0),mat:'brass',group:'leaf'});
-      TB.add(api,s-1,'a'+s,{geo:sp(),at:V(HW+.0010,HY[0]+.0365,HZ),dir:eL,parent:leaf,in:3.2,out:8.3,a0:Math.PI*.33,turns:[[4.0,5.1,.16],[7.2,8.1,-.16]],arc:[[1,4.0,5.2],[-1,7.2,8.2]],R:.0165,az:.007});
-      TB.add(api,s-1,'b'+s,{geo:hk(.0025,.022,.045),at:A,dir:eL,parent:leaf,in:3.5,out:8.3,a0:Math.PI*.8,lift:.001,turns:s===2?[[5.4,7.0,-1]]:[],arc:s===2?[[-1,5.4,7.0]]:[],R:.0115,az:.014});
+      TB.add(api,s-1,'a'+s,{tag:s===1?'крутит гайку А':'ослабляет гайку А',geo:sp(),at:V(HW+.0010,HY[0]+.0365,HZ),dir:eL,parent:leaf,in:3.2,out:8.3,a0:Math.PI*.33,turns:[[4.0,5.1,.16],[7.2,8.1,-.16]],arc:[[1,4.0,5.2],[-1,7.2,8.2]],R:.0165,az:.007});
+      TB.add(api,s-1,'b'+s,{tag:s===1?'держит винт В':'крутит винт В',geo:hk(.0025,.022,.045),at:A,dir:eL,parent:leaf,in:3.5,out:8.3,a0:Math.PI*.8,lift:.001,turns:s===2?[[5.4,7.0,-1]]:[],arc:s===2?[[-1,5.4,7.0]]:[],R:.0115,az:.014});
     });
     S(1,(()=>{ const s=new THREE.Shape(); s.moveTo(0,0); s.lineTo(.15,0); s.lineTo(.15,.022); s.lineTo(0,.003); s.closePath(); const g=new THREE.ExtrudeGeometry(s,{depth:.05,bevelEnabled:false}); const p=open(V(-HW+.10,0,-.035)); g.translate(-.06,0,-.025); g.rotateY(-.35); g.translate(p.x,.0002,p.z); return g; })(),{mk:'1',label:true,mat:'wood',group:'wedge',show:t=>t>2.8&&t<9.1});
     S(3,at(socket(.0094,.004,.0016).ring,V(JX-.0008,HY[0]+.0365,HZ),eJ),{mk:'С',label:true,off:V(0,-.014,0),mat:'turn',show:t=>t>2.6&&t<9.2});

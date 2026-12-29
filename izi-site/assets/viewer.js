@@ -195,7 +195,7 @@ export function createViewer(cfg){
       const s = step+1, mt=MAT[o.mat||'base']; if(mt.map&&mt.map.userData.m) worldUV(geo,mt.map.userData); const mesh = new THREE.Mesh(geo, mt); mesh.castShadow=true; mesh.receiveShadow=true; mesh.visible=false; scene.add(mesh);
       geo.computeBoundingBox(); const c=V(); geo.boundingBox.getCenter(c);
       const p={mesh, step:s, center:c, mk:o.mk||null, mat:o.mat||'base', move:o.move||null, group:o.group||null, label:null, screw:o.screw||null, delay:o.delay||0, view:o.view||null, far:o.far||0, solid:!!o.solid, late:!!o.late, main:!!o.label, only:!!o.only, show:o.show||null, off:o.off||null, base:false};
-      if(o.label && o.mk){ const d=document.createElement('div'); d.className='lbl'; d.textContent=o.mk; p.label=new CSS2DObject(d); p.label.visible=false; scene.add(p.label); }
+      if(o.label && (o.tag||o.mk)){ const d=document.createElement('div'); d.className='lbl'; d.textContent=o.tag||o.mk; p.label=new CSS2DObject(d); p.label.visible=false; scene.add(p.label); }
       parts.push(p); return p;
     },
     // стык: винт снаружи (pos, dir — в материал), гайка через thru
@@ -533,9 +533,9 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122834').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122835').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
-  if(Q.has('clip')) import('./audit.js?v=122834').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
+  if(Q.has('clip')) import('./audit.js?v=122835').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
   requestAnimationFrame(tick);
 }

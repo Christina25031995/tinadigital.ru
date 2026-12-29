@@ -1,5 +1,5 @@
 // Регулировка: общие детали для инструкций «что не так → какой винт повернуть».
-import {THREE, V, box, rod, mergeGeometries} from './viewer.js?v=122834';
+import {THREE, V, box, rod, mergeGeometries} from './viewer.js?v=122835';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export const M4 = THREE.Matrix4;
 export const ease = (t,a,b) => { const x=(t-a)/(b-a); return x<=0?0:x>=1?1:x*x*(3-2*x); };
@@ -33,7 +33,7 @@ export function toolbox(){
   const T={};
   return { T,
     add(api,step,id,o){ T[id]={...o,step}; const g='tool:'+id, base={only:true,group:g,move:V(),show:t=>t>o.in-.05&&t<o.out+.6};
-      (o.geo||[]).forEach(([q,mat],i)=>api.part(q,step,{...base,mat,off:o.off||null,mk:i===0?o.mk:null,label:i===0&&!!o.mk&&o.label!==false,view:o.view}));
+      (o.geo||[]).forEach(([q,mat],i)=>api.part(q,step,{...base,mat,off:o.off||null,mk:i===0?o.mk:null,tag:i===0?o.tag:null,label:i===0&&!!(o.mk||o.tag)&&o.label!==false,view:o.view}));
       if(o.arc) o.arc.forEach(([dir,a,b,R])=>api.part(arc(R||o.R||.016,dir,o.az||.008,o.aw||.0013),step,{only:true,group:'arc:'+id,mat:'turn',move:V(),show:t=>t>a&&t<b})); },
     matrix(g,c,t){ const o=T[g.slice(g.indexOf(':')+1)]; if(!o) return null; const P=o.parent?o.parent(c,t):new M4(), F=P.clone().multiply(frame(o.at,o.dir)); if(g.startsWith('arc:')) return F;
       let a=o.a0||0; (o.turns||[]).forEach(([x,y,n])=>a+=ease(t,x,y)*n*Math.PI*2);
