@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://izi-3d.ru/gril/">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="stylesheet" href="../assets/viewer.css?v=122821">
-<script src="../assets/zapas.js?v=122821" data-pdf="81cfb9d5"></script>
+<script src="../assets/zapas.js?v=122821" data-pdf="9d657af2"></script>
 <script type="importmap">{"imports":{"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/jsm/"}}</script>
 </head>
 <body>
@@ -17,7 +17,7 @@ import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/v
 import {pavers} from '../assets/lux.js?v=122821';
 
 /* Габариты с сайта производителя 1120 × 950 × 690 мм, сталь 2 мм; пропорции деталей по чертежу инструкции */
-const LX=0.3745, LZ=0.2345, LEGTOP=0.66;          // опоры шасси
+const LX=0.3745, LZ=0.2345, LEGTOP=0.66, CW=0.065, CF=0.03;          // опоры шасси
 const FX=0.37, FZ=0.23, FB=0.62, FH=0.27, T=0.002;
 const ASIDE=V(0,-0.5,-1.1);                   // жаровня собирается рядом, потом встаёт на шасси
 
@@ -60,7 +60,7 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
   steps:[
     {title:'Сборка шасси', desc:'Соедините опоры шасси 14 и 15 с нижней полкой 16.',
      parts:[['14','Опора шасси'],['15','Опора шасси'],['16','Полка нижняя']], hw:[['bolt:M6x12','Болт A, M6×12','2 на опору'],['nut:M6','Гайка F, M6','2 на опору']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
-    {title:'Колёса', desc:'Наденьте на болт B шайбу D, колесо 17 и ещё одну шайбу D. Проденьте болт через опору и закрепите изнутри двумя гайками E. Колпачок 18 наденьте на головку болта. Гриль удобно положить на бок.',
+    {title:'Колёса', desc:'Наденьте на болт B шайбу D, колесо 17 и ещё одну шайбу D. Проденьте болт через обе полки опоры: первую гайку E наверните между полками, вторую за дальней полкой, и затяните их. Колпачок 18 наденьте на головку болта. Гриль удобно положить на бок.',
      parts:[['17','Колесо',2],['18','Колпачок колеса',2]], hw:[['hexbolt:M10x140','Болт B, M10×140','×2'],['washer:20x10','Шайба D, M10','2 на колесо, с двух сторон'],['nut:M10','Гайка E, M10','2 на колесо']], tools:[['wrench','Ключ 16–17 мм']]},
     {title:'Дно и боковые стенки', desc:'Уложите деталь 2 поверх детали 1 и скрепите болтами. Прикрепите боковые стенки 3 и 4.',
      parts:[['1','Дно, деталь 1'],['2','Дно, деталь 2'],['3','Левая боковая стенка'],['4','Правая боковая стенка']], hw:[['bolt:M6x12','Болт A, M6×12',''],['nut:M6','Гайка F, M6','']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
@@ -100,8 +100,10 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
     const A={bolt:'bolt:M6x12', nut:'nut:M6', thru:0.006, boltName:'Болт A, M6×12', nutName:'Гайка F, M6'};
     // 1. шасси
     [[-1,-1,'14'],[-1,1,'14'],[1,-1,'15'],[1,1,'15']].forEach(([sx,sz,mk],i)=>{
-      part(angle(V(sx*LX,0,sz*LZ),V(sx*LX,LEGTOP,sz*LZ),0.035,V(-sx,0,0),V(0,0,-sz)),0,{mk,label:sz===1});
-      part(box(sx*LX-0.02,0,sz*LZ-0.02, sx*LX+0.02,0.004,sz*LZ+0.02),0,{mat:'plastic'});
+      // опора по чертежу: швеллер. Стенка вдоль оси колёс, две полки поперёк, раскрыт внутрь
+      const x0=sx*LX, x1=sx*(LX-CF), z0=sz*LZ, z1=sz*(LZ-CW);
+      part(mergeGeometries([box(x0,0,z0, x0-sx*T,LEGTOP,z1), box(x0,0,z0, x1,LEGTOP,z0-sz*T), box(x0,0,z1, x1,FB-0.035,z1+sz*T)].map(g=>g.toNonIndexed())),0,{mk,label:sz===1});
+      part(box(x0+sx*0.004,0,z0+sz*0.004, x1-sx*0.004,0.004,z1-sz*0.004),0,{mat:'plastic'});
     });
     const sh=[angle(V(-LX,0.17,LZ),V(LX,0.17,LZ),0.03,V(0,0,-1),V(0,1,0)), angle(V(-LX,0.17,-LZ),V(LX,0.17,-LZ),0.03,V(0,0,1),V(0,1,0))];
     [-0.15,-0.05,0.05,0.15].forEach(z=>{ sh.push(box(-LX,0.197,z-0.035,LX,0.199,z+0.035), box(-LX,0.18,z-0.035,LX,0.199,z-0.033), box(-LX,0.18,z+0.033,LX,0.199,z+0.035)); });
@@ -110,7 +112,7 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
       joint(0,V(sx*(LX-0.02)+dy*0,0.185+dy,sz*(LZ+0.003)),V(0,0,-sz),{...A,thru:0.004},{detail:sx===1&&sz===1&&k===0,view:V(0.9,0.35,1)})));
     // 2. колёса
     // ось идёт через середину полки уголка, а не по его ребру. По чертежу производителя: головка, шайба D, колесо, шайба D, опора, гайка E
-    const WX=-LX+0.0175, WY=0.098, HIN=0.0027, HOUT=0.053;   // ступица: от опоры наружу, метры от плоскости опоры
+    const WX=-LX+CF/2, WY=0.098, HIN=0.0027, HOUT=0.053;   // ступица: от опоры наружу, метры от плоскости опоры
     [1,-1].forEach(sz=>{
       const zc=sz*(LZ+(HIN+HOUT)/2), ring=z=>{ const s=new THREE.Shape(); s.absarc(0,0,0.02,0,Math.PI*2,false); s.holes.push(hole(0,0,0.0055)); const g=plate(s,0.001); g.translate(0,0,z-0.0005); return g.toNonIndexed(); };
       const tire=new THREE.TorusGeometry(0.078,0.02,14,40); tire.scale(1,1,1.15);
@@ -123,11 +125,11 @@ createViewer({ detailFromBolt:true, detailDist:0.5,
       const cs=new THREE.CylinderGeometry(0.016,0.019,0.014,24,1,true), ce=new THREE.CircleGeometry(0.016,24); ce.rotateX(-Math.PI/2); ce.translate(0,0.007,0);
       const cap=mergeGeometries([cs.toNonIndexed(),ce.toNonIndexed()]); cap.rotateX(sz*Math.PI/2); cap.translate(WX,WY,sz*(LZ+HOUT+0.0075));
       part(cap,1,{mk:'18',label:sz===1,mat:'cap',move:V(0,0,sz*0.5)});
-      // вторая гайка E: по чертежу на каждой оси две гайки
+      // по чертежу на оси две гайки E: одна между полками опоры, вторая снаружи дальней полки
       const ns=new THREE.Shape(); for(let k=0;k<6;k++){ const an=k*Math.PI/3+Math.PI/6, R=0.017/Math.sqrt(3); k?ns.lineTo(Math.cos(an)*R,Math.sin(an)*R):ns.moveTo(Math.cos(an)*R,Math.sin(an)*R); } ns.holes.push(hole(0,0,0.005));
-      const n2=new THREE.ExtrudeGeometry(ns,{depth:0.0068,bevelEnabled:true,bevelSize:0.0006,bevelThickness:0.0006,bevelSegments:2,curveSegments:24}); n2.translate(WX,WY,sz*(LZ-0.0135)-0.0034);
+      const n2=new THREE.ExtrudeGeometry(ns,{depth:0.0068,bevelEnabled:true,bevelSize:0.0006,bevelThickness:0.0006,bevelSegments:2,curveSegments:24}); n2.translate(WX,WY,sz*(LZ-CW+T+0.0045)-0.0034);
       part(n2,1,{mat:'chrome',move:V(0,0,-sz*0.09)});
-      joint(1,V(WX,WY,sz*(LZ+HOUT)),V(0,0,-sz),{bolt:'hexbolt:M10x140',nut:'nut:M10',washerBolt:'20x10',washerMid:['20x10',HOUT-0.0018],thru:HOUT+0.001,boltName:'Болт B, M10×140',nutName:'Гайка E, M10'},{detail:sz===1,view:V(0.55,0.1,-1),dist:0.45,lab:0.09});
+      joint(1,V(WX,WY,sz*(LZ+HOUT)),V(0,0,-sz),{bolt:'hexbolt:M10x140',nut:'nut:M10',washerBolt:'20x10',washerMid:['20x10',HOUT-0.0018],thru:HOUT+CW+0.0005,boltName:'Болт B, M10×140',nutName:'Гайка E, M10'},{detail:sz===1,view:V(1,0.12,-0.3),dist:0.42,lab:0.09});
     });
     // 3. дно и стенки (жаровня, группа fb)
     const b1=plate(bottom()); b1.rotateX(-Math.PI/2); b1.translate(0,FB,0);
