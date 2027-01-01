@@ -1,5 +1,5 @@
 // Материалы для демо: шпон, камень, штукатурка и паркет рисуются в браузере, без картинок. Размер рисунка задан в метрах.
-import {THREE} from './viewer.js?v=122850';
+import {THREE} from './viewer.js?v=020127';
 const H=(x,y,s)=>{ let h=(x*374761393+y*668265263+s*1274126177)|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967295; };
 const N=(x,y,s=0)=>{ const i=Math.floor(x), j=Math.floor(y), a=x-i, b=y-j, u=a*a*(3-2*a), v=b*b*(3-2*b); const p=H(i,j,s), q=H(i+1,j,s), r=H(i,j+1,s), t=H(i+1,j+1,s); return p+(q-p)*u+(r-p+(p-q-r+t)*u)*v; };
 const F=(x,y,s,o=3)=>{ let v=0,a=.5,k=0; for(let i=0;i<o;i++){ v+=a*N(x,y,s+i); k+=a; a*=.5; x*=2.03; y*=2.03; } return v/k; };

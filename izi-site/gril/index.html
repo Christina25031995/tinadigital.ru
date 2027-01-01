@@ -7,15 +7,15 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: угольный гриль на колёсах по шагам, с болтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://izi-3d.ru/gril/">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122850">
-<script src="../assets/zapas.js?v=122850" data-pdf="11a26fa8"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=020127">
+<script src="../assets/zapas.js?v=020127" data-pdf="1b42d4b5"></script>
 <script type="importmap">{"imports":{"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122850';
-import {pavers} from '../assets/lux.js?v=122850';
-import {VEG, bed, tomatoes, wetSpots, shashlik} from '../assets/veg.js?v=122850';
+import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=020127';
+import {pavers} from '../assets/lux.js?v=020127';
+import {VEG, bed, tomatoes, wetSpots, shashlik} from '../assets/veg.js?v=020127';
 
 /* Габариты с сайта производителя 1120 × 950 × 690 мм, сталь 2 мм; пропорции деталей по чертежу инструкции */
 const WIDE=innerWidth>innerHeight*1.2;   // на вертикальном экране крупный план колеса дальше, чтобы вся ось поместилась по ширине
@@ -97,6 +97,7 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     cast:{color:0x1a1a1b, metalness:.35, roughness:.62},
     inox:{color:0xcfd4d8, metalness:.9, roughness:.3},
     zinc:{color:0x9aa0a4, metalness:.7, roughness:.45},
+    walnut:{color:0x6a3d1c, metalness:0, roughness:.42},
     rama:{color:0x4a4e52, metalness:.65, roughness:.42},
     coal:{color:0x191716, metalness:0, roughness:.95},
     ember:{color:0xc8300a, emissive:0xe02a00, emissiveIntensity:.75, metalness:0, roughness:.8},
@@ -197,7 +198,7 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
        решётка 11 лежит внутри рамы ниже кромки бортиков */
     const RY=FB+FH-0.11+0.002, ZR0=BZ+0.02, ZR1=FZ-0.015, RAILH=0.045, SLIT=0.014, SKX=[-0.3,-0.225,-0.15,-0.075,0,0.075,0.15,0.225,0.3];
     const rail=()=>{ const X1=FX-0.012, s=new THREE.Shape(); s.moveTo(-X1,0); s.lineTo(X1,0); s.lineTo(X1,RAILH);
-      [...SKX].reverse().forEach(x=>{ s.lineTo(x+0.0028,RAILH); s.lineTo(x+0.0028,RAILH-SLIT); s.lineTo(x-0.0028,RAILH-SLIT); s.lineTo(x-0.0028,RAILH); });
+      [...SKX].reverse().forEach(x=>{ s.lineTo(x+0.009,RAILH); s.lineTo(x+0.0026,RAILH-0.007); s.lineTo(x+0.0026,RAILH-SLIT+0.0026); s.absarc(x,RAILH-SLIT+0.0026,0.0026,0,Math.PI,true); s.lineTo(x-0.0026,RAILH-0.007); s.lineTo(x-0.009,RAILH); });   // прорезь с заходной фаской: шампур сам соскальзывает на место
       s.lineTo(-X1,RAILH); s.lineTo(-X1,0); return plate(s,0.003); };
     const r0=rail(); r0.translate(0,RY,ZR0-0.003); const r1=rail(); r1.translate(0,RY,ZR1);
     const fr=[r0,r1,
@@ -251,8 +252,14 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
         for(let i=0;i<48;i++){ const v=i*(L/47); q.push(rod(P(0,v),P(w,v),0.0022,6)); }
         [0.006,w/2,w-0.006].forEach(u=>q.push(rod(P(u,0),P(u,L),0.003,6)));
         part(mg(q),X,{mat:'chrome',move:V(-0.1,0.55,-0.25),delay:0}); }
-      part(mg(SKX.flatMap(x=>[box(x-0.002,KY0-0.006,ZT,x+0.002,KY0+0.008,ZH-0.02),rod(V(x,KY0,ZH-0.02),V(x,KY0,ZH),0.003,6),rod(V(x,KY0,ZT-0.018),V(x,KY0,ZT),0.002,6)])),X,{mat:'inox',move:MV,delay:0.2});
-      part(mg(SKX.map(x=>rod(V(x,KY0,ZH),V(x,KY0,ZH+0.12),0.011,12))),X,{mk:'ш',tag:'Шампуры 70 см',label:true,url:U+'aksessuary-grili/nabor_shampurov_70sm_s_derevyannoy_ruchkoy_2_sht_/',mat:'wood',move:MV,delay:0.2,off:V(-0.25,0.16,0)});
+      // шампур по фото производителя: плоское лезвие с остриём, витой участок у ручки, кольцо и точёная ручка
+      const LB=ZH-0.012-ZT, blade=x=>{ const g=new THREE.BoxGeometry(0.002,0.012,LB,1,1,90), p=g.attributes.position;
+        for(let i=0;i<p.count;i++){ const u=p.getZ(i)+LB/2, tip=Math.min(1,0.06+u/0.07), tw=Math.max(0,u-(LB-0.075)), k=Math.min(1,tw/0.06), a=k*Math.PI*3, sy=tip*(1-0.45*k), sx=1+1.2*k;
+          const X0=p.getX(i)*sx, Y0=p.getY(i)*sy; p.setXYZ(i,X0*Math.cos(a)-Y0*Math.sin(a),X0*Math.sin(a)+Y0*Math.cos(a),p.getZ(i)); }
+        g.computeVertexNormals(); g.translate(x,KY0+0.001,ZT+LB/2); return g; };
+      const lathe=(pts,x)=>{ const g=new THREE.LatheGeometry(pts.map(([r,l])=>new THREE.Vector2(r,l)),20); g.rotateX(Math.PI/2); g.translate(x,KY0+0.001,ZH); return g; };
+      part(mg(SKX.flatMap(x=>[blade(x),lathe([[0,-0.014],[0.0062,-0.014],[0.0066,-0.002],[0.0066,0.004],[0,0.004]],x)])),X,{mat:'inox',move:MV,delay:0.2});
+      part(mg(SKX.map(x=>lathe([[0,0.002],[0.0072,0.002],[0.0095,0.018],[0.0105,0.034],[0.0088,0.058],[0.0078,0.078],[0.0086,0.094],[0.0118,0.108],[0.0128,0.118],[0.0115,0.127],[0.006,0.132],[0,0.133]],x))),X,{mk:'ш',tag:'Шампуры 70 см',label:true,url:U+'aksessuary-grili/nabor_shampurov_70sm_s_derevyannoy_ruchkoy_2_sht_/',mat:'walnut',move:MV,delay:0.2,off:V(-0.25,0.16,0)});
       SKX.forEach((x,j)=>Object.entries(shashlik(-(ZR1-0.03),-(ZR0+0.03)+0.03,KY0,0,j*7+3)).forEach(([k,g])=>{ if(g.attributes.position&&g.attributes.position.count){ g.rotateY(Math.PI/2); g.translate(x,0,0); part(g,X,{mat:k,move:MV,delay:0.2}); } }));
       // казан чугунный 6 л с крышкой: на боковой полке
       const KX=0.513, KY=0.632, KR=0.125;

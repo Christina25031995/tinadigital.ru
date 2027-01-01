@@ -88,7 +88,7 @@ export function shashlik(x0,x1,y,z,seed=1){
       x+=w+0.004; }
     else { const w=0.04+r()*0.012, g=new THREE.IcosahedronGeometry(1,2), p=g.attributes.position, sy=0.021+r()*0.005, sz=0.023+r()*0.006;
       for(let j=0;j<p.count;j++){ const vx=p.getX(j),vy=p.getY(j),vz=p.getZ(j), n=1+0.13*Math.sin(vx*5.1+seed+i)*Math.cos(vy*4.3+i)+0.09*Math.sin(vz*6.7+i*2), bx=Math.sign(vx)*Math.pow(Math.abs(vx),0.6), by=Math.sign(vy)*Math.pow(Math.abs(vy),0.7), bz=Math.sign(vz)*Math.pow(Math.abs(vz),0.7); p.setXYZ(j,bx*w/2*n,by*sy*n,bz*sz*n); }
-      const q=mergeGeometries([flat(g)]); q.computeVertexNormals(); q.rotateX(r()*1.2); q.translate(x+w/2,y+(r()-.5)*0.004,z+(r()-.5)*0.004); (r()<0.72?S.meat:S.meat2).push(q); x+=w+0.003; }
+      const q=mergeGeometries([flat(g)]); q.computeVertexNormals(); q.rotateX(r()*1.2); q.translate(x+0.023,y+(r()-.5)*0.004,z+(r()-.5)*0.004); (r()<0.72?S.meat:S.meat2).push(q); x+=0.049; }   // шаг одинаковый: на всех шампурах поровну кусков
     i++; }
   return Object.fromEntries(Object.entries(S).map(([k,a])=>[k,mg(a)]));
 }
