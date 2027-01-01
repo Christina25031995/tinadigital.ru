@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/gril/">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
 <link rel="stylesheet" href="../assets/viewer.css?v=122850">
-<script src="../assets/zapas.js?v=122850" data-pdf="521f090d"></script>
+<script src="../assets/zapas.js?v=122850" data-pdf="11a26fa8"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
@@ -97,6 +97,10 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     cast:{color:0x1a1a1b, metalness:.35, roughness:.62},
     inox:{color:0xcfd4d8, metalness:.9, roughness:.3},
     zinc:{color:0x9aa0a4, metalness:.7, roughness:.45},
+    rama:{color:0x4a4e52, metalness:.65, roughness:.42},
+    coal:{color:0x191716, metalness:0, roughness:.95},
+    ember:{color:0xc8300a, emissive:0xe02a00, emissiveIntensity:.75, metalness:0, roughness:.8},
+    ash:{color:0xb9b2aa, metalness:0, roughness:1},
     ...VEG(),
     wood:{color:0x9a6a3c, metalness:0, roughness:.7}
   },
@@ -201,7 +205,7 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
       box(-FX+0.012,RY+0.014,ZR1+0.003,FX-0.012,RY+0.014+T,ZR1+0.014),                                       // отгиб переднего бортика
       angle(V(-FX+0.008,RY,ZR0),V(-FX+0.008,RY,ZR1),0.022,V(1,0,0),V(0,1,0)),angle(V(FX-0.008,RY,ZR0),V(FX-0.008,RY,ZR1),0.022,V(-1,0,0),V(0,1,0))];
     [-1,1].forEach(sx=>{ fr.push(rod(V(sx*FX,RY+0.02,-0.04),V(sx*(FX+0.05),RY+0.02,-0.04),0.004),rod(V(sx*FX,RY+0.02,0.04),V(sx*(FX+0.05),RY+0.02,0.04),0.004),rod(V(sx*(FX+0.05),RY+0.02,-0.044),V(sx*(FX+0.05),RY+0.02,0.044),0.004)); });
-    part(mergeGeometries(fr.map(g=>g.toNonIndexed())),7,{mk:'10',label:true,move:V(0,0.5,0)});
+    part(mergeGeometries(fr.map(g=>g.toNonIndexed())),7,{mk:'10',label:true,mat:'rama',move:V(0,0.5,0)});
     const g11=[]; for(let i=0;i<48;i++){ const x=-0.33+i*(0.66/47); g11.push(rod(V(x,RY+0.009,ZR0+0.006),V(x,RY+0.009,ZR1-0.006),0.0022,6)); }
     [ZR0+0.012,(ZR0+ZR1)/2,ZR1-0.012].forEach(z=>g11.push(rod(V(-0.335,RY+0.006,z),V(0.335,RY+0.006,z),0.003)));
     part(mergeGeometries(g11.map(g=>g.toNonIndexed())),7,{mk:'11',label:true,mat:'chrome',move:V(0,0.7,0),show:(t,c)=>c<10});   // на витрине решётка снята и стоит рядом
@@ -236,12 +240,18 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     { const X=9, U='https://grillux.ru/catalog/', mg=a=>mergeGeometries(a.map(g=>g.index?g.toNonIndexed():g));
       // шампуры с деревянной ручкой: стоят ребром в прорезях бортиков рамы, ручками к себе (как на фото производителя)
       const KY0=RY+RAILH-SLIT+0.006, MV=V(0,0.35,0.3), ZT=ZR0-0.014, ZH=ZR1+0.045;
+      // угли на дне жаровни: шашлык жарится над жаром
+      { let sd=11; const r=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; }, C={coal:[],ember:[],ash:[]};
+        for(let i=0;i<230;i++){ const g=new THREE.IcosahedronGeometry(1,0), a=0.013+r()*0.012; g.scale(a*(0.8+r()*0.7),a*(0.6+r()*0.5),a*(0.8+r()*0.7)); g.rotateX(r()*3); g.rotateY(r()*3);
+          const lay=i%3, x=-0.31+r()*0.62, z=ZR0+0.02+r()*(ZR1-ZR0-0.04); g.translate(x,FB+0.018+lay*0.014+r()*0.006,z);
+          const k=r(); (lay===2?(k<0.16?C.ash:k<0.5?C.ember:C.coal):(k<0.45?C.ember:C.coal)).push(g); }
+        Object.entries(C).forEach(([k,a])=>part(mg(a),X,{mat:k,move:V(0,0.0001,0),delay:0})); }
       // решётка снята и прислонена к грилю спереди
       { const x0=-0.02, w=ZR1-ZR0-0.012, L=0.66, zb=LZ+0.2, zt=LZ+0.045, h=Math.sqrt(L*L-(zb-zt)*(zb-zt)), P=(u,v)=>V(x0+u,0.004+h*v/L,zb+(zt-zb)*v/L), q=[];
         for(let i=0;i<48;i++){ const v=i*(L/47); q.push(rod(P(0,v),P(w,v),0.0022,6)); }
         [0.006,w/2,w-0.006].forEach(u=>q.push(rod(P(u,0),P(u,L),0.003,6)));
         part(mg(q),X,{mat:'chrome',move:V(-0.1,0.55,-0.25),delay:0}); }
-      part(mg(SKX.flatMap(x=>[box(x-0.0015,KY0-0.006,ZT,x+0.0015,KY0+0.006,ZH-0.02),rod(V(x,KY0,ZH-0.02),V(x,KY0,ZH),0.003,6),rod(V(x,KY0,ZT-0.018),V(x,KY0,ZT),0.002,6)])),X,{mat:'inox',move:MV,delay:0.2});
+      part(mg(SKX.flatMap(x=>[box(x-0.002,KY0-0.006,ZT,x+0.002,KY0+0.008,ZH-0.02),rod(V(x,KY0,ZH-0.02),V(x,KY0,ZH),0.003,6),rod(V(x,KY0,ZT-0.018),V(x,KY0,ZT),0.002,6)])),X,{mat:'inox',move:MV,delay:0.2});
       part(mg(SKX.map(x=>rod(V(x,KY0,ZH),V(x,KY0,ZH+0.12),0.011,12))),X,{mk:'ш',tag:'Шампуры 70 см',label:true,url:U+'aksessuary-grili/nabor_shampurov_70sm_s_derevyannoy_ruchkoy_2_sht_/',mat:'wood',move:MV,delay:0.2,off:V(-0.25,0.16,0)});
       SKX.forEach((x,j)=>Object.entries(shashlik(-(ZR1-0.03),-(ZR0+0.03)+0.03,KY0,0,j*7+3)).forEach(([k,g])=>{ if(g.attributes.position&&g.attributes.position.count){ g.rotateY(Math.PI/2); g.translate(x,0,0); part(g,X,{mat:k,move:MV,delay:0.2}); } }));
       // казан чугунный 6 л с крышкой: на боковой полке
