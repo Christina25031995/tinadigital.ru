@@ -147,6 +147,17 @@ export function createViewer(cfg){
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   stage.appendChild(renderer.domElement); renderer.domElement.addEventListener('webglcontextlost',()=>{ if(!document.hidden) dispatchEvent(new Event('izi-lost')); });
+  // подписи крепежа: болт и шайба над осью, гайка под осью; у края экрана сдвигаются внутрь, при наложении расходятся по высоте
+  const _tv=new THREE.Vector3();
+  const tidyLabels=()=>{ const w=stage.clientWidth,h=stage.clientHeight, placed=[];
+    labels.forEach(l=>{ if(!l.L.visible) return; const d=l.L.element, sp=d.firstChild; if(!l.w){ l.w=sp.offsetWidth; l.hh=sp.offsetHeight; } if(!l.w) return;
+      _tv.copy(l.L.position).project(camera); const x=(_tv.x*.5+.5)*w, y=(-_tv.y*.5+.5)*h, b0=l.kind==='washer'?48:22;
+      let up=l.kind!=='nut'; if(up && y-b0-l.hh<54) up=false; else if(!up && y+b0+l.hh>h-54) up=true;
+      const dx=Math.max(6+l.w/2-x,0)+Math.min(w-6-l.w/2-x,0); let ex=0, r, n=0;
+      const rect=()=>{ const cx=x+dx, top=up? y-b0-ex-l.hh : y+b0+ex; return [cx-l.w/2,top,cx+l.w/2,top+l.hh]; };
+      for(r=rect(); n++<6 && placed.some(q=>r[0]<q[2]+4&&r[2]>q[0]-4&&r[1]<q[3]+3&&r[3]>q[1]-3); r=rect()) ex+=l.hh+5;
+      placed.push(r); const key=(up?'u':'d')+Math.round(dx)+'|'+ex+'|'+b0;
+      if(l.key!==key){ l.key=key; d.classList.toggle('hwdn',!up); d.style.setProperty('--dx',Math.round(dx)+'px'); d.style.setProperty('--ex',ex+'px'); d.style.setProperty('--b',b0+'px'); } }); };
   const labelR = new CSS2DRenderer(); labelR.domElement.style.cssText='position:absolute;inset:0;pointer-events:none'; stage.appendChild(labelR.domElement);
 
   // свет сцены: cfg.look меняет настроение, без него всё как раньше
@@ -266,7 +277,7 @@ export function createViewer(cfg){
     list.forEach((f,i)=>{ f.delay = (i%24)*0.035 + f.order*0.35 + (f.extra||0); });
     IM.push({step:+s, type, list, im, imd, hole:isH});
     // подпись одна на вид крепежа, текст из карточки: перепутать нельзя
-    if(!isH) [list.find(x=>x.lab)||list[0], ...list.filter(x=>x.lab2)].forEach(f=>{ const d=document.createElement('div'); d.className='lbl'; d.textContent=hwName(+s,type)||type; const L=new CSS2DObject(d); L.visible=false; scene.add(L); labels.push({L,step:+s,group:f.group,base:f.pos.clone().addScaledVector(V(0,1,0).applyQuaternion(f.q),(T.kind==='nut'?-1:1)*(0.02+(cfg.pull||0.07)*.3)).add(T.kind==='washer'?V(0,0.032,0):V()),type,f}); });
+    if(!isH) [list.find(x=>x.lab)||list[0], ...list.filter(x=>x.lab2)].forEach(f=>{ const d=document.createElement('div'); d.className='hwa'; const sp=document.createElement('span'); sp.className='lbl'; sp.textContent=hwName(+s,type)||type; d.appendChild(sp); const L=new CSS2DObject(d); L.visible=false; scene.add(L); labels.push({L,step:+s,group:f.group,base:f.pos.clone().addScaledVector(V(0,1,0).applyQuaternion(f.q),(T.kind==='nut'?-1:1)*(0.02+(cfg.pull||0.07)*.3)).add(T.kind==='washer'?V(0,0.032,0):V()),type,f,kind:T.kind}); });
   }
   { const c={}; parts.forEach(p=>{ c[p.step]=(c[p.step]??-1)+1; p.i0=Math.min(c[p.step]*0.05,1.2); }); }
   // границы модели: дальше них точку вращения не утащить
@@ -510,10 +521,8 @@ export function createViewer(cfg){
     if((cfg.groupOffset||cfg.groupTurn||cfg.groupMatrix) && !st.intro) IM.forEach(g=>{ if(g.step<cur && g.list.some(f=>f.group)){ g.list.forEach((f,i)=>placeFast(g,f,i,1,groupMat(f.group,cur,t))); g.im.instanceMatrix.needsUpdate=true; if(g.imd) g.imd.instanceMatrix.needsUpdate=true; } });
     PATHS.forEach(P=>{ P.l.visible = !st.intro && P.step===cur && t>2.3 && t<7.5; if(P.l.visible){ const m=groupMat(P.group,cur,t); P.l.matrixAutoUpdate=false; P.l.matrix.copy(m||new THREE.Matrix4()); P.l.matrixWorldNeedsUpdate=true; } });
     labels.forEach(l=>{ l.L.visible = !st.intro && l.step===cur && t>(st.labAt??3.6); if(l.L.visible){ const m=groupMat(l.group,cur,t); l.L.position.copy(l.base); if(st.labFollow) l.L.position.addScaledVector(l.f.from,1-ease((t-hwBase(st)-l.f.delay)/(l.f.dur||0.7))); if(m) l.L.position.applyMatrix4(m); } });
-    { // подписи крепежа не наезжают друг на друга
-      const w=stage.clientWidth, h=stage.clientHeight, seenL=[]; labels.forEach(l=>{ if(!l.L.visible) return; const p=l.L.position.clone().project(camera), x=(p.x+1)*w/2; let y=(1-p.y)*h/2, d=0; for(const q of seenL) if(Math.abs(q[0]-x)<130&&Math.abs(q[1]-y-d)<26) d=(y+d>=q[1]?q[1]+27:q[1]-27)-y; seenL.push([x,y+d]); l.L.element.style.marginTop=d?(2*d)+'px':''; }); }
     if(userCam){ const c=controls.target.clone().clamp(BB.min,BB.max).sub(controls.target); if(c.lengthSq()>1e-10){ controls.target.add(c); camera.position.add(c); } }
-    controls.update(); renderer.render(scene,camera); labelR.render(scene,camera); if(!window.__iziReady){ window.__iziReady=true; dispatchEvent(new Event('izi-ready')); }
+    controls.update(); renderer.render(scene,camera); tidyLabels(); labelR.render(scene,camera); if(!window.__iziReady){ window.__iziReady=true; dispatchEvent(new Event('izi-ready')); }
     requestAnimationFrame(tick);
   }
   camera.position.set(...cfg.cams[0]); controls.target.set(...cfg.tgts[0]);
@@ -538,9 +547,9 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122839').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122843').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
-  if(Q.has('clip')) import('./audit.js?v=122839').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
+  if(Q.has('clip')) import('./audit.js?v=122843').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
   requestAnimationFrame(tick);
 }
