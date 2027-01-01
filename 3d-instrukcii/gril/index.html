@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/gril/">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
 <link rel="stylesheet" href="../assets/viewer.css?v=122850">
-<script src="../assets/zapas.js?v=122850" data-pdf="d4a494ba"></script>
+<script src="../assets/zapas.js?v=122850" data-pdf="521f090d"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
@@ -185,16 +185,25 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     [-1,1].forEach(sz=>joint(6,V(SX1-T-0.003,SH-0.014,sz*(LZ-0.045)),V(1,0,0),{bolt:'screw:3.9x13',thru:0.002,boltName:'Саморез C, 3,9×13'},{}));
     [-1,1].forEach((sz,j)=>[0.03,0.08].forEach((dy,k)=>joint(6,V(SX0+0.003,SH-dy,sz*(LZ-0.02)),V(-1,0,0),{...A,thru:0.006},{detail:j===1&&k===1,view:V(1,-0.2,-0.5),dist:0.45})));
     // 8. решётки
-    const gr9=[]; for(let i=0;i<9;i++){ const x=-0.24+i*0.06; gr9.push(rod(V(x,FB+0.04,-FZ+0.07),V(x,FB+0.2,-FZ+0.07),0.003), rod(V(x,FB+0.04,-FZ+0.07),V(x,FB+0.04,-FZ+0.14),0.003)); }
-    gr9.push(rod(V(-0.25,FB+0.04,-FZ+0.14),V(0.25,FB+0.04,-FZ+0.14),0.0035), rod(V(-0.25,FB+0.19,-FZ+0.07),V(0.25,FB+0.19,-FZ+0.07),0.0035));
-    part(mergeGeometries(gr9.map(g=>g.toNonIndexed())),7,{mk:'9',label:true,mat:'chrome',move:V(0,0.4,0)});
-    const RY=FB+FH-0.11+0.002;
-    const fr=[angle(V(-FX+0.008,RY,-FZ+0.015),V(FX-0.008,RY,-FZ+0.015),0.022,V(0,0,1),V(0,1,0)),angle(V(-FX+0.008,RY,FZ-0.015),V(FX-0.008,RY,FZ-0.015),0.022,V(0,0,-1),V(0,1,0)),
-      angle(V(-FX+0.008,RY,-FZ+0.015),V(-FX+0.008,RY,FZ-0.015),0.022,V(1,0,0),V(0,1,0)),angle(V(FX-0.008,RY,-FZ+0.015),V(FX-0.008,RY,FZ-0.015),0.022,V(-1,0,0),V(0,1,0))];
+    // решётка для розжига дров: корзина у задней стенки, прутья спереди, дрова лежат за ними
+    const BZ=-FZ+0.105, gr9=[]; for(let i=0;i<9;i++){ const x=-0.24+i*0.06; gr9.push(rod(V(x,FB+0.04,BZ),V(x,FB+0.185,BZ),0.003), rod(V(x,FB+0.04,BZ),V(x,FB+0.04,-FZ+0.02),0.003)); }
+    gr9.push(rod(V(-0.25,FB+0.04,-FZ+0.02),V(0.25,FB+0.04,-FZ+0.02),0.0035), rod(V(-0.25,FB+0.18,BZ),V(0.25,FB+0.18,BZ),0.0035), rod(V(-0.25,FB+0.11,BZ),V(0.25,FB+0.11,BZ),0.0035));
+    part(mergeGeometries(gr9.map(g=>g.toNonIndexed())),7,{mk:'9',label:true,move:V(0,0.4,0)});
+    /* рама 10 по чертежу и фото производителя: стоит перед корзиной для дров; спереди и сзади бортики с прорезями под шампуры,
+       решётка 11 лежит внутри рамы ниже кромки бортиков */
+    const RY=FB+FH-0.11+0.002, ZR0=BZ+0.02, ZR1=FZ-0.015, RAILH=0.045, SLIT=0.014, SKX=[-0.3,-0.225,-0.15,-0.075,0,0.075,0.15,0.225,0.3];
+    const rail=()=>{ const X1=FX-0.012, s=new THREE.Shape(); s.moveTo(-X1,0); s.lineTo(X1,0); s.lineTo(X1,RAILH);
+      [...SKX].reverse().forEach(x=>{ s.lineTo(x+0.0028,RAILH); s.lineTo(x+0.0028,RAILH-SLIT); s.lineTo(x-0.0028,RAILH-SLIT); s.lineTo(x-0.0028,RAILH); });
+      s.lineTo(-X1,RAILH); s.lineTo(-X1,0); return plate(s,0.003); };
+    const r0=rail(); r0.translate(0,RY,ZR0-0.003); const r1=rail(); r1.translate(0,RY,ZR1);
+    const fr=[r0,r1,
+      box(-FX+0.012,RY,ZR0,FX-0.012,RY+T,ZR0+0.02), box(-FX+0.012,RY,ZR1-0.02,FX-0.012,RY+T,ZR1),          // полочки, на которых лежит решётка
+      box(-FX+0.012,RY+0.014,ZR1+0.003,FX-0.012,RY+0.014+T,ZR1+0.014),                                       // отгиб переднего бортика
+      angle(V(-FX+0.008,RY,ZR0),V(-FX+0.008,RY,ZR1),0.022,V(1,0,0),V(0,1,0)),angle(V(FX-0.008,RY,ZR0),V(FX-0.008,RY,ZR1),0.022,V(-1,0,0),V(0,1,0))];
     [-1,1].forEach(sx=>{ fr.push(rod(V(sx*FX,RY+0.02,-0.04),V(sx*(FX+0.05),RY+0.02,-0.04),0.004),rod(V(sx*FX,RY+0.02,0.04),V(sx*(FX+0.05),RY+0.02,0.04),0.004),rod(V(sx*(FX+0.05),RY+0.02,-0.044),V(sx*(FX+0.05),RY+0.02,0.044),0.004)); });
     part(mergeGeometries(fr.map(g=>g.toNonIndexed())),7,{mk:'10',label:true,move:V(0,0.5,0)});
-    const g11=[]; for(let i=0;i<48;i++){ const x=-0.33+i*(0.66/47); g11.push(rod(V(x,RY+0.025,-FZ+0.03),V(x,RY+0.025,FZ-0.03),0.0022,6)); }
-    g11.push(rod(V(-0.335,RY+0.022,-FZ+0.04),V(0.335,RY+0.022,-FZ+0.04),0.003), rod(V(-0.335,RY+0.022,FZ-0.04),V(0.335,RY+0.022,FZ-0.04),0.003), rod(V(-0.335,RY+0.022,0),V(0.335,RY+0.022,0),0.003));
+    const g11=[]; for(let i=0;i<48;i++){ const x=-0.33+i*(0.66/47); g11.push(rod(V(x,RY+0.009,ZR0+0.006),V(x,RY+0.009,ZR1-0.006),0.0022,6)); }
+    [ZR0+0.012,(ZR0+ZR1)/2,ZR1-0.012].forEach(z=>g11.push(rod(V(-0.335,RY+0.006,z),V(0.335,RY+0.006,z),0.003)));
     part(mergeGeometries(g11.map(g=>g.toNonIndexed())),7,{mk:'11',label:true,mat:'chrome',move:V(0,0.7,0),show:(t,c)=>c<10});   // на витрине решётка снята и стоит рядом
 
     // 9. крышка на петлях, открыта
@@ -225,17 +234,16 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     [-0.25,0.25].forEach((x,j)=>[-0.012,0.012].forEach((dx,k)=>joint(8,V(x+dx,HY-0.015,HZ-0.006),V(0,0,1),{...A,thru:0.008},{detail:j===1&&k===0,view:V(0.6,0.5,-1),dist:0.45})));
     /* витрина после сборки: аксессуары с сайта производителя, прилетают к грилю сами */
     { const X=9, U='https://grillux.ru/catalog/', mg=a=>mergeGeometries(a.map(g=>g.index?g.toNonIndexed():g));
-      // шампуры 70 см с деревянной ручкой, 2 шт: поперёк жаровни, ручками к себе (как на фото производителя)
-      const GY=0.809, KY0=GY+0.0235, sk=[-0.3,-0.225,-0.15,-0.075,0,0.075,0.15,0.225,0.3], MV=V(0,0.35,0.3);
+      // шампуры с деревянной ручкой: стоят ребром в прорезях бортиков рамы, ручками к себе (как на фото производителя)
+      const KY0=RY+RAILH-SLIT+0.006, MV=V(0,0.35,0.3), ZT=ZR0-0.014, ZH=ZR1+0.045;
       // решётка снята и прислонена к грилю спереди
-      { const x0=-0.02, w=0.40, L=0.66, zb=LZ+0.2, zt=LZ+0.045, h=Math.sqrt(L*L-(zb-zt)*(zb-zt)), P=(u,v)=>V(x0+u,0.004+h*v/L,zb+(zt-zb)*v/L), q=[];
+      { const x0=-0.02, w=ZR1-ZR0-0.012, L=0.66, zb=LZ+0.2, zt=LZ+0.045, h=Math.sqrt(L*L-(zb-zt)*(zb-zt)), P=(u,v)=>V(x0+u,0.004+h*v/L,zb+(zt-zb)*v/L), q=[];
         for(let i=0;i<48;i++){ const v=i*(L/47); q.push(rod(P(0,v),P(w,v),0.0022,6)); }
-        [0.01,w/2,w-0.01].forEach(u=>q.push(rod(P(u,0),P(u,L),0.003,6)));
+        [0.006,w/2,w-0.006].forEach(u=>q.push(rod(P(u,0),P(u,L),0.003,6)));
         part(mg(q),X,{mat:'chrome',move:V(-0.1,0.55,-0.25),delay:0}); }
-
-      part(mg(sk.flatMap(x=>[box(x-0.006,GY+0.022,-0.2,x+0.006,GY+0.025,0.33),rod(V(x,KY0,-0.22),V(x,KY0,-0.2),0.003,6)])),X,{mat:'inox',move:MV,delay:0.2});
-      part(mg(sk.map(x=>rod(V(x,KY0,0.33),V(x,KY0,0.46),0.011,12))),X,{mk:'ш',tag:'Шампуры 70 см',label:true,url:U+'aksessuary-grili/nabor_shampurov_70sm_s_derevyannoy_ruchkoy_2_sht_/',mat:'wood',move:MV,delay:0.2,off:V(-0.25,0.16,0)});
-      sk.forEach((x,j)=>Object.entries(shashlik(-0.2,0.17,KY0,0,j*7+3)).forEach(([k,g])=>{ if(g.attributes.position&&g.attributes.position.count){ g.rotateY(Math.PI/2); g.translate(x,0,0); part(g,X,{mat:k,move:MV,delay:0.2}); } }));
+      part(mg(SKX.flatMap(x=>[box(x-0.0015,KY0-0.006,ZT,x+0.0015,KY0+0.006,ZH-0.02),rod(V(x,KY0,ZH-0.02),V(x,KY0,ZH),0.003,6),rod(V(x,KY0,ZT-0.018),V(x,KY0,ZT),0.002,6)])),X,{mat:'inox',move:MV,delay:0.2});
+      part(mg(SKX.map(x=>rod(V(x,KY0,ZH),V(x,KY0,ZH+0.12),0.011,12))),X,{mk:'ш',tag:'Шампуры 70 см',label:true,url:U+'aksessuary-grili/nabor_shampurov_70sm_s_derevyannoy_ruchkoy_2_sht_/',mat:'wood',move:MV,delay:0.2,off:V(-0.25,0.16,0)});
+      SKX.forEach((x,j)=>Object.entries(shashlik(-(ZR1-0.03),-(ZR0+0.03)+0.03,KY0,0,j*7+3)).forEach(([k,g])=>{ if(g.attributes.position&&g.attributes.position.count){ g.rotateY(Math.PI/2); g.translate(x,0,0); part(g,X,{mat:k,move:MV,delay:0.2}); } }));
       // казан чугунный 6 л с крышкой: на боковой полке
       const KX=0.513, KY=0.632, KR=0.125;
       const bowl=new THREE.SphereGeometry(KR,28,14,0,Math.PI*2,Math.PI/2,Math.PI/2); bowl.scale(1,0.86,1); bowl.translate(KX,KY+KR*0.86+0.004,0);
