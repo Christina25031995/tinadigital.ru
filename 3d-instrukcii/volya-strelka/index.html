@@ -6,14 +6,14 @@
 <title>3D-инструкция: каркас теплицы «Дачная Стрелка Люкс» | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122845">
-<script src="../assets/zapas.js?v=122845" data-pdf="e9f76fb8"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122846">
+<script src="../assets/zapas.js?v=122846" data-pdf="a06b4fd7"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, mergeGeometries} from '../assets/viewer.js?v=122845';
-import {turf} from '../assets/lux.js?v=122845';
+import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, mergeGeometries} from '../assets/viewer.js?v=122846';
+import {turf} from '../assets/lux.js?v=122846';
 /* По инструкции «Дачная Стрелка Люкс» (2020, файл 2023): ширина 2,6 м, база 2 м, три дуги с шагом 1 м.
    Номера и количество деталей из таблицы инструкции, пакеты 1, 2, 3 и 6. Профиль 60×21 мм, крепёж M5×10 + гайка M5. */
 const W=1.288, Y0=0.28, HH=2.47, ZS=[0,1,2], DX=0.429, LAP=0.0016, FL=0.025;
@@ -42,11 +42,11 @@ createViewer({ detailFromBolt:true, detailDist:0.36,
      parts:[['1','Стойка',4],['3','Поперечина',4]], hw:HW(8), tools:TL},
     {title:'Верх торца', rep:2, desc:'Собирайте торец лёжа на ровном месте. Соедините две верхние дуги 4В коньковым уголком, поставьте стяжку 5 на косынки. Прикрутите четыре малых уголка: два у конька и два ниже стяжки.',
      parts:[['4В','Дуга верхняя',4],['5','Стяжка верхняя',2],['п. 37','Уголок коньковый',2],['п. 38','Косынка',4],['п. 36','Уголок малый',8]], hw:HW(24), tools:TP},
-    {title:'Нижние дуги и стойки двери', rep:2, desc:'Нарастите дуги деталями 4Н, по четыре винта на стык. Прикрутите стойки 8 к стяжке 5, затем поставьте стяжки 21 между стойкой и дугой.',
+    {title:'Нижние дуги и стойки двери', rep:2, hwAt:3.7, dur:9.5, desc:'Нарастите дуги деталями 4Н: конец нижней дуги заходит под верхнюю дугу 4В внахлёст, отдельной соединительной детали нет. Совместите отверстия, по четыре винта на стык. Прикрутите стойки 8 к стяжке 5, затем поставьте стяжки 21 между стойкой и дугой.',
      parts:[['4Н','Дуга нижняя',4],['8','Стойка проёма',4],['21','Стяжка средняя',4],['п. 38','Косынка',4]], hw:HW(40), tools:TP},
     {title:'Низ торца', rep:2, desc:'Нарастите стойки 8 деталями 7. Соедините их и дуги с ножками, одновременно вставляя нижние стяжки 6. На каждом углу шесть винтов. После этого торец можно поднимать.',
      parts:[['7','Стойка нижняя',4],['6','Стяжка нижняя',6],['п. 38','Косынка',4]], hw:HW(48), tools:TP},
-    {title:'Средняя дуга', desc:'Соберите среднюю дугу из двух деталей 4Н и двух 4В, вверху поставьте коньковый уголок. Прикрутите дугу к ножкам, по два винта.',
+    {title:'Средняя дуга', hwAt:3.7, dur:9.5, desc:'Соберите среднюю дугу из двух деталей 4Н и двух 4В: верхние дуги ложатся внахлёст поверх концов нижних, по четыре винта на стык. Вверху поставьте коньковый уголок. Прикрутите дугу к ножкам, по два винта.',
      parts:[['4Н','Дуга нижняя',2],['4В','Дуга верхняя',2],['п. 37','Уголок коньковый',1]], hw:HW(14), tools:TP},
     {title:'Усиление средней дуги', desc:'С каждой стороны соедините две детали 10 через распорку 11. Вверху поставьте стяжку 9 и раскосы 18. Это усиление держит снег, пропускать винты нельзя.',
      parts:[['10','Усилитель',4],['11','Распорка',2],['9','Стяжка',1],['18','Раскос',2]], hw:HW(32), tools:TP},
@@ -67,7 +67,7 @@ createViewer({ detailFromBolt:true, detailDist:0.36,
   build(api){
     const {part,joint}=api, xy=(p,z)=>V(p.x,p.y,z), raw=g=>g.index?g.toNonIndexed():g;
     const bar=(s,mk,a,b,up,label,mat)=>part(profileBar(HAT,a,b,up),s,{mk,label,mat});
-    const arc=(s,mk,sx,a,b,z,r,label)=>part(profileCurve(HATC,new Arc(sx,a,b,z,r),30),s,{mk,label});
+    const arc=(s,mk,sx,a,b,z,r,label,o)=>part(profileCurve(HATC,new Arc(sx,a,b,z,r),30),s,Object.assign({mk,label},o));
     // лапка: w по касательной, z0..z1 поперёк, лежит на полке дуги (нормаль n)
     const lip=(p,n,w,z0,z1)=>{ const x=V().crossVectors(n,V(0,0,1)), g=box(-w/2,-0.0006,Math.min(z0,z1),w/2,0.0006,Math.max(z0,z1)); g.applyMatrix4(new THREE.Matrix4().makeBasis(x,n,V(0,0,1)).setPosition(p.x,p.y,0)); return raw(g); };
     const flat=(pts,z)=>{ const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>v2(p.x,p.y))),{depth:0.0012,bevelEnabled:false}); g.translate(0,0,z-0.0006); return raw(g); };
@@ -102,7 +102,7 @@ createViewer({ detailFromBolt:true, detailDist:0.36,
       part(mergeGeometries([flat([c.clone().add(t),c.clone().sub(t),c.clone().sub(t).add(e),c.clone().add(t).add(e)],zt),lip(c,n,0.02,zt,z+fz*0.0200)]),s,{mk:'п. 36',label,mat:'small'}); onArc(s,sx,f,z+fz*FL); };
     const ridge=(s,z,label,detail)=>{ const r=-0.021; part(mergeGeometries([1,-1].map(sx=>lip(P(sx,at(F1,-0.036),0,r).addScaledVector(T(sx,F1),0),N(sx,at(F1,-0.036)),0.078,z-0.008,z+0.008))),s,{mk:'п. 37',label,mat:'small'});
       [1,-1].forEach(sx=>{ const f=at(F1,-0.050); joint(s,P(sx,f,z,-0.012),N(sx,f).negate(),M5,{detail:detail&&sx===1}); }); };
-    const splice=(s,z,detail)=>[1,-1].forEach(sx=>[0.02,-0.02].forEach((d,i)=>[FL,-FL].forEach((q,j)=>onArc(s,sx,at(FS,d),z+q,{detail:detail&&sx===1&&i===0&&j===1}))));
+    const splice=(s,z,detail)=>[1,-1].forEach(sx=>[0.02,-0.02].forEach((d,i)=>[FL,-FL].forEach((q,j)=>onArc(s,sx,at(FS,d),z+q,detail&&sx===1&&i===0&&j===1?{detail:true,at:0.6,view:V(0.45,0.25,z>0.5?1:-1)}:{}))));
 
     ends.forEach(([z,fz],e)=>{ const L=e===0, up=V(0,0,fz);
       // 3. верх торца
@@ -115,7 +115,7 @@ createViewer({ detailFromBolt:true, detailDist:0.36,
       // 4. нижние дуги, стойки 8, стяжки 21
       splice(3,z,L);
       [1,-1].forEach(sx=>{ const l=L&&sx===1, x=sx*DX;
-        arc(3,'4Н',sx,F0,at(F0,1.5),z,0,L&&sx===-1);
+        arc(3,'4Н',sx,F0,at(F0,1.5),z,0,L&&sx===-1,{move:V(sx*0.1,-0.2,0),delay:2.1});   // нижняя дуга подходит под верхнюю, когда камера уже на стыке
         bar(3,'8',V(x,Y5-0.0205-1.5,pl(z,fz,0)),V(x,Y5-0.0205,pl(z,fz,0)),up,l);
         onWall(3,x+sx*FL,Y5-FL,z,fz);
         bar(3,'21',V(sx*0.450,Y21,pl(z,fz,1)),V(sx*1.168,Y21,pl(z,fz,1)),up,l);
@@ -136,7 +136,7 @@ createViewer({ detailFromBolt:true, detailDist:0.36,
 
     // 6. средняя дуга
     const z1=1; splice(5,z1,true); ridge(5,z1,true);
-    [1,-1].forEach(sx=>{ arc(5,'4Н',sx,F0,at(F0,1.5),z1,0,sx===1); arc(5,'4В',sx,at(F1,-1.5),FT,z1,LAP,sx===1); [FL,-FL].forEach(q=>onArc(5,sx,at(F0,0.052),z1+q)); });
+    [1,-1].forEach(sx=>{ arc(5,'4Н',sx,F0,at(F0,1.5),z1,0,sx===1); arc(5,'4В',sx,at(F1,-1.5),FT,z1,LAP,sx===1,{move:V(0,0.22,0),delay:2.1}); [FL,-FL].forEach(q=>onArc(5,sx,at(F0,0.052),z1+q)); });
 
     // 7. усиление: гребни деталей 9 и 10 к дуге, распорка 11 и раскос 18 сверху полками к полкам
     const ZM=z1+0.0535, cut=(g,A,d,len,ea,eb)=>{ const p=g.attributes.position, v=V(); for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i); const st=V().subVectors(v,A).dot(d)<len/2, e=st?ea:eb; if(!e) continue; const k=(-0.0036-V().subVectors(v,e.p).dot(e.n))/d.dot(e.n); v.addScaledVector(d,st?Math.max(k,-0.006):Math.min(k,0.006)); p.setXYZ(i,v.x,v.y,v.z); } g.computeVertexNormals(); return g; };

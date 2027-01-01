@@ -6,14 +6,14 @@
 <title>3D-инструкция: каркас теплицы «Дачная Двушка» | демо</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122845">
-<script src="../assets/zapas.js?v=122845" data-pdf="86663e8f"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122846">
+<script src="../assets/zapas.js?v=122846" data-pdf="3dd19898"></script>
 <script type="importmap">{"imports":{"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, flangeTab, mergeGeometries} from '../assets/viewer.js?v=122845';
-import {turf} from '../assets/lux.js?v=122845';
+import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, flangeTab, mergeGeometries} from '../assets/viewer.js?v=122846';
+import {turf} from '../assets/lux.js?v=122846';
 /* По инструкции «Дачная Двушка», модель 2020: ширина 2,0 м, высота 2,2 м, база 2 м (три дуги с шагом 1 м).
    Дуга: опора 3, стойка фундаментная 24, стойка 1, дуга нижняя 4Н, дуга верхняя 4В / 4ВК, 4Н, 1, 24, 3. Крепёж M4×10 + гайка M4. */
 const W=1.0, H0=1.25, R=0.95, ZS=[0,1,2], DX=0.38, tA=0.95, tB=Math.PI-0.95;
@@ -42,9 +42,9 @@ createViewer({ detailFromBolt:true, detailDist:0.32,
      parts:[['1','Стойка',6]], hw:HW('3 на стык'), tools:T},
     {title:'Нижние дуги', rep:6, desc:'Вставьте нижнюю дугу 4Н в верх стойки 1 и закрепите четырьмя винтами.',
      parts:[['4Н','Дуга нижняя',6]], hw:HW('4 на стык'), tools:T},
-    {title:'Торцевые дуги', rep:2, desc:'Соедините нижние дуги верхней крайней дугой 4ВК, по четыре винта на каждый стык. Соберите две торцевые дуги.',
+    {title:'Торцевые дуги', rep:2, hwAt:3.7, dur:9.5, desc:'Соедините нижние дуги верхней крайней дугой 4ВК. Она ложится внахлёст поверх концов нижних дуг 4Н, отдельной соединительной детали нет. Совместите отверстия, по четыре винта на каждый стык. Соберите две торцевые дуги.',
      parts:[['4ВК','Дуга верхняя крайняя',2]], hw:HW('4 на стык'), tools:[...T,['people','Помощник']]},
-    {title:'Средняя дуга', desc:'Так же соберите среднюю дугу, сверху поставьте дугу 4В.',
+    {title:'Средняя дуга', hwAt:3.7, dur:9.5, desc:'Так же соберите среднюю дугу: дугу 4В положите сверху внахлёст на концы нижних дуг 4Н и стяните каждый стык четырьмя винтами.',
      parts:[['4В','Дуга верхняя',1]], hw:HW('4 на стык'), tools:[...T,['people','Помощник']]},
     {title:'Верхняя стяжка', desc:'Прикрутите стяжку 22 поперёк средней дуги под коньком.',
      parts:[['22','Стяжка верхняя',1]], hw:HW('2 на конец'), tools:T},
@@ -100,9 +100,9 @@ createViewer({ detailFromBolt:true, detailDist:0.32,
       [1,-1].forEach(sx=>[[0.03,FL],[0.03,-FL],[0.06,FL],[0.06,-FL]].forEach(([dy,dz],k)=>
         joint(2,V(sx*W+sx*0.012,H0+dy,z+dz),V(-sx,0,0),M4,{detail:isLab(z,sx)&&k===0}))); };
     ZS.forEach(lower);
-    const upper=(z,s,mk,L)=>{ part(profileCurve(HATC,new Arc(tA-OV,tB+OV,z,LAP),40),s,{mk,label:L});
+    const upper=(z,s,mk,L)=>{ part(profileCurve(HATC,new Arc(tA-OV,tB+OV,z,LAP),40),s,{mk,label:L,move:V(0,0.22,0),delay:2.1});   // верхняя дуга опускается на нижние, когда камера уже на стыке
       [tA,tB].forEach((t,k)=>{ const n=NRM(t), tg=TAN(t);
-        [[0.018,FL],[0.018,-FL],[-0.018,FL],[-0.018,-FL]].forEach(([a,c],m)=>joint(s,P(t,z).addScaledVector(n,0.004).addScaledVector(tg,a).add(V(0,0,c)),n.clone().negate(),M4,{detail:L&&k===0&&m===0})); }); };
+        [[0.018,FL],[0.018,-FL],[-0.018,FL],[-0.018,-FL]].forEach(([a,c],m)=>joint(s,P(t,z).addScaledVector(n,0.004).addScaledVector(tg,a).add(V(0,0,c)),n.clone().negate(),M4,L&&k===0&&m===1?{detail:true,at:0.6,view:V(0.45,0.25,-1)}:{})); }); };
     upper(0,3,'4ВК',true); upper(2,3,'4ВК',false); upper(1,4,'4В',true);
     // 6–7. стяжка 22, подкосы 23, укосы 26 на средней дуге
     const z1=1.0, U=V(0,0,-1), tx=x=>Math.acos(x/W), node=(s,p,d)=>joint(s,xy(p,z1+EPL-0.004),V(0,0,1),M4,{detail:d});
