@@ -206,7 +206,7 @@ export function createViewer(cfg){
       const s = step+1, mt=MAT[o.mat||'base']; if(mt.map&&mt.map.userData.m) worldUV(geo,mt.map.userData); const mesh = new THREE.Mesh(geo, mt); mesh.castShadow=true; mesh.receiveShadow=true; mesh.visible=false; scene.add(mesh);
       geo.computeBoundingBox(); const c=V(); geo.boundingBox.getCenter(c);
       const p={mesh, step:s, center:c, mk:o.mk||null, mat:o.mat||'base', move:o.move||null, group:o.group||null, label:null, screw:o.screw||null, delay:o.delay||0, view:o.view||null, far:o.far||0, solid:!!o.solid, late:!!o.late, main:!!o.label, only:!!o.only, show:o.show||null, off:o.off||null, base:false};
-      if(o.label && (o.tag||o.mk)){ const d=document.createElement('div'); d.className='lbl'; d.textContent=o.tag||o.mk; p.label=new CSS2DObject(d); p.label.visible=false; scene.add(p.label); }
+      if(o.label && (o.tag||o.mk)){ const d=document.createElement(o.url?'a':'div'); d.className='lbl'; d.textContent=o.tag||o.mk; if(o.url){ d.className='lbl buy'; d.href=o.url; d.target='_blank'; d.rel='noopener'; d.addEventListener('click',()=>beacon('click',{step:s,item:o.tag||o.mk})); d.addEventListener('pointerdown',e=>e.stopPropagation()); } p.label=new CSS2DObject(d); p.label.visible=false; scene.add(p.label); }
       parts.push(p); return p;
     },
     // стык: винт снаружи (pos, dir — в материал), гайка через thru
@@ -405,8 +405,8 @@ export function createViewer(cfg){
   if(!DOCS && !REV && (LOCAL||/(^|\.)izi-3d\.ru$/.test(location.hostname))) fetch('/d/?i='+TSLUG+'&has=1').then(r=>r.json()).then(j=>{ if(j.n){ DOCS='/d/?i='+TSLUG; docLink(); } }).catch(()=>{});
   function go(n){
     cur=(n+N)%N; if(cur===0||ROUTE&&!ROUTE.includes(cur)) setRoute(-1); const st=steps[cur], sq=seq(), at=sq.indexOf(cur), last=sq[sq.length-1];
-    if(cur!==tPrev){ const now=performance.now(); if(tPrev>0 && cur===sq[sq.indexOf(tPrev)+1]){ track(tPrev, Math.round(now-tAt)); askRate(tPrev); } else $('vrate').hidden=true; if(cur>0) track(cur, 0); tPrev=cur; tAt=now; }
-    $('vn').textContent = RT.length&&st.intro ? '?' : at; $('vof').textContent = RT.length&&st.intro ? '' : 'из '+(sq.length-1);
+    if(cur!==tPrev){ const now=performance.now(); if(tPrev>0 && cur===sq[sq.indexOf(tPrev)+1]){ track(tPrev, Math.round(now-tAt)); if(st.extra) $('vrate').hidden=true; else askRate(tPrev); } else $('vrate').hidden=true; if(cur>0) track(cur, 0); tPrev=cur; tAt=now; }
+    const nReal=sq.filter(i=>!steps[i].extra).length-1; clearTimeout(autoT); $('vn').textContent = st.extra ? '✓' : RT.length&&st.intro ? '?' : at; $('vof').textContent = st.extra||RT.length&&st.intro ? '' : 'из '+nReal;
     $('vt').textContent = st.title; $('vrep').hidden=!st.rep; $('vrep').textContent=st.rep?('×'+st.rep):''; $('vd').textContent = st.desc||'';
     docLink();
     FOCUS=null; PIN=null; GHOST=new Set();
@@ -420,9 +420,9 @@ export function createViewer(cfg){
     const tools = (st.tools||[]).map(([ic,txt])=>`<div class="f">${ICON[ic]||''}<span>${txt}</span></div>`).join('');
     $('vfix').innerHTML = tools ? `<div class="row">${tools}</div>${st.toolNote?`<p>${st.toolNote}</p>`:''}` : '';
     $('vfix').style.display = tools ? '' : 'none';
-    const sh = (st.shop||[]).map(([nm,nt,u])=>`<a class="si" href="${u||'#'}" data-shop="${nm}"><b>${nm}</b><span>${nt}</span></a>`).join('');
+    const sh = (st.shop||[]).map(([nm,nt,u])=>`<a class="si" href="${u||'#'}"${/^https?:/.test(u||'')?' target="_blank" rel="noopener"':''} data-shop="${nm}"><b>${nm}</b><span>${nt}</span></a>`).join('');
     const wr = st.warranty && cfg.register ? `<div class="wr reg"><b>Зарегистрируйте товар</b><span>Если не хватит детали, закажете её в кабинете</span><a href="${REG}">Зарегистрировать</a></div>` : st.warranty ? `<form class="wr" onsubmit="this.innerHTML='<b>Гарантия активирована</b><span>Демо: данные никуда не отправляются</span>';return false"><b>Активируйте гарантию</b><span>${cfg.warrantyNote||'2 года вместо 1, напомним об уходе перед сезоном'}</span><div><input type="email" required placeholder="email"><button>OK</button></div><label><input type="checkbox" required> Согласен на обработку данных</label></form>` : '';
-    const shb = sh ? `<div class="sh"><i>Пригодится</i>${sh}</div>` : '';
+    const shb = sh ? `<div class="sh"><i>${st.shopTitle||'Пригодится'}</i>${sh}</div>` : '';
     $('vshop').innerHTML = cfg.register ? wr+shb : shb+wr;
     if(st.check && !REV){ const box=$('vshop'); box.innerHTML=`<div class="wr res"><b>${st.check}</b><div><button type="button" data-r="1">Да, всё хорошо</button><button type="button" class="no" data-r="0">Нет, нужен мастер</button></div></div>`;
       const did=sq.filter(i=>i&&i!==cur).map(i=>steps[i].title).join(', ');
@@ -430,7 +430,7 @@ export function createViewer(cfg){
         box.firstChild.innerHTML = ok ? '<b>Отлично, выезд не понадобился</b><span>Проверьте ещё раз через неделю</span>' : `<b>Заявка мастеру</b><span>${WHY>=0?'Что не так: '+RT[WHY].t.toLowerCase()+'. ':''}Уже сделано: ${did.toLowerCase()}.</span><span>Демо: заявка никуда не уйдёт. В рабочей инструкции её получит сервис производителя.</span>`; }); }
     $('vshop').querySelectorAll('[data-shop]').forEach(a=>a.onclick=e=>{ if(a.getAttribute('href')==='#') e.preventDefault(); beacon('click',{step:cur,item:a.dataset.shop}); });
     $('vshop').style.display = (sh||wr||st.check)&&!REV ? '' : 'none';
-    [...$('vscrub').children].forEach((el,i)=>{ el.className = i<cur?'done':(i===cur?'cur':''); el.hidden=!sq.includes(i); });
+    [...$('vscrub').children].forEach((el,i)=>{ el.className = i<cur?'done':(i===cur?'cur':''); el.hidden=!sq.includes(i)||!!steps[i].extra; });
     $('vprev').disabled = cur===0;
     camOver.set(...cfg.cams[cur]); tgtOver.set(...cfg.tgts[cur]);
     parts.forEach(p=>{ p.base = p.only ? p.step===cur : st.intro || p.step<=cur; p.mesh.visible = p.base && (!p.show||p.show(1e9,cur)); place(p,1e9); if(p.label) p.label.visible=false; });
@@ -444,7 +444,7 @@ export function createViewer(cfg){
     history.replaceState(null,'',`?step=${cur}${FREEZE!==null?'&t='+FREEZE:''}${SN?'&sn='+SN:''}${REV?'&review='+REV:''}${WHY>=0?'&why='+WHY:''}`);
     HOOK.step&&HOOK.step(cur);
   }
-  let FOCUS=null, PIN=null;
+  let FOCUS=null, PIN=null, autoT=0; const AUTOED=new Set();
   function setFocus(k){ FOCUS=k; GHOST=new Set(); [...$('vparts').children].forEach(el=>el.classList.toggle('sel', el.dataset.k===k)); applyFocus(); }
   function select(k){ PIN=k; setFocus(k); HOOK.pin&&HOOK.pin(k); if(k){ play(false); userCam=false; if(!steps[cur].intro){ const tt=steps[cur].hold||steps[cur].pinAt||1e6; parts.forEach(p=>{ if(p.show) p.mesh.visible=p.base&&p.show(tt,cur); if(p.mesh.visible) place(p,tt); }); } if(steps[cur].pinAt&&steps[cur].detail) setCamAnim(camDet,tgtDet,.8); else focusCam(k); } else { userCam=false; setCamAnim(camOver,tgtOver,.8); } }
   function applyFocus(){
@@ -473,7 +473,7 @@ export function createViewer(cfg){
     if(g) PM.premultiply(g); PM.decompose(p.mesh.position,p.mesh.quaternion,p.mesh.scale);
     if(p.label){ p.label.visible=!st.intro && p.step===cur && (done || (!!st.labFollow && t>(st.labAt??3.6))); p.label.position.copy(p.center).applyMatrix4(PM); if(p.off) p.label.position.add(p.off); } }
   function play(on){ playing=on; $('vplay').classList.toggle('on',on); t0=performance.now(); }
-  $('vnext').onclick=()=>{ const sq=seq(), i=sq.indexOf(cur), end=i===sq.length-1; if(REV&&end) return; if(end&&!Q.has('embed')&&FREEZE===null) askRate(cur,true); else go(end?0:sq[i+1]); }; $('vprev').onclick=()=>{ const sq=seq(); go(sq[Math.max(0,sq.indexOf(cur)-1)]); };
+  $('vnext').onclick=()=>{ const sq=seq(), i=sq.indexOf(cur), end=i===sq.length-1; if(REV&&end) return; if(end&&!Q.has('embed')&&FREEZE===null) askRate(steps[cur].extra?sq[i-1]:cur,true); else go(end?0:sq[i+1]); }; $('vprev').onclick=()=>{ const sq=seq(); go(sq[Math.max(0,sq.indexOf(cur)-1)]); };
   $('vplay').onclick=()=>{ PIN=null; setFocus(null); userCam=false; phase='parts'; play(true); setCamAnim(camOver,tgtOver,0.8); };
   $('vport').onclick=()=>{ document.body.classList.add('port'); resize(); };
   document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; controls.autoRotate=false;
@@ -503,7 +503,7 @@ export function createViewer(cfg){
     if(FREEZE===null && PIN && (st.hold||st.pinAt)) t = st.hold||st.pinAt;   // pinAt: по нажатию на карточку шаг показывается в разобранном виде
     // анимация идёт один раз и останавливается: дальше камерой управляет только человек
     if(playing && FREEZE===null && !st.intro){
-      if(t>L){ play(false); t=1e6; if(!userCam && hasDet && phase!=='out') setCamAnim(camOver,tgtOver,1.2); }
+      if(t>L){ play(false); t=1e6; if(!userCam && hasDet && phase!=='out') setCamAnim(camOver,tgtOver,1.2); const sq=seq(), nx=sq[sq.indexOf(cur)+1], was=cur; if(nx && steps[nx].extra && !REV && !Q.has('embed') && !AUTOED.has(was)){ AUTOED.add(was); clearTimeout(autoT); autoT=setTimeout(()=>{ if(cur===was && !PIN) go(nx); },1100); } }
       else if(hasDet && !userCam && t>=(st.detail.at||2.5) && phase==='parts'){ phase='det'; setCamAnim(camDet,tgtDet,1.2); }
       if(hasDet && !userCam && phase==='det' && st.detail.out && t>=st.detail.out){ phase='out'; setCamAnim(camOver,tgtOver,1.2); }
     }
@@ -547,9 +547,9 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122847').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122848').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
-  if(Q.has('clip')) import('./audit.js?v=122847').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
+  if(Q.has('clip')) import('./audit.js?v=122848').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
   requestAnimationFrame(tick);
 }

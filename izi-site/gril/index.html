@@ -7,14 +7,14 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: угольный гриль на колёсах по шагам, с болтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://izi-3d.ru/gril/">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122847">
-<script src="../assets/zapas.js?v=122847" data-pdf="5956377a"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122848">
+<script src="../assets/zapas.js?v=122848" data-pdf="9e29c4f0"></script>
 <script type="importmap">{"imports":{"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122847';
-import {pavers} from '../assets/lux.js?v=122847';
+import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122848';
+import {pavers} from '../assets/lux.js?v=122848';
 
 /* Габариты с сайта производителя 1120 × 950 × 690 мм, сталь 2 мм; пропорции деталей по чертежу инструкции */
 const WIDE=innerWidth>innerHeight*1.2;   // на вертикальном экране крупный план колеса дальше, чтобы вся ось поместилась по ширине
@@ -75,11 +75,14 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
      parts:[['12','Полка'],['13','Ручка для полки']], hw:[['screw:3.9x13','Саморез C, 3,9×13','×2'],['bolt:M6x12','Болт A, M6×12','×4'],['nut:M6','Гайка F, M6','×4']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
     {title:'Решётки', noHw:true, desc:'Вставьте решётку для розжига дров 9, установите раму 10 и вложите в неё решётку для гриля 11.',
      parts:[['9','Решётка для розжига'],['10','Рама для гриля'],['11','Решётка для гриля']], hw:[], tools:[]},
-    {title:'Крышка', shop:[['Чехол для гриля','в магазин'],['Щётка для решётки','в магазин'],['Совок для золы','в магазин']], warranty:true, desc:'Наденьте крышку 24 на петли задней стенки и закрепите четырьмя болтами. Вставьте термометр 25 в отверстие на крышке и прикрутите ручку 26 двумя болтами изнутри.',
-     parts:[['24','Крышка'],['25','Термометр'],['26','Ручка крышки']], hw:[['bolt:M6x12','Болт A, M6×12','×6, 4 на петли и 2 на ручку'],['nut:M6','Гайка F, M6','×6']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]}
+    {title:'Крышка', desc:'Наденьте крышку 24 на петли задней стенки и закрепите четырьмя болтами. Вставьте термометр 25 в отверстие на крышке и прикрутите ручку 26 двумя болтами изнутри.',
+     parts:[['24','Крышка'],['25','Термометр'],['26','Ручка крышки']], hw:[['bolt:M6x12','Болт A, M6×12','×6, 4 на петли и 2 на ручку'],['nut:M6','Гайка F, M6','×6']], tools:[['screwdriver','Крестовая отвёртка'],['wrench','Ключ 10 мм']]},
+    {title:'Гриль собран', extra:true, noHw:true, dur:6.5, warranty:true, shopTitle:'К этому грилю у производителя', desc:'Можно разжигать. Рядом то, что производитель предлагает к этому грилю. Нажмите на подпись, чтобы открыть товар.',
+     shop:[['Шампуры 70 см, 2 шт','открыть','https://grillux.ru/catalog/aksessuary-grili/nabor_shampurov_70sm_s_derevyannoy_ruchkoy_2_sht_/'],['Казан чугунный 6 л с крышкой','открыть','https://grillux.ru/catalog/aksessuary-grillux/kazan_chugunnyy_s_kryshkoy_6_l/'],['Набор «Кочерга‑совок»','открыть','https://grillux.ru/catalog/aksessuary-grillux/nabor_kocherga_sovok_stainless/'],['Угольный стартер','открыть','https://grillux.ru/catalog/aksessuary-grillux/ugolnyy_starter/']],
+     parts:[], hw:[], tools:[]}
   ],
-  cams:[[1.7,1.35,2.0],[1.5,1.0,1.8],[-1.9,0.7,1.2],[1.5,1.5,0.2],[1.3,1.4,0.3],[1.5,0.6,0.3],[1.8,1.3,1.9],[1.9,1.3,1.3],[1.2,1.8,1.6],[1.7,1.5,1.7]],
-  tgts:[[0,0.5,0],[0,0.35,0],[-0.3,0.15,0],[0,0.25,-0.95],[0,0.3,-1.0],[0,0.1,-1.0],[0,0.5,-0.2],[0.25,0.6,0],[0,0.75,0],[0,0.85,-0.05]],
+  cams:[[1.7,1.35,2.0],[1.5,1.0,1.8],[-1.9,0.7,1.2],[1.5,1.5,0.2],[1.3,1.4,0.3],[1.5,0.6,0.3],[1.8,1.3,1.9],[1.9,1.3,1.3],[1.2,1.8,1.6],[1.7,1.5,1.7],[2.0,1.5,2.35]],
+  tgts:[[0,0.5,0],[0,0.35,0],[-0.3,0.15,0],[0,0.25,-0.95],[0,0.3,-1.0],[0,0.1,-1.0],[0,0.5,-0.2],[0.25,0.6,0],[0,0.75,0],[0,0.85,-0.05],[0.25,0.5,0.03]],
   center:V(0,0,-0.3), shadowRadius:1.8, fly:0.45, pull:0.05, detailDist:0.38, minDist:0.12, maxDist:6, fovTall:52,
   look:{hemi:.34, sun:2.3, sunColor:0xfff1de, from:[.9,2.0,1.4], env:.8, exposure:1.0, soft:5},
   floor:[{map:pavers(0xcabfae,0xa39683),r:3.0,c:[0,-.3],edge:.4,roughness:.75}],
@@ -87,7 +90,12 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     base:{color:0x2a2c2e, metalness:.45, roughness:.55},
     plastic:{color:0x161616, metalness:0, roughness:.55},
     cap:{color:0x6c7073, metalness:.2, roughness:.5},
-    chrome:{color:0xdfe3e6, metalness:1, roughness:.18}
+    chrome:{color:0xdfe3e6, metalness:1, roughness:.18},
+    wood:{color:0x9a6a3c, metalness:0, roughness:.7},
+    meat:{color:0x8c3b22, metalness:0, roughness:.6},
+    cast:{color:0x1a1a1b, metalness:.35, roughness:.62},
+    inox:{color:0xcfd4d8, metalness:.9, roughness:.3},
+    zinc:{color:0x9aa0a4, metalness:.7, roughness:.45}
   },
   groupOffset(group, cur, t){
     if(group!=='fb') return V();
@@ -212,6 +220,36 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     // петли
     [-0.25,0.25].forEach(x=>part(box(x-0.025,HY-0.03,HZ-0.003,x+0.025,HY+0.01,HZ),8,{mat:'chrome'}));
     [-0.25,0.25].forEach((x,j)=>[-0.012,0.012].forEach((dx,k)=>joint(8,V(x+dx,HY-0.015,HZ-0.006),V(0,0,1),{...A,thru:0.008},{detail:j===1&&k===0,view:V(0.6,0.5,-1),dist:0.45})));
+    /* витрина после сборки: аксессуары с сайта производителя, прилетают к грилю сами */
+    { const X=9, U='https://grillux.ru/catalog/', mg=a=>mergeGeometries(a.map(g=>g.index?g.toNonIndexed():g));
+      // шампуры 70 см с деревянной ручкой, 2 шт: на решётке
+      const GY=0.809, sk=[-0.07,0.07];
+      part(mg(sk.flatMap(z=>[box(-0.31,GY+0.022,z-0.006,0.3,GY+0.025,z+0.006),rod(V(-0.33,GY+0.0235,z),V(-0.31,GY+0.0235,z),0.003,6)])),X,{mat:'inox',move:V(0,0.35,0.25),delay:0.2});
+      part(mg(sk.map(z=>rod(V(0.3,GY+0.0235,z),V(0.43,GY+0.0235,z),0.011,12))),X,{mk:'ш',tag:'Шампуры 70 см',label:true,url:U+'aksessuary-grili/nabor_shampurov_70sm_s_derevyannoy_ruchkoy_2_sht_/',mat:'wood',move:V(0,0.35,0.25),delay:0.2,off:V(-0.4,0.1,0)});
+      part(mg(sk.flatMap((z,j)=>[-0.22,-0.14,-0.06,0.02,0.10,0.18].map((x,i)=>box(x-0.03,GY+0.004,z-0.022,x+0.03,GY+0.044,z+0.022)))),X,{mat:'meat',move:V(0,0.35,0.25),delay:0.2});
+      // казан чугунный 6 л с крышкой: на боковой полке
+      const KX=0.513, KY=0.632, KR=0.125;
+      const bowl=new THREE.SphereGeometry(KR,28,14,0,Math.PI*2,Math.PI/2,Math.PI/2); bowl.scale(1,0.86,1); bowl.translate(KX,KY+KR*0.86+0.004,0);
+      const rim=new THREE.TorusGeometry(KR+0.004,0.007,8,28); rim.rotateX(Math.PI/2); rim.translate(KX,KY+KR*0.86+0.004,0);
+      const lid=new THREE.SphereGeometry(KR+0.004,28,8,0,Math.PI*2,0,Math.PI/2); lid.scale(1,0.28,1); lid.translate(KX,KY+KR*0.86+0.008,0);
+      const knob=new THREE.CylinderGeometry(0.014,0.018,0.022,12); knob.translate(KX,KY+KR*0.86+0.008+(KR+0.004)*0.28+0.008,0);
+      const ears=[-1,1].map(s=>{ const e=new THREE.TorusGeometry(0.022,0.005,6,12,Math.PI); e.rotateX(-Math.PI/2); e.rotateY(s>0?Math.PI/2:-Math.PI/2); e.rotateY(Math.PI/2); e.translate(KX,KY+KR*0.86,s*(KR+0.006)); return e; });
+      part(mg([bowl,rim,lid,knob,...ears]),X,{mk:'к',tag:'Казан 6 л',label:true,url:U+'aksessuary-grillux/kazan_chugunnyy_s_kryshkoy_6_l/',mat:'cast',move:V(0.45,0.25,0),delay:1.2,off:V(0.1,0.2,0)});
+      // набор «Кочерга-совок»: на нижней полке
+      const SY=0.2;
+      const poker=[rod(V(-0.3,SY+0.008,0.1),V(0.18,SY+0.008,0.1),0.005,8),rod(V(-0.3,SY+0.008,0.1),V(-0.3,SY+0.008,0.145),0.005,8)];
+      const scoop=[box(-0.3,SY+0.002,-0.11,-0.12,SY+0.005,0.02),box(-0.3,SY+0.002,-0.11,-0.12,SY+0.03,-0.107),box(-0.3,SY+0.002,0.017,-0.12,SY+0.03,0.02),box(-0.123,SY+0.002,-0.11,-0.12,SY+0.03,0.02),rod(V(-0.12,SY+0.02,-0.045),V(0.18,SY+0.02,-0.045),0.005,8)];
+      part(mg([...poker,...scoop]),X,{mat:'inox',move:V(0,0,0.5),delay:2.2});
+      part(mg([rod(V(0.18,SY+0.008,0.1),V(0.3,SY+0.008,0.1),0.011,12),rod(V(0.18,SY+0.02,-0.045),V(0.3,SY+0.02,-0.045),0.011,12)]),X,{mk:'н',tag:'Кочерга и совок',label:true,url:U+'aksessuary-grillux/nabor_kocherga_sovok_stainless/',mat:'wood',move:V(0,0,0.5),delay:2.2,off:V(-0.1,0.07,0.12)});
+      // угольный стартер: рядом с грилем
+      const TX=0.98, TZ=0.12, TR=0.08, TH=0.27;
+      const body=new THREE.CylinderGeometry(TR,TR,TH,28,1,true); body.translate(TX,TH/2,TZ);
+      const holes=[0,1,2,3,4,5,6,7].map(i=>{ const a=i*Math.PI/4, g=new THREE.CylinderGeometry(0.009,0.009,0.004,10); g.rotateZ(Math.PI/2); g.rotateY(-a); g.translate(TX+Math.cos(a)*(TR+0.001),0.05,TZ+Math.sin(a)*(TR+0.001)); return g; });
+      const arm=[rod(V(TX+TR,TH-0.03,TZ),V(TX+TR+0.05,TH-0.03,TZ),0.004,6),rod(V(TX+TR,TH-0.15,TZ),V(TX+TR+0.05,TH-0.15,TZ),0.004,6)];
+      part(mg([body,...arm]),X,{mat:'zinc',move:V(0.4,0.3,0.3),delay:3.2}).mesh.material.side=2;
+      part(mg(holes),X,{mat:'plastic',move:V(0.4,0.3,0.3),delay:3.2});
+      part(rod(V(TX+TR+0.05,TH-0.16,TZ),V(TX+TR+0.05,TH-0.02,TZ),0.012,12),X,{mk:'с',tag:'Угольный стартер',label:true,url:U+'aksessuary-grillux/ugolnyy_starter/',mat:'wood',move:V(0.4,0.3,0.3),delay:3.2,off:V(-0.1,0.1,0)});
+    }
   }
 });
 </script>
