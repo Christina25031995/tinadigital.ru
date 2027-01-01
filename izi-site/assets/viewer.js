@@ -471,8 +471,10 @@ export function createViewer(cfg){
   [...$('vscrub').children].forEach((el,i)=>el.onclick=()=>go(i));
   addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.key==='ArrowRight') $('vnext').click(); if(e.key==='ArrowLeft') $('vprev').click(); });
 
-  function resize(){ const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight; renderer.setSize(w,h); labelR.setSize(w,h); camera.aspect=w/h; camera.fov = w<h ? (cfg.fovTall||50) : 35; camera.updateProjectionMatrix(); }
+  function resize(){ const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight; renderer.setSize(w,h); labelR.setSize(w,h); camera.aspect=w/h; camera.fov = h>w*1.2 ? (cfg.fovTall||50) : 35; camera.updateProjectionMatrix(); }
   addEventListener('resize',resize); resize();
+  // во встроенном браузере приложений событие resize приходит раньше новой раскладки: следим за самим блоком сцены
+  if(window.ResizeObserver) new ResizeObserver(()=>resize()).observe(stage); addEventListener('orientationchange',()=>[120,400,900].forEach(ms=>setTimeout(resize,ms)));
 
   const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
   const ease2=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
@@ -533,9 +535,9 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122835').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122836').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
-  if(Q.has('clip')) import('./audit.js?v=122835').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
+  if(Q.has('clip')) import('./audit.js?v=122836').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
   requestAnimationFrame(tick);
 }
