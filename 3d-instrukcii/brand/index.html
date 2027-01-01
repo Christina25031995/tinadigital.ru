@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts/manrope.css">
 <link rel="stylesheet" href="/assets/legal/legal.css">
-<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=12301420">
-<link rel="stylesheet" href="/3d-instrukcii/assets/cab.css?v=12301420">
+<link rel="stylesheet" href="/3d-instrukcii/assets/site.css?v=01011731">
+<link rel="stylesheet" href="/3d-instrukcii/assets/cab.css?v=01011731">
 </head>
 <body class="cab">
 <header class="ctop">
@@ -19,13 +19,13 @@
 <main>
 <div class="cwrap"><h1>Кабинет производителя</h1><p class="sub2">Все инструкции, сборки, заявки и&nbsp;покупатели в&nbsp;одном месте. Цифры ниже для примера.</p><div id="body"></div></div>
 <div id="foot"></div>
-<script src="/3d-instrukcii/assets/cab.js?v=12301420"></script>
-<script src="/3d-instrukcii/assets/qr.js?v=12301420"></script>
-<script src="/3d-instrukcii/assets/jobs-api.js?v=12301420"></script>
-<script src="/3d-instrukcii/assets/jobs.js?v=12301420"></script>
-<script src="/3d-instrukcii/assets/docs.js?v=12301420"></script>
+<script src="/3d-instrukcii/assets/cab.js?v=01011731"></script>
+<script src="/3d-instrukcii/assets/qr.js?v=01011731"></script>
+<script src="/3d-instrukcii/assets/jobs-api.js?v=01011731"></script>
+<script src="/3d-instrukcii/assets/jobs.js?v=01011731"></script>
+<script src="/3d-instrukcii/assets/docs.js?v=01011731"></script>
 <script>(async()=>{
-  const info=await fetch('/3d-instrukcii/assets/instr.json?v=12301420').then(r=>r.json()).catch(()=>({}));
+  const info=await fetch('/3d-instrukcii/assets/instr.json?v=01011731').then(r=>r.json()).catch(()=>({}));
   const K={7:.26,30:1,90:2.7,365:9.4}, iso=d=>d.toLocaleDateString('sv'), ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d);};
   const curve=(slug,n,opens,hot,low)=>{ let r=opens; const M=[340,410,620,660,480,350,560,890,430,520,300,360]; return Array.from({length:n},(_,i)=>{ r=Math.round(r*(i===hot?.91:.992)); const v=Math.round(r*.3); return {step:i+1,reached:r,median_s:Math.round(M[i%12]*(slug==='gril'?.45:1)),score:i===hot?3.2:[4.8,4.7,4.6,4.9][i%4],votes:v}; }); };
   function data(days){ const k=K[days], q=n=>Math.round(n*k);
@@ -35,6 +35,7 @@
     return {days,from:ago(days-1),products:P,daily,serials:1200,clicks:[['Автомат проветривания',t,10,96],['Капельный полив',t,10,71],['Чехол для гриля',g,9,46]].map(([item,product,step,n])=>({item,product,step,n:q(n)})),
       regTotal:Math.round(14.2*days),
       buyers:[b('a***@mail.ru','+7 *** ***-12-08','Гатчина',t,'TP-24-08812',2,ago(20),24,true),b('k***@yandex.ru','+7 *** ***-40-31','Всеволожск',t,'TP-24-08840',3,ago(9),24,false),b('s***@gmail.com','+7 *** ***-77-19','Москва',g,'GR-25-01377',5,ago(12),24,true),b('n***@mail.ru','+7 *** ***-05-54','Тверь',t,'TP-24-08851',6,'',24,true),b('o***@mail.ru','+7 *** ***-63-20','Гатчина',g,'GR-25-01402',6,ago(8),24,true)],
+      appeals:{rows:[{title:t,opens:P[0].opens,opens_all:6120,part:q(16),defect:q(4),help:q(6),low:q(11),all:{part:118,defect:27,help:41,low:86}},{title:g,opens:P[1].opens,opens_all:2480,part:q(5),defect:q(2),help:q(2),low:q(4),all:{part:37,defect:12,help:15,low:29}}],parts:[{part:'Гайка M4',product:t,n:44,q:121},{part:'Подкос 19',product:t,n:23,q:26},{part:'Колпачок 18',product:g,n:17,q:31},{part:'Термошайба',product:t,n:15,q:120}]},
       requests:[['Гайка M4',2,t,'a***@mail.ru','Гатчина','new',1],['Подкос 19',1,t,'k***@yandex.ru','Всеволожск','new',2],['Колпачок 18',1,g,'s***@gmail.com','Москва','sent',5]].map(([part,qty,product,email,city,status,n],id)=>({id,part,qty,product,email,city,status,created:ago(n),way:['cdek','post','yandex'][id],addr:['ул. Примерная, 12','188640, ул. Примерная, 3','ул. Примерная, 7'][id]})),
       comments:[[3,4,t,'Перепутал подкосы 18 и 19, они похожи'],[4,8,t,'Не сразу понял, какой стороной класть лист'],[5,2,g,'Всё понятно, собрали за вечер']].map(([score,step,product,comment])=>({score,step,product,comment})),
       auth:[{serial:'TP-24-99031',created:ago(4),kind:'unknown',city:'Казань'},{serial:'TP-24-08812',created:ago(9),kind:'repeat',city:'Тверь'}]}; }

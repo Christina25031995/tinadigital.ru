@@ -13,6 +13,8 @@ const OFFER = '';
 // Дата текста согласий на странице входа. Меняется текст, меняем и дату: у каждого покупателя видно, с чем он согласился.
 const CONSENT = '2026-12-28';
 // Как покупатель хочет получить деталь
+// Виды обращений покупателя
+const KINDS_IN = ['part', 'defect', 'help'];
 const WAYS = ['cdek' => 'Пункт СДЭК', 'post' => 'Почта России', 'yandex' => 'Пункт Яндекс Доставки', 'wb' => 'Пункт Wildberries (WB Track)', 'ozon' => 'Пункт Ozon (посылка)', 'door' => 'Курьер до двери'];
 require __DIR__ . '/store.php';
 require __DIR__ . '/backup.php';
@@ -59,6 +61,24 @@ $a = $_GET['a'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'];
 
 // Предел обращений: $n за 10 минут с одного адреса. Сам адрес не храним, только отпечаток.
+// Сводка обращений по товарам: за период и за всё время. Обращение: заявка покупателя любого вида или оценка шага 1–2.
+function appeals(array $products, string $from): array {
+  $rows = []; $ids = array_map('intval', array_column($products, 'id')) ?: [0]; $in = implode(',', $ids);
+  $rq = []; foreach (db()->query("SELECT i.product_id pid, CASE WHEN r.kind IN ('defect','help') THEN r.kind ELSE 'part' END k, SUM(CASE WHEN r.created >= " . db()->quote($from) . " THEN 1 ELSE 0 END) n, COUNT(*) a FROM requests r JOIN items i ON i.id=r.item_id WHERE i.product_id IN ($in) GROUP BY i.product_id, k")->fetchAll() as $x) $rq[(int)$x['pid']][$x['k']] = [(int)$x['n'], (int)$x['a']];
+  $seen = [];
+  foreach ($products as $p) {
+    $sl = (string)$p['slug']; $first = $sl !== '' && !isset($seen[$sl]); $seen[$sl] = 1; $low = [0, 0]; $all = 0;
+    if ($first) {
+      $q = db()->prepare('SELECT SUM(CASE WHEN ts >= ? THEN 1 ELSE 0 END) n, COUNT(*) a FROM ratings WHERE slug=? AND score<=2'); $q->execute([$from, $sl]); $r = $q->fetch(); $low = [(int)$r['n'], (int)$r['a']];
+      $q = db()->prepare('SELECT COUNT(DISTINCT sid) FROM events WHERE slug=?'); $q->execute([$sl]); $all = (int)$q->fetchColumn();
+    }
+    $g = fn($k, $i) => $rq[(int)$p['id']][$k][$i] ?? 0;
+    $rows[] = ['title' => $p['title'], 'opens' => $first ? (int)($p['opens'] ?? 0) : 0, 'opens_all' => $all, 'part' => $g('part', 0), 'defect' => $g('defect', 0), 'help' => $g('help', 0), 'low' => $low[0],
+               'all' => ['part' => $g('part', 1), 'defect' => $g('defect', 1), 'help' => $g('help', 1), 'low' => $low[1]]];
+  }
+  $parts = db()->query("SELECT r.part, p.title product, COUNT(*) n, SUM(r.qty) q FROM requests r JOIN items i ON i.id=r.item_id JOIN products p ON p.id=i.product_id WHERE i.product_id IN ($in) AND COALESCE(r.kind,'')<>'help' GROUP BY r.part, p.id ORDER BY n DESC, q DESC LIMIT 12")->fetchAll();
+  return ['rows' => $rows, 'parts' => $parts];
+}
 function limit(string $what, int $n): bool {
   $t = intdiv(time(), 600); $k = $what . ':' . substr(hash('sha256', $what . date('Y-m-d') . ($_SERVER['REMOTE_ADDR'] ?? '') . data_dir()), 0, 24);
   db()->prepare('INSERT INTO hits(k,t,n) VALUES(?,?,1) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN hits.t=excluded.t THEN hits.n+1 ELSE 1 END, t=excluded.t')->execute([$k, $t]);
@@ -238,7 +258,7 @@ try {
     $u = need('buyer'); scan_take((int)$u['id']);
     $q = db()->prepare('SELECT i.id,i.product_id pid,i.product_text,i.serial,i.created,i.bought,i.scan,p.title,COALESCE(p.slug,i.slug) slug,p.warranty_m,p.care,p.docs,p.shop,b.company,(SELECT COUNT(*) FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id) verified FROM items i LEFT JOIN products p ON p.id=i.product_id LEFT JOIN users b ON b.id=p.brand_id WHERE i.user_id=? ORDER BY i.id DESC');
     $q->execute([$u['id']]); $items = $q->fetchAll(); foreach ($items as &$x) { $x['files'] = $x['pid'] ? docs_live((int)$x['pid']) : []; $x['hold'] = (bool)hold_get((string)$x['slug']); } unset($x);
-    $r = db()->prepare('SELECT r.id,r.part,r.qty,r.status,r.created,r.way,r.city,r.addr,r.fio,r.phone,r.track,COALESCE(p.title,i.product_text) product FROM requests r JOIN items i ON i.id=r.item_id LEFT JOIN products p ON p.id=i.product_id WHERE i.user_id=? ORDER BY r.id DESC');
+    $r = db()->prepare('SELECT r.id,r.part,r.qty,r.status,r.created,r.way,r.city,r.addr,r.fio,r.phone,r.track,r.kind,r.note,COALESCE(p.title,i.product_text) product FROM requests r JOIN items i ON i.id=r.item_id LEFT JOIN products p ON p.id=i.product_id WHERE i.user_id=? ORDER BY r.id DESC');
     $r->execute([$u['id']]);
     $c = db()->prepare('SELECT consent_mail FROM users WHERE id=?'); $c->execute([$u['id']]);
     out(['ok' => true, 'user' => $u, 'items' => $items, 'requests' => $r->fetchAll(), 'mail_ok' => (bool)$c->fetchColumn()]);
@@ -278,21 +298,24 @@ try {
     $u = need('buyer'); $b = body();
     $q = db()->prepare('SELECT i.id, COALESCE(p.title,i.product_text) t, b.email brand_email FROM items i LEFT JOIN products p ON p.id=i.product_id LEFT JOIN users b ON b.id=p.brand_id AND b.role=\'brand\' AND b.approved=1 WHERE i.id=? AND i.user_id=?');
     $q->execute([(int)($b['item'] ?? 0), $u['id']]); $it = $q->fetch(); if (!$it) err('Выберите товар');
-    $part = s($b['part'] ?? '', 150); if ($part === '') err('Какая деталь нужна?');
+    $kind = in_array($b['kind'] ?? '', KINDS_IN, true) ? $b['kind'] : 'part'; $help = $kind === 'help';
+    $part = $help ? 'Вопрос по сборке' : s($b['part'] ?? '', 150); if ($part === '') err('Какая деталь нужна?');
     $qty = max(1, min(99, (int)($b['qty'] ?? 1)));
-    $way = (string)($b['way'] ?? ''); if (!isset(WAYS[$way])) err('Выберите, как получить деталь');
-    $city = s($b['city'] ?? '', 80); if (mb_strlen($city) < 2) err('Укажите город');
-    $addr = s($b['addr'] ?? '', 200); if (mb_strlen($addr) < 3) err($way === 'door' ? 'Укажите адрес' : ($way === 'post' ? 'Укажите индекс и адрес' : 'Укажите адрес пункта выдачи'));
+    $way = $help ? '' : (string)($b['way'] ?? ''); if (!$help && !isset(WAYS[$way])) err('Выберите, как получить деталь');
+    $city = $help ? '' : s($b['city'] ?? '', 80); if (!$help && mb_strlen($city) < 2) err('Укажите город');
+    $addr = $help ? '' : s($b['addr'] ?? '', 200); if (!$help && mb_strlen($addr) < 3) err($way === 'door' ? 'Укажите адрес' : ($way === 'post' ? 'Укажите индекс и адрес' : 'Укажите адрес пункта выдачи'));
     $fio = s($b['fio'] ?? '', 120); if (mb_strlen($fio) < 3) err('Укажите получателя');
-    $ph = phone_ok((string)($b['phone'] ?? '')); if (!$ph) err('Проверьте номер телефона'); $note = s($b['note'] ?? '', 300);
+    $ph = phone_ok((string)($b['phone'] ?? '')); if (!$ph) err('Проверьте номер телефона'); $note = s($b['note'] ?? '', 300); if ($help && mb_strlen($note) < 5) err('Опишите, что не получается');
+    $what = $help ? "Вопрос по сборке: $note" : ($kind === 'defect' ? 'Деталь с браком' : 'Не хватает детали') . ": $part, $qty шт\nПолучение: " . WAYS[$way] . ", $city";
     $point = $way === 'cdek' && preg_match('/^[A-Za-z0-9_-]{2,20}$/', (string)($b['point'] ?? '')) ? (string)$b['point'] : '';
     $q = db()->prepare("SELECT 1 FROM requests WHERE item_id=? AND part=? AND qty=? AND status='new' AND created>?"); $q->execute([$it['id'], $part, $qty, date('c', time() - 60)]); if ($q->fetch()) out(['ok' => true]); // двойное нажатие
-    db()->prepare('INSERT INTO requests(item_id,part,qty,way,city,addr,fio,phone,note,point,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)')->execute([$it['id'], $part, $qty, $way, $city, $addr, $fio, $ph, $note, $point, now()]);
+    db()->prepare('INSERT INTO requests(item_id,part,qty,way,city,addr,fio,phone,note,point,kind,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$it['id'], $part, $qty, $way, $city, $addr, $fio, $ph, $note, $point, $kind, now()]);
     db()->prepare('UPDATE items SET scan=0 WHERE id=?')->execute([$it['id']]);
     // производителю без адреса и телефона покупателя: они только в кабинете
     $bm = (string)($it['brand_email'] ?? '');
-    if ($bm !== '') mail_to($bm, str_replace(["\r", "\n"], ' ', "izi: заявка на деталь, {$it['t']}"), "Покупатель просит прислать деталь.\n\nТовар: {$it['t']}\nДеталь: $part, $qty шт\nПолучение: " . WAYS[$way] . ", $city\n\nАдрес и телефон получателя в кабинете, раздел «Заявки на детали»:\nhttps://izi-3d.ru/lk/#zayavki\n\nПосле отправки впишите там трек-номер, покупатель увидит его у себя.\n\nЭто письмо отправлено автоматически.");
-    notify('izi: заявка на деталь', "Товар: {$it['t']}\nДеталь: $part × $qty\nКуда: " . WAYS[$way] . ", $city\n\nАдрес и телефон в админке: https://izi-3d.ru/lk/#zayavki\n\n" . ($bm !== '' ? 'Производителю письмо отправлено.' : 'Производителю письмо не ушло: у товара нет действующего кабинета производителя. Она в админке, раздел «Детали». Передайте её сами.'));
+    $sub = $help ? 'вопрос по сборке' : ($kind === 'defect' ? 'деталь с браком' : 'заявка на деталь');
+    if ($bm !== '') mail_to($bm, str_replace(["\r", "\n"], ' ', "izi: $sub, {$it['t']}"), "Обращение покупателя.\n\nТовар: {$it['t']}\n$what\n\nАдрес и телефон покупателя в кабинете, раздел «Заявки покупателей»:\nhttps://izi-3d.ru/lk/#zayavki\n\n" . ($help ? '' : "После отправки впишите там трек-номер, покупатель увидит его у себя.\n\n") . "Это письмо отправлено автоматически.");
+    notify("izi: $sub", "Товар: {$it['t']}\n$what\n\nАдрес и телефон в админке: https://izi-3d.ru/lk/#zayavki\n\n" . ($bm !== '' ? 'Производителю письмо отправлено.' : 'Производителю письмо не ушло: у товара нет действующего кабинета производителя. Она в админке, раздел «Детали». Передайте её сами.'));
     out(['ok' => true]);
 
   case 'mail_pref':
@@ -341,13 +364,13 @@ try {
     $ids = array_column($products, 'id') ?: [0]; $in = implode(',', array_map('intval', $ids));
     $buyers = db()->query("SELECT u.email, u.name, u.phone, u.city, p.title product, i.serial, i.created, i.bought, p.warranty_m, u.consent_mail FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND i.product_id IN ($in) ORDER BY i.id DESC LIMIT 5000")->fetchAll();
     foreach ($buyers as &$x) { $x['mail_ok'] = (bool)$x['consent_mail']; unset($x['consent_mail']); } unset($x);
-    $reqs = db()->query("SELECT r.id,r.part,r.qty,r.status,r.created,r.way,r.addr,r.fio,r.note,r.track,r.point,CASE WHEN r.cdek_uuid<>'' THEN 1 ELSE 0 END cdek,p.title product,u.email,CASE WHEN r.phone<>'' THEN r.phone ELSE u.phone END phone,CASE WHEN r.city<>'' THEN r.city ELSE u.city END city FROM requests r JOIN items i ON i.id=r.item_id JOIN products p ON p.id=i.product_id JOIN users u ON u.id=i.user_id WHERE i.product_id IN ($in) ORDER BY r.id DESC LIMIT 3000")->fetchAll();
+    $reqs = db()->query("SELECT r.id,r.part,r.qty,r.status,r.created,r.way,r.addr,r.fio,r.note,r.track,r.kind,r.point,CASE WHEN r.cdek_uuid<>'' THEN 1 ELSE 0 END cdek,p.title product,u.email,CASE WHEN r.phone<>'' THEN r.phone ELSE u.phone END phone,CASE WHEN r.city<>'' THEN r.city ELSE u.city END city FROM requests r JOIN items i ON i.id=r.item_id JOIN products p ON p.id=i.product_id JOIN users u ON u.id=i.user_id WHERE i.product_id IN ($in) ORDER BY r.id DESC LIMIT 3000")->fetchAll();
     $serials = db()->query("SELECT COUNT(*) FROM serials WHERE product_id IN ($in)")->fetchColumn();
     // подозрительные номера: нет в базе или зарегистрирован больше одного раза
     $auth = db()->query("SELECT i.serial, i.created, u.city, p.title product, 'unknown' kind FROM items i JOIN users u ON u.id=i.user_id JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND i.product_id IN ($in) AND i.serial<>'' AND NOT EXISTS(SELECT 1 FROM serials s WHERE s.serial=i.serial AND s.product_id=i.product_id)
       UNION ALL SELECT i.serial, MAX(i.created), '', p.title, 'repeat' FROM items i JOIN products p ON p.id=i.product_id WHERE i.scan=0 AND i.product_id IN ($in) AND i.serial<>'' GROUP BY i.serial, i.product_id HAVING COUNT(DISTINCT i.user_id) > 1")->fetchAll();
     ksort($daily); $holds = []; foreach ($products as $x) if ($h = hold_get((string)$x['slug'])) $holds[] = ['title' => $x['title'], 'note' => $h['note'], 'ts' => $h['ts']];
-    out(['ok' => true, 'user' => $u, 'holds' => $holds, 'pending' => $pending, 'days' => $days, 'from' => $from, 'offer' => OFFER, 'ship' => $u['role'] === 'brand' && !$pending ? cdek_public(cdek_ship((int)$u['id'])) : null, 'products' => $products, 'daily' => (object)$daily, 'buyers' => $buyers, 'requests' => $reqs, 'serials' => (int)$serials, 'comments' => $comments, 'clicks' => $clicks, 'auth' => $auth]);
+    out(['ok' => true, 'user' => $u, 'holds' => $holds, 'pending' => $pending, 'days' => $days, 'from' => $from, 'offer' => OFFER, 'appeals' => appeals($products, $from), 'ship' => $u['role'] === 'brand' && !$pending ? cdek_public(cdek_ship((int)$u['id'])) : null, 'products' => $products, 'daily' => (object)$daily, 'buyers' => $buyers, 'requests' => $reqs, 'serials' => (int)$serials, 'comments' => $comments, 'clicks' => $clicks, 'auth' => $auth]);
 
   case 'company':
     // Дозаполнение для тех, кто зарегистрировался до появления ИНН и оферты.
