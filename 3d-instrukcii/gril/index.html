@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/gril/">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
 <link rel="stylesheet" href="../assets/viewer.css?v=122850">
-<script src="../assets/zapas.js?v=122850" data-pdf="439ed60c"></script>
+<script src="../assets/zapas.js?v=122850" data-pdf="d4a494ba"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
@@ -195,7 +195,7 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     part(mergeGeometries(fr.map(g=>g.toNonIndexed())),7,{mk:'10',label:true,move:V(0,0.5,0)});
     const g11=[]; for(let i=0;i<48;i++){ const x=-0.33+i*(0.66/47); g11.push(rod(V(x,RY+0.025,-FZ+0.03),V(x,RY+0.025,FZ-0.03),0.0022,6)); }
     g11.push(rod(V(-0.335,RY+0.022,-FZ+0.04),V(0.335,RY+0.022,-FZ+0.04),0.003), rod(V(-0.335,RY+0.022,FZ-0.04),V(0.335,RY+0.022,FZ-0.04),0.003), rod(V(-0.335,RY+0.022,0),V(0.335,RY+0.022,0),0.003));
-    part(mergeGeometries(g11.map(g=>g.toNonIndexed())),7,{mk:'11',label:true,mat:'chrome',move:V(0,0.7,0)});
+    part(mergeGeometries(g11.map(g=>g.toNonIndexed())),7,{mk:'11',label:true,mat:'chrome',move:V(0,0.7,0),show:(t,c)=>c<10});   // на витрине решётка снята и стоит рядом
 
     // 9. крышка на петлях, открыта
     const HY=FB+FH, HZ=-FZ-T, LH=0.19, OPEN=-1.15;
@@ -226,7 +226,13 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     /* витрина после сборки: аксессуары с сайта производителя, прилетают к грилю сами */
     { const X=9, U='https://grillux.ru/catalog/', mg=a=>mergeGeometries(a.map(g=>g.index?g.toNonIndexed():g));
       // шампуры 70 см с деревянной ручкой, 2 шт: поперёк жаровни, ручками к себе (как на фото производителя)
-      const GY=0.809, KY0=GY+0.0235, sk=[-0.12,0.1], MV=V(0,0.35,0.3);
+      const GY=0.809, KY0=GY+0.0235, sk=[-0.3,-0.225,-0.15,-0.075,0,0.075,0.15,0.225,0.3], MV=V(0,0.35,0.3);
+      // решётка снята и прислонена к грилю спереди
+      { const x0=-0.02, w=0.40, L=0.66, zb=LZ+0.2, zt=LZ+0.045, h=Math.sqrt(L*L-(zb-zt)*(zb-zt)), P=(u,v)=>V(x0+u,0.004+h*v/L,zb+(zt-zb)*v/L), q=[];
+        for(let i=0;i<48;i++){ const v=i*(L/47); q.push(rod(P(0,v),P(w,v),0.0022,6)); }
+        [0.01,w/2,w-0.01].forEach(u=>q.push(rod(P(u,0),P(u,L),0.003,6)));
+        part(mg(q),X,{mat:'chrome',move:V(-0.1,0.55,-0.25),delay:0}); }
+
       part(mg(sk.flatMap(x=>[box(x-0.006,GY+0.022,-0.2,x+0.006,GY+0.025,0.33),rod(V(x,KY0,-0.22),V(x,KY0,-0.2),0.003,6)])),X,{mat:'inox',move:MV,delay:0.2});
       part(mg(sk.map(x=>rod(V(x,KY0,0.33),V(x,KY0,0.46),0.011,12))),X,{mk:'ш',tag:'Шампуры 70 см',label:true,url:U+'aksessuary-grili/nabor_shampurov_70sm_s_derevyannoy_ruchkoy_2_sht_/',mat:'wood',move:MV,delay:0.2,off:V(-0.25,0.16,0)});
       sk.forEach((x,j)=>Object.entries(shashlik(-0.2,0.17,KY0,0,j*7+3)).forEach(([k,g])=>{ if(g.attributes.position&&g.attributes.position.count){ g.rotateY(Math.PI/2); g.translate(x,0,0); part(g,X,{mat:k,move:MV,delay:0.2}); } }));
