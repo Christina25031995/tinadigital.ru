@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/gril/">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
 <link rel="stylesheet" href="../assets/viewer.css?v=122850">
-<script src="../assets/zapas.js?v=122850" data-pdf="8754e6c5"></script>
+<script src="../assets/zapas.js?v=122850" data-pdf="439ed60c"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
@@ -225,11 +225,11 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     [-0.25,0.25].forEach((x,j)=>[-0.012,0.012].forEach((dx,k)=>joint(8,V(x+dx,HY-0.015,HZ-0.006),V(0,0,1),{...A,thru:0.008},{detail:j===1&&k===0,view:V(0.6,0.5,-1),dist:0.45})));
     /* витрина после сборки: аксессуары с сайта производителя, прилетают к грилю сами */
     { const X=9, U='https://grillux.ru/catalog/', mg=a=>mergeGeometries(a.map(g=>g.index?g.toNonIndexed():g));
-      // шампуры 70 см с деревянной ручкой, 2 шт: на решётке
-      const GY=0.809, sk=[-0.07,0.07];
-      part(mg(sk.flatMap(z=>[box(-0.31,GY+0.022,z-0.006,0.3,GY+0.025,z+0.006),rod(V(-0.33,GY+0.0235,z),V(-0.31,GY+0.0235,z),0.003,6)])),X,{mat:'inox',move:V(0,0.35,0.25),delay:0.2});
-      part(mg(sk.map(z=>rod(V(0.3,GY+0.0235,z),V(0.43,GY+0.0235,z),0.011,12))),X,{mk:'ш',tag:'Шампуры 70 см',label:true,url:U+'aksessuary-grili/nabor_shampurov_70sm_s_derevyannoy_ruchkoy_2_sht_/',mat:'wood',move:V(0,0.35,0.25),delay:0.2,off:V(-0.4,0.1,0)});
-      sk.forEach((z,j)=>Object.entries(shashlik(-0.27,0.25,GY+0.0235,z,j*7+3)).forEach(([k,g])=>{ if(g.attributes.position&&g.attributes.position.count) part(g,X,{mat:k,move:V(0,0.35,0.25),delay:0.2}); }));
+      // шампуры 70 см с деревянной ручкой, 2 шт: поперёк жаровни, ручками к себе (как на фото производителя)
+      const GY=0.809, KY0=GY+0.0235, sk=[-0.12,0.1], MV=V(0,0.35,0.3);
+      part(mg(sk.flatMap(x=>[box(x-0.006,GY+0.022,-0.2,x+0.006,GY+0.025,0.33),rod(V(x,KY0,-0.22),V(x,KY0,-0.2),0.003,6)])),X,{mat:'inox',move:MV,delay:0.2});
+      part(mg(sk.map(x=>rod(V(x,KY0,0.33),V(x,KY0,0.46),0.011,12))),X,{mk:'ш',tag:'Шампуры 70 см',label:true,url:U+'aksessuary-grili/nabor_shampurov_70sm_s_derevyannoy_ruchkoy_2_sht_/',mat:'wood',move:MV,delay:0.2,off:V(-0.25,0.16,0)});
+      sk.forEach((x,j)=>Object.entries(shashlik(-0.2,0.17,KY0,0,j*7+3)).forEach(([k,g])=>{ if(g.attributes.position&&g.attributes.position.count){ g.rotateY(Math.PI/2); g.translate(x,0,0); part(g,X,{mat:k,move:MV,delay:0.2}); } }));
       // казан чугунный 6 л с крышкой: на боковой полке
       const KX=0.513, KY=0.632, KR=0.125;
       const bowl=new THREE.SphereGeometry(KR,28,14,0,Math.PI*2,Math.PI/2,Math.PI/2); bowl.scale(1,0.86,1); bowl.translate(KX,KY+KR*0.86+0.004,0);
