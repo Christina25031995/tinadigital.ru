@@ -7,14 +7,14 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: каркас теплицы-арки 3 × 4 м по шагам, с винтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/teplica/">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122844">
-<script src="../assets/zapas.js?v=122844" data-pdf="5f5be1ac"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122845">
+<script src="../assets/zapas.js?v=122845" data-pdf="0d9f17c2"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, flangeTab, mergeGeometries} from '../assets/viewer.js?v=122844';
-import {turf} from '../assets/lux.js?v=122844';
+import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, flangeTab, mergeGeometries} from '../assets/viewer.js?v=122845';
+import {turf} from '../assets/lux.js?v=122845';
 
 /* Размеры из инструкции: ширина по осям 2988 мм, шаг дуг 1000 мм, высота 2,1 м, стойка 0,92 м, профиль 60 × 21 мм */
 const W=1.494, H0=0.92, R=1.18, ZS=[0,1,2,3,4], DX=0.433, tA=Math.PI/3, tB=2*Math.PI/3;
@@ -47,7 +47,7 @@ createViewer({
      parts:[['4НК-1','Дуга нижняя крайняя левая',2],['4ВК','Дуга верхняя крайняя',2],['4НК','Дуга нижняя крайняя правая',2]], hw:HW('4 на стык'), tools:T_BASE},
     {title:'Дверные проёмы', desc:'Нарастите стойки проёма до дуги и закрепите стяжки торцов. Второй торец собирается так же.',
      parts:[['9-2','Стойка проёма верхняя правая',2],['9-3','Стойка проёма верхняя левая',2],['10','Стяжка дверного проёма',4],['8','Стяжка торцевая нижняя',4],['11','Стяжка торца правая',2],['11-1','Стяжка торца левая',2]], hw:HW('4 на стык стоек, 2 на стяжку'), tools:T_BASE},
-    {title:'Средние дуги', desc:'Соберите три средние дуги и усильте каждую стяжкой, подкосами и раскосами.',
+    {title:'Средние дуги', hwAt:3.7, dur:11.5, desc:'Соберите три средние дуги. Верхняя дуга 4В ложится внахлёст поверх концов нижних дуг 4Н, отдельной соединительной детали нет. Совместите отверстия и стяните каждый стык четырьмя винтами. Затем усильте дугу стяжкой, подкосами и раскосами.',
      parts:[['4Н','Дуга нижняя',6],['4В','Дуга верхняя',3],['17','Стяжка верхняя',3],['18','Подкос верхний',6],['19','Подкос нижний',6],['20','Раскос',6],['21','Укос',6]], hw:HW('4 на стык дуг, остальные на раскосы'), tools:T_BASE},
     {title:'Прогоны', desc:'Поставьте дуги через 1 метр и соедините их прогонами: четыре линии по бокам и три по верху.',
      parts:[['2','Прогон',16],['2В','Прогон верхний',12]], hw:HW('2 на конец'), tools:[...T_BASE,['ladder','Стремянка'],['people','Помощник']]},
@@ -82,7 +82,7 @@ createViewer({
     const raw=g=>g.index?g.toNonIndexed():g;
     const strut=(s,a,b,z,dz,up,ta,tb,o)=>{ const sg=Math.sign(dz), G=[raw(profileBar(HATS,xy(a,z+dz),xy(b,z+dz),up))];
       [[a,ta],[b,tb]].forEach(([p,n])=>{ if(n) G.push(flangeTab(p,n,z+sg*0.0205,z+dz+sg*0.0012)); }); return part(mergeGeometries(G),s,o); };
-    const tabBolt=(s,p,n,z,sg,o={})=>joint(s,xy(p,z+sg*FL).addScaledVector(n,0.008),n.clone().negate(),M4,{detail:o.detail});
+    const tabBolt=(s,p,n,z,sg,o={})=>joint(s,xy(p,z+sg*FL).addScaledVector(n,0.008),n.clone().negate(),o.spec||M4,{detail:o.detail});
     const bar=(a,b,s,mk,label,up,shape=HAT)=>part(profileBar(shape,a,b,up),s,{mk,label});
     // 1. стойки, опоры
     ZS.forEach((z,i)=>[1,-1].forEach((sx,j)=>{
@@ -99,12 +99,12 @@ createViewer({
       [FL,-FL].forEach(dx=>joint(0,V(sx*DX+dx,0.03,zp+fz*0.012),V(0,0,-fz),M4));
     }));
     // дуги + стыки
-    const arch=(z,s,lab,names)=>{
-      [[0,tA+OV],[tA-OV,tB+OV],[tB-OV,Math.PI]].forEach(([a,b],k)=>part(profileCurve(HATC,new Arc(a,b,z,k===1?LAP:0),40),s,{mk:names[k],label:lab}));
+    const arch=(z,s,lab,names,lap)=>{   // lap: крупный план на стык дуг, верхняя дуга опускается на нижние уже при камере на стыке
+      [[0,tA+OV],[tA-OV,tB+OV],[tB-OV,Math.PI]].forEach(([a,b],k)=>part(profileCurve(HATC,new Arc(a,b,z,k===1?LAP:0),40),s,Object.assign({mk:names[k],label:lab}, lap&&k===1?{move:V(0,0.22,0),delay:2.1}:{})));
       [tA,tB].forEach((t,k)=>{ const n=NRM(t), tg=TAN(t);
-        [[0.02,FL],[0.02,-FL],[-0.02,FL],[-0.02,-FL]].forEach(([a,c])=>joint(s,P(t,z).addScaledVector(n,0.004).addScaledVector(tg,a).add(V(0,0,c)),n.clone().negate(),M4)); });
+        [[0.02,FL],[0.02,-FL],[-0.02,FL],[-0.02,-FL]].forEach(([a,c],m)=>joint(s,P(t,z).addScaledVector(n,0.004).addScaledVector(tg,a).add(V(0,0,c)),n.clone().negate(),M4, lap&&lab&&k===0&&m===1?{detail:true,view:V(0.45,0.25,-1),at:0.6}:{})); });
       [1,-1].forEach(sx=>[[0.03,FL],[0.03,-FL],[0.065,FL],[0.065,-FL]].forEach(([dy,dz],k)=>
-        joint(s,V(sx*W+sx*0.012,H0+dy,z+dz),V(-sx,0,0),M4,{detail:lab&&sx===1&&k===0,view:V(1,0.35,-0.9)})));
+        joint(s,V(sx*W+sx*0.012,H0+dy,z+dz),V(-sx,0,0),M4,{detail:!lap&&lab&&sx===1&&k===0,view:V(1,0.35,-0.9)})));
     };
     arch(0,1,true,['4НК','4ВК','4НК-1']); arch(4,1,false,['4НК','4ВК','4НК-1']);
     // 3. проёмы, стяжки
@@ -119,15 +119,16 @@ createViewer({
       [1,-1].forEach((s,j)=>{ t8(s,0.12,V(s*W,0.12,0),V(s,0,0),'8',L&&j===0); const tt=s>0?ta:Math.PI-ta; t8(s,1.15,P(tt),NRM(tt),j?'11-1':'11',L); });
     });
     // 4. средние дуги, подкосы
+    const DL=5.2, M4L={...M4, wait:{bolt:3.2,nut:3.2}};   // усиление ставим после того, как собран стык дуг
     const x105=W*Math.cos(tAtY(1.05)), U=V(0,0,-1), ext=(a,b)=>a.clone().addScaledVector(V().subVectors(a,b).normalize(),0.02);
-    [1,2,3].forEach((z,i)=>{ const L=i===0, node=(p,d)=>joint(3,xy(p,z+EPL-0.004),V(0,0,1),M4,{detail:d});
-      arch(z,3,L,['4Н','4В','4Н']);
-      strut(3,V(-0.72,1.96,0),V(0.72,1.96,0),z,EPL,U,null,null,{mk:'17',label:L});
+    [1,2,3].forEach((z,i)=>{ const L=i===0, node=(p,d)=>joint(3,xy(p,z+EPL-0.004),V(0,0,1),M4L,{detail:d});
+      arch(z,3,L,['4Н','4В','4Н'],true);
+      strut(3,V(-0.72,1.96,0),V(0.72,1.96,0),z,EPL,U,null,null,{mk:'17',label:L,delay:DL});
       [1,-1].forEach((s,j)=>{ const lab=L&&j===0, A=V(s*0.7,1.96,0), B=V(s*1.2,1.05,0), C=V(s*W,0.16,0), D=V(s*x105,1.05,0), sx=V(s,0,0), td=s>0?tAtY(1.05):Math.PI-tAtY(1.05), t1=s>0?Math.PI/2-0.25:Math.PI/2+0.25, Q=P(t1);
-        strut(3,ext(A,B),ext(B,A),z,EPL+LAP,U,null,null,{mk:'18',label:lab}); node(A);
-        strut(3,ext(B,C),C,z,EPL,U,null,sx,{mk:'19',label:lab}); tabBolt(3,C,sx,z,1);
-        strut(3,ext(B,D),D,z,EPL+2*LAP,U,null,NRM(td),{mk:'20',label:lab}); tabBolt(3,D,NRM(td),z,1); node(B);
-        strut(3,ext(A,Q),Q,z,EPL+2*LAP,U,null,NRM(t1),{mk:'21',label:lab}); tabBolt(3,Q,NRM(t1),z,1);
+        strut(3,ext(A,B),ext(B,A),z,EPL+LAP,U,null,null,{mk:'18',label:lab,delay:DL}); node(A);
+        strut(3,ext(B,C),C,z,EPL,U,null,sx,{mk:'19',label:lab,delay:DL}); tabBolt(3,C,sx,z,1,{spec:M4L});
+        strut(3,ext(B,D),D,z,EPL+2*LAP,U,null,NRM(td),{mk:'20',label:lab,delay:DL}); tabBolt(3,D,NRM(td),z,1,{spec:M4L}); node(B);
+        strut(3,ext(A,Q),Q,z,EPL+2*LAP,U,null,NRM(t1),{mk:'21',label:lab,delay:DL}); tabBolt(3,Q,NRM(t1),z,1,{spec:M4L});
       });
     });
     // 5. прогоны
