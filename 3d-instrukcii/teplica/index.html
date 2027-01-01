@@ -7,14 +7,15 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: каркас теплицы-арки 3 × 4 м по шагам, с винтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://tinadigital.ru/3d-instrukcii/teplica/">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122848">
-<script src="../assets/zapas.js?v=122848" data-pdf="14a52eca"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122850">
+<script src="../assets/zapas.js?v=122850" data-pdf="f999208a"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, flangeTab, mergeGeometries} from '../assets/viewer.js?v=122848';
-import {turf} from '../assets/lux.js?v=122848';
+import {createViewer, THREE, V, v2, thickShape, profileBar, profileCurve, box, rod, flangeTab, mergeGeometries} from '../assets/viewer.js?v=122850';
+import {turf} from '../assets/lux.js?v=122850';
+import {VEG, bed, tomatoes, wetSpots, shashlik} from '../assets/veg.js?v=122850';
 
 /* Размеры из инструкции: ширина по осям 2988 мм, шаг дуг 1000 мм, высота 2,1 м, стойка 0,92 м, профиль 60 × 21 мм */
 const W=1.494, H0=0.92, R=1.18, ZS=[0,1,2,3,4], DX=0.433, tA=Math.PI/3, tB=2*Math.PI/3;
@@ -59,11 +60,14 @@ createViewer({
      parts:[['П1','Лист поликарбоната 2,1 × 6 м',2]], hw:[['screw:5.5x25','Саморез 5,5×25','×45, через лист в дугу или стойку'],['washer:25x6','Термошайба','×45, под головку самореза']], tools:[['drill','Шуруповёрт, бита PH2'],['ladder','Стремянка'],['people','Помощник']]},
     {title:'Торцы', desc:'Приложите лист к торцу, обведите дугу маркером и вырежьте с запасом 2 см. Вырежьте проём под дверь и форточку, прикрутите лист к стойкам проёма и стяжкам.',
      parts:[['П2','Торцевой лист',2]], hw:[['screw:5.5x25','Саморез 5,5×25','×24, через лист в стойку или стяжку'],['washer:25x6','Термошайба','×24, под головку самореза']], tools:[['knife','Строительный нож'],['drill','Шуруповёрт, бита PH2']]},
-    {title:'Двери и форточки', shop:[['Капельный полив в этой теплице','смотреть в 3D','../poliv-vodomerka/'],['Автомат проветривания форточки','в магазин'],['Оцинкованные грядки','в магазин'],['Шпалера для огурцов и томатов','в магазин']], warranty:true, desc:'Навесьте двери 22 на петли к стойке проёма, форточки 23 к стяжке торца. Прикрутите ручки и проверьте, что двери закрываются без перекоса.',
-     parts:[['22','Дверь в сборе',2],['23','Форточка',2]], hw:[['bolt:M4x10','Винт M4×10','×16'],['nut:M4','Гайка M4','×16']], tools:T_BASE}
+    {title:'Двери и форточки', desc:'Навесьте двери 22 на петли к стойке проёма, форточки 23 к стяжке торца. Прикрутите ручки и проверьте, что двери закрываются без перекоса.',
+     parts:[['22','Дверь в сборе',2],['23','Форточка',2]], hw:[['bolt:M4x10','Винт M4×10','×16'],['nut:M4','Гайка M4','×16']], tools:T_BASE},
+    {title:'Теплица собрана', extra:true, noHw:true, dur:8, warranty:true, shopTitle:'К этой теплице у производителя', desc:'Так в ней выглядит капельный полив: вода идёт из бочки к корню каждого растения, контроллер включает её по расписанию. Нажмите на подпись, чтобы открыть товар.',
+     shop:[['Капельный полив «Водомерка», 4 м','открыть','https://msk.teplicy.ru/catalog/sistemy-poliva/sistema-poliva-vodomerka/'],['Как собрать полив','смотреть в 3D','../poliv-vodomerka/']],
+     parts:[], hw:[], tools:[]}
   ],
-  cams:[[6.2,4.6,8.4],[5.6,3.0,6.8],[4.4,2.6,-3.4],[2.6,2.2,-3.6],[6.0,3.4,6.4],[6.4,4.2,7.6],[2.6,2.8,-3.0],[6.0,6.2,8.4],[6.6,5.0,7.8],[3.6,2.6,-4.6],[2.8,2.0,-3.8]],
-  tgts:[[0,1,2],[0,0.4,2],[0,1.1,0.3],[0,1.2,0],[0,1.1,2],[0,1,2],[0,1.6,0.4],[0,0.4,2],[0,1.2,2],[0,1.1,0],[0,1.0,0]],
+  cams:[[6.2,4.6,8.4],[5.6,3.0,6.8],[4.4,2.6,-3.4],[2.6,2.2,-3.6],[6.0,3.4,6.4],[6.4,4.2,7.6],[2.6,2.8,-3.0],[6.0,6.2,8.4],[6.6,5.0,7.8],[3.6,2.6,-4.6],[2.8,2.0,-3.8],[5.6,3.5,8.6]],
+  tgts:[[0,1,2],[0,0.4,2],[0,1.1,0.3],[0,1.2,0],[0,1.1,2],[0,1,2],[0,1.6,0.4],[0,0.4,2],[0,1.2,2],[0,1.1,0],[0,1.0,0],[0.2,0.5,2.6]],
   thin:true, center:V(0,0,2), shadowRadius:4.2, fly:1.3, pull:0.06, detailDist:0.55, minDist:0.15, maxDist:16, fovTall:55,
   look:{hemi:.34, sun:2.3, sunColor:0xfff1de, from:[.9,2.0,1.2], env:.95, exposure:1.0, soft:5},
   floor:[{map:turf(),r:6.5,c:[0,2],edge:.45,roughness:1,env:.5}],
@@ -73,7 +77,13 @@ createViewer({
     pc:{color:0xdff2ff, metalness:0, roughness:.12, transparent:true, opacity:.32, side:2, depthWrite:false},
     pcE:{color:0xe8f6ff, metalness:0, roughness:.12, transparent:true, opacity:.4, side:2, depthWrite:false},
     door:{color:0xd2d7da, metalness:.8, roughness:.35},
-    handle:{color:0x1d1f21, metalness:.2, roughness:.5}
+    handle:{color:0x1d1f21, metalness:.2, roughness:.5},
+    hose:{color:0x17191b, metalness:.1, roughness:.55},
+    plast:{color:0x2b2e31, metalness:.1, roughness:.5},
+    barrel:{color:0x2f6fb5, metalness:0, roughness:.5},
+    ctrl:{color:0xeceeef, metalness:0, roughness:.45},
+    stand:{color:0xb08a5b, metalness:0, roughness:.85},
+    ...VEG()
   },
   build(api){
     const {part, joint} = api;
@@ -205,6 +215,46 @@ createViewer({
       const zt=zp+fz*LAP; [0.8,1.0].forEach(x=>{ part(mergeGeometries([hb(x-0.02,1.163,zt,x+0.02,1.174,zt+fz*0.002),hb(x-0.02,1.172,zt,x+0.02,1.174,zz)]),9,{mat:'handle',move:V(0,0,fz*0.9)});
         [-0.01,0.01].forEach(dx=>joint(9,V(x+dx,1.15+FS,zt+fz*0.006),V(0,0,-fz),M4)); });
     });
+    /* витрина после сборки: грядки и капельный полив «Водомерка» появляются в теплице сами */
+    { const X=10, mg=a=>mergeGeometries(a.map(g=>g.index?g.toNonIndexed():g));
+      const tube=(pts,r,seg=20)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),seg,r,8,false);
+      const ball=(p,r,d=1)=>{ const g=new THREE.IcosahedronGeometry(r,d); g.translate(p.x,p.y,p.z); return g; };
+      const SOIL=0.16, HR=0.008, YH=SOIL+HR, BX=0.85, ZA=0.1, ZB=3.94, ZT=i=>0.32+i*0.372, DRX=0.25, YT=YH+0.024;
+      const XB=0.98, BZ=5.0, BR=0.29, YO=0.60, ZO=BZ-BR, ZH=3.97, Y0=0.03, XT=0.5, UP=V(0,-0.3,0);
+      const PU='https://msk.teplicy.ru/catalog/sistemy-poliva/sistema-poliva-vodomerka/';
+      // грядки с растениями
+      const put=(o,st,opt={})=>Object.entries(o).forEach(([k,g])=>{ if(g.attributes.position&&g.attributes.position.count) part(g,st,{...opt,mat:k}); });
+      [1,-1].forEach(sx=>{ const x0=Math.min(sx*0.35,sx*1.35), x1=Math.max(sx*0.35,sx*1.35), at=[];
+        const b=bed(x0,x1,0.1,3.9,0.15,0.15); part(b.wood,X,{mat:'wood',move:UP,delay:0.1}); part(b.soil,X,{mat:'soil',move:UP,delay:0.1});
+        for(let i=0;i<10;i++) [1,-1].forEach(q=>at.push([sx*BX+q*0.27,ZT(i)]));
+        put(tomatoes(at,{y:SOIL-0.006,seed:sx>0?5:9,clear:(x)=>[Math.sign(sx*BX-x),0]}),X,{move:UP,delay:0.6}); });
+      // шланги, тройники, трубки и капельницы
+      const hs=[], pl=[], wet=[];
+      [1,-1].forEach(sx=>{ const x=sx*BX; hs.push(rod(V(x,YH,ZA),V(x,YH,ZB),HR,10));
+        for(let i=0;i<10;i++){ const z=ZT(i); pl.push(rod(V(x,YH+HR-0.003,z),V(x,YT,z),0.004,8),rod(V(x-0.022,YT,z),V(x+0.022,YT,z),0.004,8));
+          [1,-1].forEach(q=>{ const dx=x+q*DRX;
+            hs.push(tube([V(x+q*0.022,YT,z),V(x+q*0.09,YT+0.05,z+0.025),V(x+q*0.19,YT+0.07,z+0.03),V(dx-q*0.03,SOIL+0.105,z+0.005)],0.0028,10));
+            pl.push(rod(V(dx,SOIL-0.04,z),V(dx,SOIL+0.11,z),0.004,8),rod(V(dx,SOIL+0.105,z),V(dx-q*0.034,SOIL+0.105,z+0.005),0.004,8));
+            wet.push([dx-q*0.02,z]); }); } });
+      // подводка: тройник у прохода, уголки на шлангах грядок, шланг от контроллера
+      const C0=ZO-0.46, C1=ZO-0.56;
+      hs.push(tube([V(XT-0.035,Y0,ZH),V(0.1,Y0,ZH),V(-0.4,Y0,ZH),V(-0.66,0.09,ZH),V(-(BX-0.02),YH,ZH)],HR,36), tube([V(XT+0.035,Y0,ZH),V(0.62,0.06,ZH),V(0.74,0.13,ZH),V(BX-0.02,YH,ZH)],HR,20),
+        tube([V(XB,YO,C1-0.02),V(XB,YO-0.04,C1-0.1),V(XB-0.03,0.3,ZH+0.14),V(XB-0.2,0.06,ZH+0.12),V(XT+0.12,0.035,ZH+0.09),V(XT,Y0,ZH+0.03)],HR,36),
+        ...[[ZO-0.05,ZO-0.11],[ZO-0.18,ZO-0.24],[ZO-0.38,ZO-0.44]].map(([a,b])=>rod(V(XB,YO,a),V(XB,YO,b),HR,10)));
+      pl.push(rod(V(XT-0.035,Y0,ZH),V(XT+0.035,Y0,ZH),0.012,12),rod(V(XT,Y0,ZH),V(XT,Y0,ZH+0.035),0.012,12));
+      [1,-1].forEach(sx=>pl.push(rod(V(sx*(BX-0.025),YH,ZH),V(sx*(BX+0.006),YH,ZH),0.012,12),rod(V(sx*BX,YH,ZH+0.006),V(sx*BX,YH,ZB-0.002),0.012,12)));
+      // кран, фильтр, штуцер
+      pl.push(rod(V(XB,YO,ZO+0.03),V(XB,YO,ZO-0.05),0.013,12),rod(V(XB,YO,ZO-0.11),V(XB,YO,ZO-0.18),0.012,12),box(XB-0.004,YO+0.03,ZO-0.18,XB+0.004,YO+0.038,ZO-0.11),box(XB-0.006,YO+0.01,ZO-0.152,XB+0.006,YO+0.03,ZO-0.138),rod(V(XB,YO,ZO-0.25),V(XB,YO,ZO-0.37),0.019,16));
+      part(mg(hs),X,{mk:'п',tag:'Капельный полив «Водомерка»',label:true,url:PU,mat:'hose',move:V(0,0.5,0),delay:1.6,off:V(-0.55,0.75,-0.9)});
+      part(mg(pl),X,{mat:'plast',move:V(0,0.5,0),delay:1.6});
+      // бочка на подставке и контроллер
+      part(mg([...[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,c])=>box(XB+a*0.27-0.025,0,BZ+c*0.27-0.025,XB+a*0.27+0.025,0.5,BZ+c*0.27+0.025)),box(XB-0.33,0.5,BZ-0.33,XB+0.33,0.53,BZ+0.33)]),X,{mat:'stand',move:V(0,0,1.0),delay:2.8});
+      { const g=new THREE.CylinderGeometry(BR,BR,0.86,32); g.translate(XB,0.53+0.43,BZ); const rim=new THREE.TorusGeometry(BR,0.012,8,32); rim.rotateX(Math.PI/2); rim.translate(XB,0,BZ);
+        part(mg([g,...[0.3,0.6,0.86].map(h=>{ const r=rim.clone(); r.translate(0,0.53+h,0); return r; })]),X,{mat:'barrel',move:V(0,0,1.0),delay:2.8}); }
+      part(mg([box(XB-0.04,YO-0.035,C1,XB+0.04,YO+0.075,C0),rod(V(XB,YO,C0+0.02),V(XB,YO,C0),0.021,6),rod(V(XB,YO,C1),V(XB,YO,C1-0.02),0.021,6)]),X,{mk:'кт',tag:'Как собрать полив: 3D',label:true,url:'../poliv-vodomerka/',mat:'ctrl',move:V(0.3,0.1,0),delay:3.6,off:V(0.15,0.75,0)});
+      // влажный грунт у капельниц
+      { const w=part(wetSpots(wet,SOIL+0.004),X,{mat:'wet',move:V(0,-0.004,0),delay:4.8}); w.mesh.receiveShadow=false; w.mesh.castShadow=false; }
+    }
   }
 });
 </script>

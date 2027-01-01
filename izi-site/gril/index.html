@@ -7,14 +7,15 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции: угольный гриль на колёсах по шагам, с болтами, гайками и инструментом. Работает в браузере телефона, без приложения.">
 <link rel="canonical" href="https://izi-3d.ru/gril/">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122848">
-<script src="../assets/zapas.js?v=122848" data-pdf="9e29c4f0"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122850">
+<script src="../assets/zapas.js?v=122850" data-pdf="8754e6c5"></script>
 <script type="importmap">{"imports":{"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122848';
-import {pavers} from '../assets/lux.js?v=122848';
+import {createViewer, THREE, V, v2, box, rod, mergeGeometries} from '../assets/viewer.js?v=122850';
+import {pavers} from '../assets/lux.js?v=122850';
+import {VEG, bed, tomatoes, wetSpots, shashlik} from '../assets/veg.js?v=122850';
 
 /* Габариты с сайта производителя 1120 × 950 × 690 мм, сталь 2 мм; пропорции деталей по чертежу инструкции */
 const WIDE=innerWidth>innerHeight*1.2;   // на вертикальном экране крупный план колеса дальше, чтобы вся ось поместилась по ширине
@@ -95,7 +96,9 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
     meat:{color:0x8c3b22, metalness:0, roughness:.6},
     cast:{color:0x1a1a1b, metalness:.35, roughness:.62},
     inox:{color:0xcfd4d8, metalness:.9, roughness:.3},
-    zinc:{color:0x9aa0a4, metalness:.7, roughness:.45}
+    zinc:{color:0x9aa0a4, metalness:.7, roughness:.45},
+    ...VEG(),
+    wood:{color:0x9a6a3c, metalness:0, roughness:.7}
   },
   groupOffset(group, cur, t){
     if(group!=='fb') return V();
@@ -226,7 +229,7 @@ createViewer({ ghostHidden:true, detailFromBolt:true, detailDist:0.5,
       const GY=0.809, sk=[-0.07,0.07];
       part(mg(sk.flatMap(z=>[box(-0.31,GY+0.022,z-0.006,0.3,GY+0.025,z+0.006),rod(V(-0.33,GY+0.0235,z),V(-0.31,GY+0.0235,z),0.003,6)])),X,{mat:'inox',move:V(0,0.35,0.25),delay:0.2});
       part(mg(sk.map(z=>rod(V(0.3,GY+0.0235,z),V(0.43,GY+0.0235,z),0.011,12))),X,{mk:'ш',tag:'Шампуры 70 см',label:true,url:U+'aksessuary-grili/nabor_shampurov_70sm_s_derevyannoy_ruchkoy_2_sht_/',mat:'wood',move:V(0,0.35,0.25),delay:0.2,off:V(-0.4,0.1,0)});
-      part(mg(sk.flatMap((z,j)=>[-0.22,-0.14,-0.06,0.02,0.10,0.18].map((x,i)=>box(x-0.03,GY+0.004,z-0.022,x+0.03,GY+0.044,z+0.022)))),X,{mat:'meat',move:V(0,0.35,0.25),delay:0.2});
+      sk.forEach((z,j)=>Object.entries(shashlik(-0.27,0.25,GY+0.0235,z,j*7+3)).forEach(([k,g])=>{ if(g.attributes.position&&g.attributes.position.count) part(g,X,{mat:k,move:V(0,0.35,0.25),delay:0.2}); }));
       // казан чугунный 6 л с крышкой: на боковой полке
       const KX=0.513, KY=0.632, KR=0.125;
       const bowl=new THREE.SphereGeometry(KR,28,14,0,Math.PI*2,Math.PI/2,Math.PI/2); bowl.scale(1,0.86,1); bowl.translate(KX,KY+KR*0.86+0.004,0);

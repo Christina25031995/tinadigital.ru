@@ -7,14 +7,15 @@
 <meta name="description" content="Демо интерактивной 3D-инструкции для допродажи: капельный полив «Водомерка» в теплице 3 × 4 м. Видно, как система лежит на грядках, и как её собрать по шагам.">
 <link rel="canonical" href="https://izi-3d.ru/poliv-vodomerka/">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="../assets/viewer.css?v=122848">
-<script src="../assets/zapas.js?v=122848" data-pdf="92210b33"></script>
+<link rel="stylesheet" href="../assets/viewer.css?v=122850">
+<script src="../assets/zapas.js?v=122850" data-pdf="f6b797d3"></script>
 <script type="importmap">{"imports":{"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/jsm/"}}</script>
 </head>
 <body>
 <script type="module">
-import {createViewer, THREE, V, v2, thickShape, profileCurve, box, rod, mergeGeometries} from '../assets/viewer.js?v=122848';
-import {turf} from '../assets/lux.js?v=122848';
+import {createViewer, THREE, V, v2, thickShape, profileCurve, box, rod, mergeGeometries} from '../assets/viewer.js?v=122850';
+import {turf} from '../assets/lux.js?v=122850';
+import {VEG, bed, tomatoes, wetSpots, shashlik} from '../assets/veg.js?v=122850';
 
 /* Теплица та же, что в демо «Теплица‑арка 3 × 4 м». Полив: паспорт «Водомерка», базовый комплект 4 м:
    шланг 12 м, тройник ×20, капельница ×40, трубка 50 см ×40, фиксатор ×4, кран, фильтр, контроллер, штуцер для бочки, дырокол. */
@@ -64,17 +65,13 @@ createViewer({
   materials:{
     base:{color:0xc3c9cc, metalness:.85, roughness:.34},
     pc:{color:0xdff2ff, metalness:0, roughness:.12, transparent:true, opacity:.14, side:2, depthWrite:false},
-    wood:{color:0xb08a5b, metalness:0, roughness:.85},
-    soil:{color:0x4a3424, metalness:0, roughness:1},
-    wet:{color:0x2e1f16, metalness:0, roughness:.9},
-    leaf:{color:0x3f8f3a, metalness:0, roughness:.8, flatShading:true},
-    tom:{color:0xd8402a, metalness:0, roughness:.45},
     hose:{color:0x17191b, metalness:.1, roughness:.55},
     plast:{color:0x2b2e31, metalness:.1, roughness:.5},
     drip:{color:0x101113, metalness:.1, roughness:.5},
     barrel:{color:0x2f6fb5, metalness:0, roughness:.5},
     ctrl:{color:0xeceeef, metalness:0, roughness:.45},
-    water:{color:0x5ab6ff, metalness:0, roughness:.1, transparent:true, opacity:.85}
+    water:{color:0x5ab6ff, metalness:0, roughness:.1, transparent:true, opacity:.85},
+    ...VEG()
   },
   build(api){
     const {part} = api, S=-1;   // S: то, что уже стоит до начала работы
@@ -90,16 +87,11 @@ createViewer({
     [1,-1].forEach(sx=>part(box(sx*(W+OFF)-0.002,0.02,-0.03, sx*(W+OFF)+0.002,H0,4.03),S,{mat:'pc'}));
 
     /* грядки с растениями */
-    [1,-1].forEach(sx=>{ const x0=Math.min(sx*0.35,sx*1.35), x1=Math.max(sx*0.35,sx*1.35), t=0.025;
-      part(merge([box(x0,0,0.1,x0+t,0.15,3.9),box(x1-t,0,0.1,x1,0.15,3.9),box(x0,0,0.1,x1,0.15,0.1+t),box(x0,0,3.9-t,x1,0.15,3.9)]),S,{mat:'wood'});
-      part(box(x0+t,0,0.1+t,x1-t,SOIL,3.9-t),S,{mat:'soil'});
-      const lv=[], tm=[], st=[];
-      for(let i=0;i<10;i++) [1,-1].forEach((q,j)=>{ const px=sx*BX+q*0.27, z=ZT(i), k=((i*7+j*3)%5)/5;
-        st.push(rod(V(px,SOIL,z),V(px,0.5+0.06*k,z),0.006,6));
-        lv.push(ball(V(px+0.03*q,0.34+0.03*k,z+0.02),0.085), ball(V(px-0.02*q,0.47+0.05*k,z-0.03),0.075), ball(V(px,0.56+0.06*k,z+0.01),0.055));
-        if((i+j)%2===0) tm.push(ball(V(px+0.07*q,0.33+0.04*k,z-0.06),0.024,2));
-      });
-      part(merge(st.concat(lv)),S,{mat:'leaf'}); part(merge(tm),S,{mat:'tom'});
+    const put=(o,st,opt={})=>Object.entries(o).forEach(([k,g])=>{ if(g.attributes.position&&g.attributes.position.count) part(g,st,{...opt,mat:k}); });
+    [1,-1].forEach(sx=>{ const x0=Math.min(sx*0.35,sx*1.35), x1=Math.max(sx*0.35,sx*1.35), at=[];
+      const b=bed(x0,x1,0.1,3.9,0.15,0.15); part(b.wood,S,{mat:'wood'}); part(b.soil,S,{mat:'soil'});
+      for(let i=0;i<10;i++) [1,-1].forEach(q=>at.push([sx*BX+q*0.27,ZT(i)]));
+      put(tomatoes(at,{y:SOIL-0.006,seed:sx>0?5:9,clear:(x)=>[Math.sign(sx*BX-x),0]}),S);
     });
 
     /* 1. шланги и фиксаторы */
@@ -157,10 +149,8 @@ createViewer({
 
     /* 7. полив идёт: влажный грунт у каждой капельницы */
     const wet=[], drops=[];
-    [1,-1].forEach(sx=>{ for(let i=0;i<10;i++) [1,-1].forEach(q=>{ const z=ZT(i), dx=sx*BX+q*DRX;
-      const c=new THREE.CircleGeometry(0.075,18); c.rotateX(-Math.PI/2); c.translate(dx-q*0.02,SOIL+0.002,z); wet.push(c);
-      drops.push(ball(V(dx-q*0.036,SOIL+0.092,z+0.005),0.007,1)); }); });
-    { const w=part(merge(wet),6,{mat:'wet',move:V(0,-0.004,0),delay:1.2}); w.mesh.receiveShadow=false; w.mesh.castShadow=false; }
+    [1,-1].forEach(sx=>{ for(let i=0;i<10;i++) [1,-1].forEach(q=>{ const z=ZT(i), dx=sx*BX+q*DRX; wet.push([dx-q*0.02,z]); drops.push(ball(V(dx-q*0.036,SOIL+0.092,z+0.005),0.007,1)); }); });
+    { const w=part(wetSpots(wet,SOIL+0.004),6,{mat:'wet',move:V(0,-0.004,0),delay:1.2}); w.mesh.receiveShadow=false; w.mesh.castShadow=false; }
     part(merge(drops),6,{mat:'water',move:V(0,0.012,0),delay:0.4});
   }
 });
