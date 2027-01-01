@@ -420,7 +420,7 @@ export function createViewer(cfg){
     const tools = (st.tools||[]).map(([ic,txt])=>`<div class="f">${ICON[ic]||''}<span>${txt}</span></div>`).join('');
     $('vfix').innerHTML = tools ? `<div class="row">${tools}</div>${st.toolNote?`<p>${st.toolNote}</p>`:''}` : '';
     $('vfix').style.display = tools ? '' : 'none';
-    const sh = (st.shop||[]).map(([nm,nt])=>`<a class="si" href="#" data-shop="${nm}"><b>${nm}</b><span>${nt}</span></a>`).join('');
+    const sh = (st.shop||[]).map(([nm,nt,u])=>`<a class="si" href="${u||'#'}" data-shop="${nm}"><b>${nm}</b><span>${nt}</span></a>`).join('');
     const wr = st.warranty && cfg.register ? `<div class="wr reg"><b>Зарегистрируйте товар</b><span>Если не хватит детали, закажете её в кабинете</span><a href="${REG}">Зарегистрировать</a></div>` : st.warranty ? `<form class="wr" onsubmit="this.innerHTML='<b>Гарантия активирована</b><span>Демо: данные никуда не отправляются</span>';return false"><b>Активируйте гарантию</b><span>${cfg.warrantyNote||'2 года вместо 1, напомним об уходе перед сезоном'}</span><div><input type="email" required placeholder="email"><button>OK</button></div><label><input type="checkbox" required> Согласен на обработку данных</label></form>` : '';
     const shb = sh ? `<div class="sh"><i>Пригодится</i>${sh}</div>` : '';
     $('vshop').innerHTML = cfg.register ? wr+shb : shb+wr;
@@ -428,7 +428,7 @@ export function createViewer(cfg){
       const did=sq.filter(i=>i&&i!==cur).map(i=>steps[i].title).join(', ');
       box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ const ok=b.dataset.r==='1'; beacon('click',{step:cur,item:ok?'Помогло':'Нужен мастер'});
         box.firstChild.innerHTML = ok ? '<b>Отлично, выезд не понадобился</b><span>Проверьте ещё раз через неделю</span>' : `<b>Заявка мастеру</b><span>${WHY>=0?'Что не так: '+RT[WHY].t.toLowerCase()+'. ':''}Уже сделано: ${did.toLowerCase()}.</span><span>Демо: заявка никуда не уйдёт. В рабочей инструкции её получит сервис производителя.</span>`; }); }
-    $('vshop').querySelectorAll('[data-shop]').forEach(a=>a.onclick=e=>{ e.preventDefault(); beacon('click',{step:cur,item:a.dataset.shop}); });
+    $('vshop').querySelectorAll('[data-shop]').forEach(a=>a.onclick=e=>{ if(a.getAttribute('href')==='#') e.preventDefault(); beacon('click',{step:cur,item:a.dataset.shop}); });
     $('vshop').style.display = (sh||wr||st.check)&&!REV ? '' : 'none';
     [...$('vscrub').children].forEach((el,i)=>{ el.className = i<cur?'done':(i===cur?'cur':''); el.hidden=!sq.includes(i); });
     $('vprev').disabled = cur===0;
@@ -547,9 +547,9 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122846').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122847').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
-  if(Q.has('clip')) import('./audit.js?v=122846').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
+  if(Q.has('clip')) import('./audit.js?v=122847').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
   requestAnimationFrame(tick);
 }
