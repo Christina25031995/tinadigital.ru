@@ -224,8 +224,8 @@ export function createViewer(cfg){
       const thru = spec.thru ?? 0.003;
       { const L=(cfg.pull||0.07); const k=s+'|'+(o.group||''); (paths[k] ||= {step:s,group:o.group,pts:[]}).pts.push(pos.clone().addScaledVector(dir,-L*0.9), pos.clone().addScaledVector(dir,thru+L*0.9)); }
       if(cfg.holes!==false){ const hd=ftype(spec.bolt||spec.nut).d||0.005; const hk='hole:'+Math.round(hd*1.15*10000);
-        fast.push({step:s,type:hk,pos:pos.clone().addScaledVector(dir,-0.0004),q,from:V(),order:-9,group:o.group,hole:true});
-        fast.push({step:s,type:hk,pos:pos.clone().addScaledVector(dir,thru+0.0004),q,from:V(),order:-9,group:o.group,hole:true}); }
+        // holeAt: где рисовать метки отверстий (смещения вдоль оси). Нужно, когда первая деталь на оси подвижная: метка не должна висеть в воздухе
+        (spec.holeAt||[-0.0004,thru+0.0004]).forEach(hz=>fast.push({step:s,type:hk,pos:pos.clone().addScaledVector(dir,hz),q,from:V(),order:-9,group:o.group,hole:true})); }
       if(spec.washerMid){ fast.push({step:s,type:'washer:'+spec.washerMid[0],pos:pos.clone().addScaledVector(dir,spec.washerMid[1]),lab2:LA,q,from:dir.clone().multiplyScalar(-(FL.washerMid??0.03)),order:0,extra:WT.washerMid||0,group:o.group}); }
       if(spec.nutMid){ fast.push({step:s,type:spec.nut,pos:pos.clone().addScaledVector(dir,spec.nutMid[0]),lab2:LA,q,from:(spec.nutMid[1]||dir).clone().multiplyScalar(FL.nutMid??(cfg.pull||0.07)),order:1,extra:WT.nutMid||0,spin:true,group:o.group}); }
       if(spec.washerNut){ fast.push({step:s,type:'washer:'+spec.washerNut,pos:pos.clone().addScaledVector(dir,thru+0.0008),q,from:dir.clone().multiplyScalar(0.05),order:1,group:o.group}); }
@@ -547,9 +547,9 @@ export function createViewer(cfg){
   go(parseInt(Q.get('step')||'0',10)); if(Q.get('focus')){ if(FREEZE===null) select(Q.get('focus')); else { PIN=Q.get('focus'); setFocus(PIN); } }
   if(REV){ controls.addEventListener('end',()=>HOOK.turn&&HOOK.turn());
     const v={N,on:HOOK,go,resize,cur:()=>cur,pin:()=>PIN,pose:()=>[...camera.position.toArray(),...controls.target.toArray()],look:p=>{ play(false); userCam=true; controls.autoRotate=false; setCamAnim(V(p[0],p[1],p[2]),V(p[3],p[4],p[5]),.8); }};
-    import('./review.js?v=122843').then(m=>m.review(v,REV,Q.get('fix'))); }
+    import('./review.js?v=122844').then(m=>m.review(v,REV,Q.get('fix'))); }
   if(Q.has('dbg')) window.__izi={parts,fast,steps,cfg,groupMat,ftype,hwName,THREE,camera,controls,go,select,JOINTS,N,freeze:v=>{ FREEZE=v; }};
   if(Q.has('audit')) import('./audit.js?v=122414').then(m=>{ window.__audit=m.audit(window.__izi,()=>camDet.clone()); const e=document.createElement('pre'); e.id='audit'; e.textContent=JSON.stringify(window.__audit); e.dataset.h=JSON.stringify(window.__hints||[]); document.body.append(e); });
-  if(Q.has('clip')) import('./audit.js?v=122843').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
+  if(Q.has('clip')) import('./audit.js?v=122844').then(m=>m.clip(window.__izi)).then(r=>{ window.__clip=r; });
   requestAnimationFrame(tick);
 }
