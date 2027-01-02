@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/3d-instrukcii/assets/favicon.svg">
 <link rel="stylesheet" href="../assets/viewer.css?v=020127">
-<script src="../assets/zapas.js?v=020127" data-pdf="6c81ed99"></script>
+<script src="../assets/zapas.js?v=020127" data-pdf="006fab67"></script>
 <script type="importmap">{"imports":{"three":"/3d-instrukcii/assets/three/three.module.min.js","three/addons/":"/3d-instrukcii/assets/three/jsm/"}}</script>
 </head>
 <body>
@@ -36,11 +36,11 @@ createViewer({ detailFromBolt:true, detailDist:0.26,
   steps:[
     {title:'Колёса', rep:2, desc:'Проденьте болт 7 через колесо 8 и отверстие внизу ножки 4, затяните гайкой 9.', hwAt:3.0, pinAt:3.0, dur:9.6, labAt:1.9, labFollow:true,
      parts:[['4','Ножка под колесо',2],['8','Колесо C93',2]], hw:[['hexbolt:M8x80','Болт M8×80, поз. 7','×2'],['nut:M8','Гайка M8, поз. 9','×2']], tools:[['wrench','Ключ 13 мм']]},
-    {title:'Ножки к корпусу', rep:4, desc:'Приложите ножки 3 и 4 верхней частью к углам корпуса и совместите отверстия. Колёсные ножки с одной стороны.',
+    {title:'Ножки к корпусу', rep:4, desc:'Приложите ножки 3 и 4 верхней частью к углам корпуса и совместите отверстия. Колёсные ножки с одной стороны. Болт вставьте снаружи, гайку наживите изнутри корпуса, под отогнутым бортом, и придержите ключом 8 мм, болт затяните отвёрткой.',
      parts:[['3','Ножка мангала',2]], hw:[['bolt:M5x35','Болт M5×35, поз. 1','1 на ножку'],['nut:M5','Гайка M5, поз. 2','1 на ножку']], tools:T1},
-    {title:'Боковые полки', rep:2, desc:'Приложите полку 6 к торцу корпуса так, чтобы совпали отверстия корпуса, ножек и полки, и закрутите болты.',
+    {title:'Боковые полки', rep:2, desc:'Приложите полку 6 к торцу корпуса так, чтобы совпали отверстия корпуса, ножек и полки. Болты вставьте со стороны полки, гайки наживите изнутри корпуса под бортом и придержите ключом.',
      parts:[['6','Верхняя полка',2]], hw:[['bolt:M5x35','Болт M5×35, поз. 1','2 на полку'],['nut:M5','Гайка M5, поз. 2','2 на полку']], tools:T1},
-    {title:'Нижняя полка', desc:'Совместите отверстия нижней полки 5 с отверстиями на ножках и закрепите четырьмя болтами. Если собирали дном вверх, переверните мангал на ножки и проверьте, что он стоит ровно и не качается.',
+    {title:'Нижняя полка', desc:'Совместите отверстия нижней полки 5 с отверстиями на ножках и закрепите четырьмя болтами: болт снаружи через ножку, гайка изнутри, под полкой. Если собирали дном вверх, переверните мангал на ножки и проверьте, что он стоит ровно и не качается.',
      parts:[['5','Нижняя полка',1]], hw:[['bolt:M5x35','Болт M5×35, поз. 1','×4'],['nut:M5','Гайка M5, поз. 2','×4']], tools:T1},
     {title:'Крышка', desc:'Наденьте крышку на корпус, совместив «ушки» на задней стенке, и закрепите винтами 15 с колпачковыми гайками 16.',
      parts:[['К','Крышка',1]], hw:[['bolt:M8x20','Винт M8×20, поз. 15','×2'],['nut:M8','Гайка колпачковая M8, поз. 16','×2']], tools:[['wrench','Ключ 13 мм'],['people','Помощник']]},
@@ -91,14 +91,14 @@ createViewer({ detailFromBolt:true, detailDist:0.26,
     const bottom=box(-BX,Y0,-BZ,BX,Y0+T,BZ);
     const rim=[box(-BX-0.012,Y1-T,BZ,BX+0.012,Y1,BZ+0.012),box(-BX-0.012,Y1-T,-BZ-0.012,BX+0.012,Y1,-BZ),box(-BX-0.012,Y1-T,-BZ,-BX,Y1,BZ),box(BX,Y1-T,-BZ,BX+0.012,Y1,BZ)].map(nz);
     const ears=[-0.28,0.28].map(x=>nz(box(x-0.002,Y1-0.04,-BZ-0.026,x,Y1+0.004,-BZ)));
-    /* верх стенок отогнут внутрь и вниз, как на рисунке производителя: болты M5×35 уходят в этот профиль и не торчат в жаровню */
+    /* верх стенок отогнут внутрь полкой: резьба болтов M5×35 остаётся под ней, а гайка изнутри открыта для ключа */
     const LD=0.036, LH=0.082, prof=[
-      ...[-1,1].flatMap(sz=>[box(-BX,Y1-T,Math.min(sz*BZ,sz*(BZ-LD)),BX,Y1,Math.max(sz*BZ,sz*(BZ-LD))), box(-BX+LD,Y1-LH,sz*(BZ-LD)-T/2,BX-LD,Y1,sz*(BZ-LD)+T/2)]),
-      ...[-1,1].flatMap(sx=>[box(Math.min(sx*BX,sx*(BX-LD)),Y1-T,-BZ+LD,Math.max(sx*BX,sx*(BX-LD)),Y1,BZ-LD), box(sx*(BX-LD)-T/2,Y1-LH,-BZ+LD,sx*(BX-LD)+T/2,Y1,BZ-LD)])].map(nz);
+      ...[-1,1].flatMap(sz=>[box(-BX,Y1-T,Math.min(sz*BZ,sz*(BZ-LD)),BX,Y1,Math.max(sz*BZ,sz*(BZ-LD)))]),
+      ...[-1,1].flatMap(sx=>[box(Math.min(sx*BX,sx*(BX-LD)),Y1-T,-BZ+LD,Math.max(sx*BX,sx*(BX-LD)),Y1,BZ-LD)])].map(nz);
     part(mergeGeometries([nz(front),nz(back),...ends,nz(bottom),...rim,...ears,...prof]),1,{move:V(0,0.45,0)});
     [-1,1].forEach((sz,i)=>leg(-1,sz,0.0,1,'3',i===1));
     [-1,1].forEach(sz=>part(box(-BX-0.03,0,sz*(BZ+T)-0.004,-BX+0.006,0.012,sz*(BZ+T)+0.004).translate(0,0,-sz*0.012),1,{mat:'plastic'}));
-    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz],k)=>joint(1,V(sx*(BX-0.015),Y1-0.035,sz*(BZ+T*2.5)),V(0,0,-sz),{...B5,thru:0.006},{detail:k===0}));
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz],k)=>joint(1,V(sx*(BX-0.015),Y1-0.035,sz*(BZ+T*2.5)),V(0,0,-sz),{...B5,thru:0.006},{detail:k===0,view:V(-0.45,-0.3,-1),dist:0.3}));   // крупный план изнутри: видно, куда наворачивать гайку
     // 3. боковые полки
     const SY=Y1-0.025, S0=BX+0.006, S1=BX+0.30;
     [-1,1].forEach((sx,i)=>{
@@ -109,7 +109,7 @@ createViewer({ detailFromBolt:true, detailDist:0.26,
       const mnt=box(sx*S0,SY-0.07,-BZ-0.02,sx*S0+sx*T,SY,BZ+0.02);
       const sides=[-1,1].map(sz=>nz(box(Math.min(sx*S0,sx*S1),SY-0.03,sz*(BZ+0.02)-T,Math.max(sx*S0,sx*S1),SY,sz*(BZ+0.02))));
       part(mergeGeometries([nz(top),nz(lip),nz(mnt),...sides]),2,{mk:'6',label:true,move:V(sx*0.35,0.15,0)});
-      [-1,1].forEach((sz,k)=>joint(2,V(sx*(BX+0.011),SY-0.04,sz*(BZ-0.05)),V(-sx,0,0),{...B5,thru:0.012},{detail:i===1&&k===0}));
+      [-1,1].forEach((sz,k)=>joint(2,V(sx*(BX+0.011),SY-0.04,sz*(BZ-0.05)),V(-sx,0,0),{...B5,thru:0.012},{detail:i===1&&k===0,view:V(-1,-0.3,0.45),dist:0.3}));
     });
     // 4. нижняя полка
     const BY=0.22;
@@ -118,9 +118,8 @@ createViewer({ detailFromBolt:true, detailDist:0.26,
     const bt=plate(bs); bt.rotateX(Math.PI/2); bt.translate(0,BY,0);
     const bl=[-1,1].map(sx=>nz(box(sx*BX-(sx>0?T:0),BY-0.035,-BZ,sx*BX+(sx<0?T:0),BY,BZ)));
     const bf=[-1,1].map(sz=>nz(box(-BX,BY-0.02,sz*BZ-(sz>0?T:0),BX,BY,sz*BZ+(sz<0?T:0))));
-    const bl2=[-1,1].flatMap(sx=>[nz(box(Math.min(sx*BX,sx*(BX-LD)),BY-0.035,-BZ,Math.max(sx*BX,sx*(BX-LD)),BY-0.035+T,BZ)),nz(box(sx*(BX-LD)-T/2,BY-0.035,-BZ,sx*(BX-LD)+T/2,BY,BZ))]);
-    part(mergeGeometries([nz(bt),...bl,...bf,...bl2]),3,{mk:'5',label:true,move:V(0,0.35,0)});
-    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz],k)=>joint(3,V(sx*(BX+T*2.5),BY-0.018,sz*(BZ-0.015)),V(-sx,0,0),{...B5,thru:0.006},{detail:k===0}));
+    part(mergeGeometries([nz(bt),...bl,...bf]),3,{mk:'5',label:true,move:V(0,0.35,0)});
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz],k)=>joint(3,V(sx*(BX+T*2.5),BY-0.018,sz*(BZ-0.015)),V(-sx,0,0),{...B5,thru:0.006},{detail:k===0,view:V(-1,-0.25,-0.6),dist:0.3}));
     // 5. крышка
     const ls=new THREE.Shape([v2(BZ+0.012,Y1),v2(TOPZ,LT),v2(-TOPZ,LT),v2(-BZ-0.012,Y1)]);
     const lid=new THREE.ExtrudeGeometry(ls,{depth:2*BX+0.02,bevelEnabled:false}); lid.rotateY(Math.PI/2); lid.translate(-BX-0.01,0,0);
