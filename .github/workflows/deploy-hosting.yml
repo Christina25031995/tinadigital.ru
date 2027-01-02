@@ -38,7 +38,10 @@ jobs:
         if: env.HAS_FTP == 'true'
         run: python3 .github/scripts/cdnify.py . "${{ github.sha }}" "${{ github.repository }}"
 
+      # reg.ru иногда молчит дольше 30 секунд: ждём до 3 минут и при сбое пробуем ещё раз
       - name: Upload via FTPS
+        id: up
+        continue-on-error: true
         if: env.HAS_FTP == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -48,6 +51,30 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ./tinadigital.ru/
+          timeout: 180000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/.claude/**
+            **/node_modules/**
+            CNAME
+            .nojekyll
+            README*
+            crm-app/**
+            izi-site/**
+
+      - name: Upload via FTPS (retry)
+        if: env.HAS_FTP == 'true' && steps.up.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: server287.hosting.reg.ru
+          protocol: ftps
+          port: 21
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ./tinadigital.ru/
+          timeout: 180000
           exclude: |
             **/.git*
             **/.git*/**

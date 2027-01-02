@@ -16,7 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # reg.ru иногда молчит дольше 30 секунд: ждём до 3 минут и при сбое пробуем ещё раз
       - name: Upload izi via FTPS
+        id: up
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: server287.hosting.reg.ru
@@ -26,3 +29,16 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./izi-site/
           server-dir: ./izi-3d.ru/
+          timeout: 180000
+      - name: Upload izi via FTPS (retry)
+        if: steps.up.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: server287.hosting.reg.ru
+          protocol: ftps
+          port: 21
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./izi-site/
+          server-dir: ./izi-3d.ru/
+          timeout: 180000
