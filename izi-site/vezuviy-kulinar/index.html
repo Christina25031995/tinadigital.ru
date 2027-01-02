@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="stylesheet" href="../assets/viewer.css?v=020127">
-<script src="../assets/zapas.js?v=020127" data-pdf="e6f36681"></script>
+<script src="../assets/zapas.js?v=020127" data-pdf="479b9bee"></script>
 <script type="importmap">{"imports":{"three":"/assets/three/three.module.min.js","three/addons/":"/assets/three/jsm/"}}</script>
 </head>
 <body>
@@ -40,10 +40,8 @@ createViewer({ detailFromBolt:true, detailDist:0.26,
      parts:[['3','Ножка мангала',2]], hw:[['bolt:M5x35','Болт M5×35, поз. 1','1 на ножку'],['nut:M5','Гайка M5, поз. 2','1 на ножку']], tools:T1},
     {title:'Боковые полки', rep:2, desc:'Приложите полку 6 к торцу корпуса так, чтобы совпали отверстия корпуса, ножек и полки, и закрутите болты.',
      parts:[['6','Верхняя полка',2]], hw:[['bolt:M5x35','Болт M5×35, поз. 1','2 на полку'],['nut:M5','Гайка M5, поз. 2','2 на полку']], tools:T1},
-    {title:'Нижняя полка', desc:'Совместите отверстия нижней полки 5 с отверстиями на ножках и закрепите четырьмя болтами.',
+    {title:'Нижняя полка', desc:'Совместите отверстия нижней полки 5 с отверстиями на ножках и закрепите четырьмя болтами. Если собирали дном вверх, переверните мангал на ножки и проверьте, что он стоит ровно и не качается.',
      parts:[['5','Нижняя полка',1]], hw:[['bolt:M5x35','Болт M5×35, поз. 1','×4'],['nut:M5','Гайка M5, поз. 2','×4']], tools:T1},
-    {title:'Мангал на ножки', desc:'Переверните мангал и поставьте на ножки. Проверьте, что он стоит ровно и не качается.',
-     parts:[], hw:[], tools:[['people','Помощник']]},
     {title:'Крышка', desc:'Наденьте крышку на корпус, совместив «ушки» на задней стенке, и закрепите винтами 15 с колпачковыми гайками 16.',
      parts:[['К','Крышка',1]], hw:[['bolt:M8x20','Винт M8×20, поз. 15','×2'],['nut:M8','Гайка колпачковая M8, поз. 16','×2']], tools:[['wrench','Ключ 13 мм'],['people','Помощник']]},
     {title:'Заслонки', rep:2, desc:'Закрепите заслонку 17 на фигурном отверстии крышки болтом 10 с шайбами 12 и декоративной гайкой 11. Заслонка должна поворачиваться.',
@@ -55,8 +53,8 @@ createViewer({ detailFromBolt:true, detailDist:0.26,
     {title:'Затяжка и обжиг', warranty:true, shop:[['Чехол для мангала','в магазин'],['Решётка-гриль','в магазин'],['Шампуры','в магазин']], desc:'Окончательно затяните все соединения. Перед первой готовкой обожгите мангал: 30–40 минут жгите небольшие порции дров, пока краска не перестанет дымить.',
      parts:[], hw:[], tools:[['wrench','Ключ 8 мм'],['wrench','Ключ 13 мм']]}
   ],
-  cams:[[2.3,1.6,2.7],[1.2,0.45,1.0],[1.4,1.15,1.5],[1.8,1.35,1.4],[1.4,0.9,1.6],[2.3,1.5,2.5],[0.75,1.12,-0.75],[0.9,1.7,1.0],[0.45,1.25,1.15],[0.7,1.1,1.3],[2.3,1.6,2.7]],
-  tgts:[[0,0.45,0],[0.4,0.12,0],[0,0.55,0],[0,0.7,0],[0,0.3,0],[0,0.45,0],[0.3,0.8,-0.17],[0,0.9,0],[0,0.88,0.08],[0,0.85,0.1],[0,0.45,0]],
+  cams:[[2.3,1.6,2.7],[1.2,0.45,1.0],[1.4,1.15,1.5],[1.8,1.35,1.4],[1.4,0.9,1.6],[0.75,1.12,-0.75],[0.9,1.7,1.0],[0.45,1.25,1.15],[0.7,1.1,1.3],[2.3,1.6,2.7]],
+  tgts:[[0,0.45,0],[0.4,0.12,0],[0,0.55,0],[0,0.7,0],[0,0.3,0],[0.3,0.8,-0.17],[0,0.9,0],[0,0.88,0.08],[0,0.85,0.1],[0,0.45,0]],
   center:V(0,0,0), shadowRadius:1.4, fly:0.4, pull:0.05, minDist:0.1, maxDist:6, fovTall:52,
   look:{hemi:.34, sun:2.3, sunColor:0xfff1de, from:[.9,2.0,1.4], env:.8, exposure:1.0, soft:5},
   floor:[{map:pavers(0xcabfae,0xa39683),r:2.4,edge:.4,roughness:.75}],
@@ -118,33 +116,33 @@ createViewer({ detailFromBolt:true, detailDist:0.26,
     const bf=[-1,1].map(sz=>nz(box(-BX,BY-0.02,sz*BZ-(sz>0?T:0),BX,BY,sz*BZ+(sz<0?T:0))));
     part(mergeGeometries([nz(bt),...bl,...bf]),3,{mk:'5',label:true,move:V(0,0.35,0)});
     [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz],k)=>joint(3,V(sx*(BX+T*2.5),BY-0.018,sz*(BZ-0.015)),V(-sx,0,0),{...B5,thru:0.006},{detail:k===0}));
-    // 6. крышка
+    // 5. крышка
     const ls=new THREE.Shape([v2(BZ+0.012,Y1),v2(TOPZ,LT),v2(-TOPZ,LT),v2(-BZ-0.012,Y1)]);
     const lid=new THREE.ExtrudeGeometry(ls,{depth:2*BX+0.02,bevelEnabled:false}); lid.rotateY(Math.PI/2); lid.translate(-BX-0.01,0,0);
     const lears=[-0.28,0.28].map(x=>nz(box(x+0.0002,Y1-0.036,-BZ-0.026,x+0.0022,Y1+0.004,-BZ-0.002)));
-    part(mergeGeometries([nz(lid),...lears]),5,{mk:'К',label:true,move:V(0,0.4,0)});
-    [-0.28,0.28].forEach((x,k)=>joint(5,V(x+0.005,Y1-0.018,-BZ-0.014),V(-1,0,0),{bolt:'bolt:M8x20',nut:'nut:M8',thru:0.005,boltName:'Винт M8×20, поз. 15',nutName:'Гайка колпачковая M8, поз. 16'},{detail:k===1}));
-    // 7. заслонки
+    part(mergeGeometries([nz(lid),...lears]),4,{mk:'К',label:true,move:V(0,0.4,0)});
+    [-0.28,0.28].forEach((x,k)=>joint(4,V(x+0.005,Y1-0.018,-BZ-0.014),V(-1,0,0),{bolt:'bolt:M8x20',nut:'nut:M8',thru:0.005,boltName:'Винт M8×20, поз. 15',nutName:'Гайка колпачковая M8, поз. 16'},{detail:k===1}));
+    // 6. заслонки
     [-0.24,0.24].forEach((x,k)=>{
       const d=new THREE.Shape(); d.absarc(0,0,0.05,0,Math.PI*2,false); [0,1,2,3].forEach(i=>{ const a=i*Math.PI/2+0.4; d.holes.push(slot(Math.cos(a)*0.028,Math.sin(a)*0.028,0.014,0.014)); });
       const dg=plate(d,0.0025); dg.rotateX(-Math.PI/2); dg.translate(x,LT+0.0021,0);
       const tab=box(x+0.04,LT+0.0026,-0.008,x+0.07,LT+0.0046,0.008);
-      part(mergeGeometries([nz(dg),nz(tab)]),6,{mk:'17',label:k===1,mat:'cap',move:V(0,0.25,0)});
-      joint(6,V(x,LT+0.0046,0),V(0,-1,0),{bolt:'bolt:M6x16',nut:'nut:M6',washerBolt:'12x6',washerMid:['12x6',0.0036],washerNut:'12x6',thru:0.0046,boltName:'Болт M6×16, поз. 10',nutName:'Гайка колпачковая M6, поз. 11'},{detail:k===1});
+      part(mergeGeometries([nz(dg),nz(tab)]),5,{mk:'17',label:k===1,mat:'cap',move:V(0,0.25,0)});
+      joint(5,V(x,LT+0.0046,0),V(0,-1,0),{bolt:'bolt:M6x16',nut:'nut:M6',washerBolt:'12x6',washerMid:['12x6',0.0036],washerNut:'12x6',thru:0.0046,boltName:'Болт M6×16, поз. 10',nutName:'Гайка колпачковая M6, поз. 11'},{detail:k===1});
     });
-    // 8. термометр на переднем скате
+    // 7. термометр на переднем скате
     const fa=V(0,Y1,BZ+0.012), fb=V(0,LT,TOPZ), nrm=V(0,BZ+0.012-TOPZ,LT-Y1).normalize();
     const tp=fa.clone().lerp(fb,0.55);
     const q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),nrm);
     const th=new THREE.CylinderGeometry(0.03,0.03,0.012,36); th.translate(0,0.006,0); th.applyQuaternion(q); th.translate(tp.x,tp.y,tp.z);
     const dial=new THREE.CylinderGeometry(0.025,0.025,0.002,36); dial.translate(0,0.0125,0); dial.applyQuaternion(q); dial.translate(tp.x,tp.y,tp.z);
-    part(th,7,{mk:'14',label:true,mat:'chrome',move:nrm.clone().multiplyScalar(0.25),far:5,solid:true});
-    part(dial,7,{mat:'plastic',move:nrm.clone().multiplyScalar(0.25)});
-    // 9. ручка
+    part(th,6,{mk:'14',label:true,mat:'chrome',move:nrm.clone().multiplyScalar(0.25),far:5,solid:true});
+    part(dial,6,{mat:'plastic',move:nrm.clone().multiplyScalar(0.25)});
+    // 8. ручка
     const hp=fa.clone().lerp(fb,0.2), hn=hp.clone().addScaledVector(nrm,0.045);
     const hg=[rod(V(-0.1,hp.y,hp.z),V(-0.1,hn.y,hn.z),0.006),rod(V(0.1,hp.y,hp.z),V(0.1,hn.y,hn.z),0.006),rod(V(-0.13,hn.y,hn.z),V(0.13,hn.y,hn.z),0.011,18)];
-    part(mergeGeometries(hg.map(nz)),8,{mk:'18',label:true,mat:'cap',move:nrm.clone().multiplyScalar(0.3)});
-    [-0.1,0.1].forEach((x,k)=>joint(8,V(x,hp.y,hp.z).addScaledVector(nrm,-0.004),nrm.clone(),{bolt:'bolt:M5x10',nut:'nut:M5',thru:0.002,boltName:'Винт M5×10, поз. 13',nutName:'Гайка M5, поз. 2'},{detail:k===1}));
+    part(mergeGeometries(hg.map(nz)),7,{mk:'18',label:true,mat:'cap',move:nrm.clone().multiplyScalar(0.3)});
+    [-0.1,0.1].forEach((x,k)=>joint(7,V(x,hp.y,hp.z).addScaledVector(nrm,-0.004),nrm.clone(),{bolt:'bolt:M5x10',nut:'nut:M5',thru:0.002,boltName:'Винт M5×10, поз. 13',nutName:'Гайка M5, поз. 2'},{detail:k===1}));
   }
 });
 </script>
